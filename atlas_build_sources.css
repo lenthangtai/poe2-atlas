@@ -1,0 +1,11 @@
+
+#buildSources18{margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--line,#48604f)}
+.bs18Grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}
+.bs18Card{background:#15261e;border:1px solid #45644c;padding:12px;border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.bs18Card h3{margin:0 0 .4rem}.bs18Card p{font-size:.87rem;margin:.35rem 0}
+.bs18Actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:.55rem}
+.bs18Details{margin-top:.6rem;border-top:1px solid #3f5946;padding-top:.5rem}
+.bs18Details ul{margin:.35rem 0 .55rem;padding-left:1.35rem}
+.bs18Import{margin-top:.8rem;padding:.75rem;border-radius:.5rem;background:#182a21}
+.bs18Import summary{cursor:pointer;font-weight:650}.bs18Import textarea,.bs18Import input{width:100%;box-sizing:border-box;margin-top:.5rem}
+.bs18Import button{margin-top:.5rem}.bs18Import p[role=status]:empty,#buildSources18>p[role=status]:empty{display:none}
