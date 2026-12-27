@@ -956,7 +956,16 @@
    const from=p.startConflicts.join(', ')
    body.append(el('div',t('Tệp ghi nhánh '+p.branch+' nhưng có điểm bắt đầu của '+from+'. Cây dùng nhánh đã khai báo và bỏ qua điểm bắt đầu mâu thuẫn.','The export declares '+p.branch+' but includes a '+from+' starting marker. The tree uses the declared branch and skips the conflicting marker.'),'warning35'))
   }
-  if(p?.missing)body.append(el('small',t('Chưa khớp','Unmatched')+' · '+p.missing))
+  if(p?.missing){
+   const note=el('details',null,'warning35')
+   note.append(el('summary',t('Số điểm không tự phân','Unallocated source nodes')+' · '+p.missing))
+   if(p.skippedBranches?.length){
+    note.append(el('p',t('Các điểm sau thuộc chuyên chức khác nên không được thêm vào cây hiện tại.','These nodes belong to a different ascendancy and were excluded from this tree.')))
+    for(const id of p.skippedBranches)note.append(el('div',id))
+   }
+   if(p.missing>(p.skippedBranches?.length||0))note.append(el('p',t('Một số điểm không khớp với dữ liệu cây hiện tại. Hãy kiểm tra phiên bản build trước khi phân điểm.','Some nodes could not be matched. Check the build version before allocating points.')))
+   body.append(note)
+  }
   if(facts?.slots?.length){
    const viTerms={'wand':'Đũa phép','ring':'Nhẫn','rings':'Nhẫn','amulet':'Dây chuyền','belt':'Thắt lưng','boots':'Giày','gloves':'Găng','helmet':'Mũ','helm':'Mũ','body armour':'Giáp thân','chest':'Giáp thân','shield':'Khiên','quiver':'Bao tên','bow':'Cung','staff':'Trượng','weapon':'Vũ khí','focus':'Pháp khí','crossbow':'Nỏ','sceptre':'Quyền trượng','jewel':'Ngọc','jewels':'Ngọc','+levels':'+cấp','+level':'+cấp','spell damage':'sát thương phép','cast speed':'tốc độ thi triển','attack speed':'tốc độ đánh','critical hit chance for spells':'tỉ lệ chí mạng phép','critical hit chance':'tỉ lệ chí mạng','crit chance':'tỉ lệ chí mạng','crit damage':'sát thương chí mạng','maximum life':'máu tối đa','maximum mana':'năng lượng tối đa','life regeneration':'hồi máu','mana regeneration':'hồi năng lượng','energy shield':'khiên năng lượng','movement speed':'tốc độ di chuyển','elemental resistance':'kháng nguyên tố','elemental resistances':'kháng nguyên tố','chaos resistance':'kháng hỗn mang','resistances':'kháng','rarity':'độ hiếm','accuracy':'độ chính xác','evasion':'né tránh','armour':'giáp','physical damage':'sát thương vật lý','elemental damage':'sát thương nguyên tố','spirit':'tinh thần','strength':'sức mạnh','dexterity':'khéo léo','intelligence':'trí tuệ','mana':'năng lượng','life':'máu'}
    const sheet=box('gearSheet30',el('h4',t('Chỉ số được đề cập theo vị trí','Stats mentioned by slot')))
