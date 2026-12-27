@@ -611,6 +611,15 @@
    const n=nodeBy.get(id)
    if(n&&rule19(n).isOnlyWeaponSet)masteries.append(btn(t('Bộ vũ khí ','Weapon set ')+set+' · '+n[1],()=>center(n)))
   }
+  for(const marker of p?.markers||[]){
+   const n=nodeBy.get(marker.id)
+   if(n?.[3]!=='Image')continue
+   const label=t('Bi?u t??ng c?m ? Kh?ng t?nh ?i?m','Cluster icon ? No point cost')
+   masteries.append(btn(marker.name+' ? '+label,()=>{
+    ;[cx,cy]=renderer.positions([n])[0];z=.42;focus=marker.id
+    info.replaceChildren(el('b',marker.name+' ? #'+marker.id),el('div',label));draw()
+   }))
+  }
   if(masteries.childElementCount)panel.insertBefore(masteries,canvas)
   const sockets59={...p?.tree?.jewels}
   for(const node of chosen)if(node[3]==='Jewel'&&!sockets59[node[0]])sockets59[node[0]]={}
