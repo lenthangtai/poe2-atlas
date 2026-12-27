@@ -52,6 +52,34 @@
   img.src=src;img.alt=name;img.loading='lazy';img.onerror=()=>img.remove()
   target.prepend(img)
  }
+ const terms56={'maximum life':'máu tối đa','maximum mana':'năng lượng tối đa','maximum energy shield':'khiên năng lượng tối đa','maximum charges':'số lần tích trữ tối đa','fire resistance':'kháng lửa','cold resistance':'kháng lạnh','chaos resistance':'kháng hỗn mang','lightning resistance':'kháng sét','all elemental resistances':'tất cả kháng nguyên tố','armour':'giáp','evasion rating':'né tránh','accuracy rating':'độ chính xác','movement speed':'tốc độ di chuyển','attack speed':'tốc độ đánh','cast speed':'tốc độ thi triển','physical damage':'sát thương vật lý','cold damage':'sát thương lạnh','fire damage':'sát thương lửa','lightning damage':'sát thương sét','chaos damage':'sát thương hỗn mang','elemental damage':'sát thương nguyên tố','spell damage':'sát thương phép','strength':'sức mạnh','dexterity':'khéo léo','intelligence':'trí tuệ','all attributes':'mọi thuộc tính','critical hit chance':'tỉ lệ chí mạng','critical damage bonus':'sát thương chí mạng cộng thêm','rarity of items found':'độ hiếm của vật phẩm tìm được','mana regeneration rate':'tốc độ hồi năng lượng','spirit':'tinh thần (Spirit)','energy shield':'khiên năng lượng','stun threshold':'ngưỡng choáng','level of all melee skills':'cấp mọi kỹ năng cận chiến','level of all spell skills':'cấp mọi kỹ năng phép','level of all projectile skills':'cấp mọi kỹ năng đạn đạo','level of all minion skills':'cấp mọi kỹ năng triệu hồi'}
+ function translate56(line){
+  const s=line.toLowerCase()
+  let m=s.match(/^([+-]?[\d.]+%?) (to|increased|reduced) (.+)$/)
+  if(m&&terms56[m[3]])return ({to:'',increased:'Tăng ',reduced:'Giảm '})[m[2]]+m[1]+' '+terms56[m[3]]
+  m=s.match(/^adds ([\d.]+) to ([\d.]+) (\w+ damage)( to attacks| to spells)?$/)
+  if(m&&terms56[m[3]])return 'Thêm '+m[1]+'–'+m[2]+' '+terms56[m[3]]+(m[4]===' to attacks'?' cho đòn đánh':m[4]?' cho phép thuật':'')
+  m=s.match(/^([\d.]+) (life|mana) regeneration per second$/)
+  if(m)return 'Hồi '+m[1]+(m[2]==='life'?' máu':' năng lượng')+' mỗi giây'
+  return (typeof passiveStats25!=='undefined'&&passiveStats25[line])||line
+ }
+ function gear56(body,p){
+  const grid=box('gear56')
+  for(const [slot,opts] of Object.entries(p.details)){
+   for(const [i,opt] of opts.entries()){
+    const [name,...lines]=opt.split('\n'),card=box('slot56'),heading=box('head56')
+    gearPic43(heading,name)
+    heading.append(box('name56',el('small',t(slot,names[slot]||slot)),el('b',name),el('small',range56(p.slotLevels?.[slot]?.[i]))))
+    card.append(heading)
+    for(const line of lines.filter(Boolean)){
+     const stat=line.replace(/^\d+\. /,'')
+     card.append(lang(translate56(stat),stat))
+    }
+    grid.append(card)
+   }
+  }
+  body.append(grid)
+ }
  function equipment43(body,x,p,groups){
   const campaign=!p&&x.url.endsWith('/lenek-flaming-warrior')&&groups.some(g=>g[0]==='Rolling Slam')
   const grid=box('weapons43'),bases=new Set()
@@ -125,15 +153,21 @@
   else span.textContent='◆'
   return span
  }
- function gemLine(g,level,levels,quality,weapon){
+ function range56(a){
+  if(!Array.isArray(a)||a.length!==2||!a.every(Number.isFinite))return ''
+  return t('Cấp nhân vật ','Character level ')+a[0]+(a[1]===100?'+':'–'+a[1])
+ }
+ function gemLine(g,level,levels,quality,weapon,ranges){
+
   const item=skillMap[skillName47(g[0])],text=box('gemText28',el('b',g[0]))
+  if(range56(ranges?.[0]))text.append(el('small',range56(ranges[0])))
   if(weapon)text.append(el('small',t('Bộ vũ khí '+weapon,'Weapon set '+weapon)))
   if(level)text.append(el('small',t('Cấp ngọc '+level,'Gem level '+level)+(quality?.[0]?' · '+quality[0]+'%':'')))
   if(item)text.append(lang(item.vi,item.en))
   if(g.length>1){
    const links=el('details',null,'links31')
    const summary=el('summary',null,'sup28')
-   g.slice(1).forEach((name,j)=>summary.append(append(el('span',null,'support43'),icon(name),el('span',name+(levels?.[j+1]?' · Lv '+levels[j+1]:'')+(quality?.[j+1]?' · '+quality[j+1]+'%':'')))))
+   g.slice(1).forEach((name,j)=>summary.append(append(el('span',null,'support43'),icon(name),el('span',name+(range56(ranges?.[j+1])?' · '+range56(ranges[j+1]):'')+(levels?.[j+1]?' · Lv '+levels[j+1]:'')+(quality?.[j+1]?' · '+quality[j+1]+'%':'')))))
    links.append(summary)
    for(const name of g.slice(1)){
     const active=skillMap[name],effect=effects31[name]
@@ -471,6 +505,7 @@
      if(x.phases){selectedPhase.set(x.url,i);view44.delete(x.url)}else view44.set(x.url,i)
      paintDetails();root.querySelector('.stages44').scrollIntoView({block:'nearest'})
     })
+    b.dataset.stage=String(i)
     b.setAttribute('aria-pressed',String(i===index))
     if(!x.phases&&x.webStages?.[variants[i]]){b.title=t('Đã lưu nhóm ngọc','Saved gem setup');b.append(el('span',' · '+x.webStages[variants[i]].groups.length+' ◆'))}
     bar.append(b)
@@ -823,7 +858,7 @@
    toggle.setAttribute('aria-expanded','false')
    body.append(toggle,el('p',t('Hiệu ứng tham khảo theo dữ liệu Path of Building. Bản cũ có thể khác.','Effects reference Path of Building data. Older patches may differ.'),'sub'))
   }
-  groups.forEach((g,i)=>body.append(gemLine(g,web?.levels[i]??p?.levels?.[i]?.[0],p?.levels?.[i],p?.quality?.[i],web?.weapons?.[i])))
+  groups.forEach((g,i)=>body.append(gemLine(g,web?.levels[i]??p?.levels?.[i]?.[0],p?.levels?.[i],p?.quality?.[i],web?.weapons?.[i],p?.ranges?.[i])))
   body.append(el('h3',t('Trang bị','Equipment')+(x.planner?' · '+phaseName(p.set.name||p.name):'')))
   const bases43=web?gear46(body,web):equipment43(body,other44?{...x,gear:[],facts:null}:x,p,groups)
 
@@ -832,14 +867,7 @@
    const item=box('equip43',el('b',t('Ví dụ loại chùy','Example mace type')+' · '+base));gearPic43(item,base);body.append(item)
   }
   if(x.planner)body.append(itemGrid46(p))
-  else if(p){
-   for(const [slot,opts] of Object.entries(p.details)){
-    const ds=el('details');ds.append(el('summary',t(slot,names[slot]||slot)+' · '+opts[0].split('\n')[0]))
-    gearPic43(ds.firstChild,opts[0].split('\n')[0])
-    for(const opt of opts)for(const line of opt.split('\n')){const stat=line.replace(/^\d+\. /,'');ds.append(lang(typeof passiveStats25!=='undefined'&&passiveStats25[stat]||stat,stat))}
-    body.append(ds)
-   }
-  }
+  else if(p)gear56(body,p)
   prices49(body,x,p,web,groups,other44)
   body.append(el('h3',t('Cây passive','Passive tree')))
   if(p?.questFlags?.length)body.append(el('small',t('Số lựa chọn nhiệm vụ trong tệp','Quest flags in export')+' · '+p.questFlags.length))
@@ -903,7 +931,7 @@
   root.replaceChildren(jumps,box('reader29',article))
  }
  function cards(){
-  const target=byId('results28'),rows=feed.items.filter(x=>(!filter||x.class===filter)&&(!branch||x.branch===branch)&&(!mode||({allocated:allocated51(x),maxroll:x.planner,moba:!x.planner,linked:x.webStages,start:x.starter,end:x.endgame,export:x.phases,guide:x.facts?.notes?.length,gear:x.phases||x.facts?.slots?.length,quests:x.quests36?.length,archive:feed.archives?.[x.url],patch:x.patch?.startsWith('1.0')})[mode])&&match(q,[x.title,x.vi,x.class,x.branch,x.author,x.patch,x.provider||"Mobalytics",...Object.values(x.webStages||{}).flatMap(v=>[...v.groups.flat(),...Object.values(v.gear||{})]),x.planner?x.phases.flatMap(p=>[p.name,...p.steps.flatMap(v=>[v.name,...v.groups.flat()])]).join(" "):"",...x.variants.flatMap(v=>[v,phaseVi38(v)]),...x.skills.flat(),...(x.planner?[]:(x.phases||[]).flatMap(a=>[a.name,...a.groups.flat(),...Object.values(a.gear||{})])),...x.skills.map(g=>skillMap[g[0]]?.vi||''),...(x.facts?.notes||[]).flat(),...(x.gear||[])].join(' ')))
+  const target=byId('results28'),rows=feed.items.filter(x=>(!filter||x.class===filter)&&(!branch||x.branch===branch)&&(!mode||({moTree:!x.planner&&allocated51(x),allocated:allocated51(x),maxroll:x.planner,moba:!x.planner,linked:x.webStages,start:x.starter,end:x.endgame,export:x.phases,guide:x.facts?.notes?.length,gear:x.phases||x.facts?.slots?.length,quests:x.quests36?.length,archive:feed.archives?.[x.url],patch:x.patch?.startsWith('1.0')})[mode])&&match(q,[x.title,x.vi,x.class,x.branch,x.author,x.patch,x.provider||"Mobalytics",...Object.values(x.webStages||{}).flatMap(v=>[...v.groups.flat(),...Object.values(v.gear||{})]),x.planner?x.phases.flatMap(p=>[p.name,...p.steps.flatMap(v=>[v.name,...v.groups.flat()])]).join(" "):"",...x.variants.flatMap(v=>[v,phaseVi38(v)]),...x.skills.flat(),...(x.planner?[]:(x.phases||[]).flatMap(a=>[a.name,...a.groups.flat(),...Object.values(a.gear||{})])),...x.skills.map(g=>skillMap[g[0]]?.vi||''),...(x.facts?.notes||[]).flat(),...(x.gear||[])].join(' ')))
   byId('count28').textContent=rows.length+' / '+feed.items.length+' build'
   target.replaceChildren()
   for(const x of rows.slice(0,limit)){
@@ -912,6 +940,7 @@
     libraryView={revision:feed.revision,locale:AtlasI18n.language,nodes:[...root.childNodes]}
     backY=scrollY;opened=x.url;paintDetails();window.scrollTo(0,0)
    })
+   b.dataset.guide=x.url
    const icons=box('icons29')
    for(const g of (x.planner?x.phases[0].steps[0].groups:x.skills).slice(0,5)){const glyph=icon(g[0]);glyph.title=g[0];icons.append(glyph)}
    b.append(icons)
@@ -936,7 +965,7 @@
   if(feed.errors.length)root.append(el('p',t('Không đọc được','Could not read')+' '+feed.errors.join(', ')))
   const vals=a=>[['',t('Tất cả','All')],...[...new Set(a.filter(Boolean))].sort().map(x=>[x,x])]
   const input=el('input');input.type='search';input.placeholder=t('Tên, tác giả, kỹ năng…','Name, author, skill…');input.value=q;input.oninput=()=>{q=input.value;limit=24;cards()}
-  root.append(box('inputrow panel',choice(t('Lớp','Class'),vals(all.map(x=>x.class)),filter,v=>{filter=v;branch='';paint()}),choice(t('Chuyên chức','Ascendancy'),vals(all.filter(x=>!filter||x.class===filter).map(x=>x.branch)),branch,v=>{branch=v;cards()}),choice(t('Loại','Type'),[['',t('Tất cả','All')],['allocated',t('Có điểm passive','Allocated tree')],['start',t('Đầu mùa','Starter')],['end',t('Cuối game','Endgame')],['patch','1.0'],['archive',t('Có cây PoB cũ','Archived PoB tree')],['quests',t('Có phần thưởng nhiệm vụ','Quest rewards')],['guide',t('Có hướng dẫn cách chơi','Gameplay notes')],['gear',t('Có chỉ số theo ô','Gear stats by slot')],['linked',t('Có bảng ngọc theo biến thể','Variant gem setups')],['maxroll','Maxroll'],['moba','Mobalytics'],['export',t('Có tệp xuất','Local export')]],mode,v=>{mode=v;cards()}),append(el('label',t('Tìm kiếm','Search')),input)))
+  root.append(box('inputrow panel',choice(t('Lớp','Class'),vals(all.map(x=>x.class)),filter,v=>{filter=v;branch='';paint()}),choice(t('Chuyên chức','Ascendancy'),vals(all.filter(x=>!filter||x.class===filter).map(x=>x.branch)),branch,v=>{branch=v;cards()}),choice(t('Loại','Type'),[['',t('Tất cả','All')],['moTree',t('Mobalytics · Có cây và ngọc','Mobalytics · Tree and gems')],['allocated',t('Có điểm passive','Allocated tree')],['start',t('Đầu mùa','Starter')],['end',t('Cuối game','Endgame')],['patch','1.0'],['archive',t('Có cây PoB cũ','Archived PoB tree')],['quests',t('Có phần thưởng nhiệm vụ','Quest rewards')],['guide',t('Có hướng dẫn cách chơi','Gameplay notes')],['gear',t('Có chỉ số theo ô','Gear stats by slot')],['linked',t('Có bảng ngọc theo biến thể','Variant gem setups')],['maxroll','Maxroll'],['moba','Mobalytics'],['export',t('Có tệp xuất','Local export')]],mode,v=>{mode=v;cards()}),append(el('label',t('Tìm kiếm','Search')),input)))
   root.insertAdjacentHTML('beforeend','<p id="count28"></p><div id="results28"></div><button id="next28"></button>')
   byId('next28').textContent=t('Xem thêm','More');byId('next28').onclick=()=>{limit+=24;cards()}
   cards()

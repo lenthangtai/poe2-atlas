@@ -133,3 +133,14 @@
 #guides .priceTag49:not([hidden]){display:block;color:#a0e0a9;font-weight:bold}
 #guides .priceTag49[hidden]{display:none}
 @media(max-width:640px){#guides .quote49{grid-template-columns:1fr;gap:3px}#guides .quote49>div:last-child{text-align:left}}
+#guides .gear56{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+#guides .slot56{min-width:0;background:linear-gradient(155deg,#24211c,#10120f 70%);border:1px solid #675431;border-radius:6px;overflow:hidden;padding:0 14px 10px}
+#guides .head56{display:flex;align-items:center;min-height:88px;border-bottom:1px solid #594932;margin-bottom:7px;padding:10px 0}
+#guides .name56{display:grid;gap:4px;min-width:0}
+#guides .name56 b{color:#f2ca83;font-size:17px;line-height:1.25}
+#guides .name56 small{color:#acd4b8}
+#guides .name56 small:empty{display:none}
+#guides .slot56 .languages28{display:block;line-height:1.5;font-size:14px;padding:5px 0}
+#guides .slot56 .languages28+.languages28{border-top:1px solid #39372d}
+#guides .slot56 .vi28{color:#eee5cf;font-weight:500}
+#guides .slot56 .en28{font-size:13px;color:#aec0e4}
