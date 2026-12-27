@@ -144,3 +144,10 @@
 #guides .slot56 .languages28+.languages28{border-top:1px solid #39372d}
 #guides .slot56 .vi28{color:#eee5cf;font-weight:500}
 #guides .slot56 .en28{font-size:13px;color:#aec0e4}
+
+#guides .map44>.compare60{margin:12px 0;padding:12px;background:#1b2119;border:1px solid #434b34;border-radius:6px;overflow-wrap:anywhere}
+#guides .compare60 select{display:block;width:100%;min-width:0;max-width:100%;margin-top:5px}
+#guides .compare60>.compare60:not(:empty){max-height:260px;overflow:auto;line-height:1.6;font-size:14px;padding:10px 6px 0 0}
+#guides .compare60 b{display:block;margin-top:10px}
+#guides .compare60 summary{padding:6px 0;color:#a5dda9}
+#guides .compare60 details+details summary{color:#f4b090}

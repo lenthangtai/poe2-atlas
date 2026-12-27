@@ -9,7 +9,7 @@
  const names={'Vũ khí 1':'Main hand','Vũ khí 2 / khiên':'Off hand','Bộ vũ khí 2 · Tay phụ':'Set 2 off hand','Bộ vũ khí 2 · Tay chính':'Set 2 main hand','Giáp':'Body armour','Mũ':'Helmet','Thắt lưng':'Belt','Găng':'Gloves','Giày':'Boots','Dây chuyền':'Amulet','Nhẫn 1':'Ring 1','Nhẫn 2':'Ring 2','Bình máu':'Life flask','Bình mana':'Mana flask'}
  let feed,skillMap={},opened=null,backY=0,filter='',branch='',mode='',q='',limit=24,loading=false,prev=null
  const selectedPhase=new Map()
- const lang=(vi,en)=>{const div=box('languages28');if(AtlasI18n.language!=='en')div.append(el('div',vi,'vi28'));if(AtlasI18n.language!=='vi'&&vi!==en)div.append(el('div',en,'en28'));return div}
+ const lang=(vi,en)=>{const div=box('languages28');if(AtlasI18n.language!=='en')div.append(el('div',vi,'vi28'));if(AtlasI18n.language!=='vi'&&(vi!==en||AtlasI18n.language==='en'))div.append(el('div',en,'en28'));return div}
  const phrases38={'Campaign Example':'Ví dụ trong cốt truyện','Alternative':'Phương án khác','New Supports':'Ngọc hỗ trợ mới','Later Campaign':'Cuối cốt truyện','Early Leveling':'Đầu giai đoạn lên cấp','RedMaps':'Bản đồ đỏ','Campaign respec':'Phân lại điểm trong cốt truyện','Level':'Cấp','Twink Poison Burst Arrow Character':'Nhân vật phụ dùng Poisonburst Arrow','Campaign End Character':'Kết thúc cốt truyện','Post-Campaign Start':'Vừa hoàn thành cốt truyện','BV Swap':'Chuyển sang Blade Vortex','Step':'Bước','New Supports':'Ngọc hỗ trợ mới','Late':'Giai đoạn cuối','Mid':'Giai đoạn giữa',
   'Legacy / Ignore for now':'Bản cũ, tạm bỏ qua','Work in Progress':'Đang hoàn thiện','Early/Mid Mapping':'Đầu và giữa giai đoạn bản đồ','End End-Game':'Cuối game nâng cao','Uber Endgame':'Cuối game cấp cao','Early Endgame':'Đầu giai đoạn bản đồ','Mid Endgame':'Giữa giai đoạn bản đồ','Late Endgame':'Cuối game nâng cao','Endgame':'Cuối game','Early Campaign':'Đầu cốt truyện','Campaign Variant':'Bản cốt truyện','Campaign':'Cốt truyện','Early Maps':'Bản đồ đầu tiên','Starting Maps':'Bắt đầu chạy bản đồ','Early Mapping':'Bắt đầu chạy bản đồ','Early Waystones':'Đá dẫn đường đầu tiên','Red Maps':'Bản đồ đỏ','Yellow Maps':'Bản đồ vàng','White Maps':'Bản đồ trắng','Maps':'Bản đồ','Mapping':'Chạy bản đồ','Atlas Progression':'Tiến trình Atlas','League Starter':'Khởi đầu mùa','Starter':'Khởi đầu','Levelling':'Lên cấp','Leveling':'Lên cấp','Low Budget':'Chi phí thấp','Medium Budget':'Chi phí vừa','Mid Budget':'Chi phí vừa','High Budget':'Chi phí cao','Budget':'Tiết kiệm','High Investment':'Đầu tư cao','Mid Investment':'Đầu tư vừa','Full screen':'Toàn màn hình','Default':'Mặc định','Interlude Acts':'Các hồi chuyển tiếp','Interludes':'Các hồi chuyển tiếp','Interlude':'Hồi chuyển tiếp','End of Act':'Cuối hồi','Later Acts':'Các hồi sau','Acts':'Các hồi','Act':'Hồi','Stage':'Giai đoạn','Midgame':'Giữa game','Early':'Giai đoạn đầu','Final Form':'Bản hoàn chỉnh','Archive':'Lưu trữ','Aspirational':'Mục tiêu dài hạn','Build Idea':'Ý tưởng build','Main Build':'Build chính','Swap to':'Chuyển sang','Swap':'Chuyển đổi','No Jewel':'Không dùng ngọc cây','High-end':'Cao cấp','Speed':'Tốc độ','Low Life':'Máu thấp','Tri-elemental':'Ba nguyên tố','Evasion':'Né tránh','Rage Stacker':'Tích Nộ','Shrine Buffs':'Hiệu ứng đền','3rd Asc':'Chuyển chức lần 3','Auto Aura Build':'Build hào quang tự động','Spear':'Giáo','Melee':'Cận chiến','December Version':'Tháng 12','Version':'Phiên bản'
  }
@@ -19,6 +19,14 @@
  'Huge AoE Setup':'Bản đánh diện rộng','CI version (oracle)':'Oracle dùng Chaos Inoculation','Explody version':'Bản gây nổ','Tank Version':'Bản chống chịu','Final Leveling Build':'Giai đoạn cuối cốt truyện','Endgame build':'Bản cuối game','"BUDGET" SETUP ~25 DIV':'Bản khoảng 25 Divine Orb',
  'Juiced Expedition':'Expedition tăng độ khó','T15+ Tank DPS':'T15+ thiên về chống chịu và sát thương','1900+ Str Setup':'Bộ 1.900+ Sức mạnh','170% MS Squire T16+':'Squire T16+ với 170% tốc độ di chuyển','Squire Giant Blood':'Squire dùng Giant Blood','Squire (2x Brutus)':'Squire dùng hai Brutus','Living Spark Mage-$$':'Pháp sư Living Spark · chi phí $$','My Character Ninja Link':'Nhân vật của tác giả trên poe.ninja','Easy T15s':'Chạy T15 cơ bản','AFK Simu':'Simulacrum ít thao tác','CoA Comet':'Kích hoạt Comet bằng CoA','T15 (20Div)':'T15 · 20 Divine','Giga (100+ Div)':'Đầu tư trên 100 Divine','Main':'Bản chính','High Rarity':'Tăng độ hiếm vật phẩm','⭐MINMAXED⭐':'⭐Tối ưu chỉ số⭐','STR FACEBREAKER':'Facebreaker tích Sức mạnh','STR BRUTUS with Warcry':'Brutus tích Sức mạnh với tiếng hét','Lightning BRUTUS':'Brutus hệ sét','GIGA Olrovasara':'Olrovasara đầu tư cao','(Live) Current Setup - 22nd Dec':'Bộ đang dùng ngày 22 tháng 12','Glacial 1-22':'Hệ lạnh cấp 1–22','Stormwave 22+':'Stormwave từ cấp 22','Earthquake Alt':'Biến thể Earthquake','Sunder Alt':'Biến thể Sunder','Cheap':'Ít vốn','God Tier':'Cấu hình cao cấp','Live PoB!':'PoB hiện tại','BiS':'Trang bị tối ưu','Before 1st ascendency':'Trước lần chuyển chức đầu','After 1st ascendency':'Sau lần chuyển chức đầu','Current Character':'Nhân vật hiện tại','Cheapeast':'Ít vốn nhất','Ancient Chinese Technique':'Kỹ thuật cổ Trung Hoa','T15 Blasting':'Chạy nhanh T15','Autobomber Clear Update':'Cập nhật dọn quái tự động','BuyList':'Danh sách cần mua','Current 1000d':'Bản hiện tại 1.000 Divine','Current In-Game Character':'Nhân vật đang chơi','Uber Arbiter':'Arbiter độ khó cao','23+ Unarmed':'Tay không từ cấp 23','85 Update':'Cập nhật cấp 85','90 Update':'Cập nhật cấp 90','Min Max (outdated)':'Tối ưu chỉ số (đã cũ)','Mid':'Mức trung bình','1st Ascendancy':'Chuyển chức lần 1','2nd Ascendancy':'Chuyển chức lần 2','Spark Culler':'Dùng Spark kết liễu','Dagger Culler':'Dùng dao găm kết liễu','new':'Bản mới','Late Atlas':'Cuối Atlas','LIVE - Surround Setup':'Bộ Surround đang dùng','41 (Embitter Null Trap Pivot)':'Cấp 41 đổi sang Null Trap với Embitter','EndOfCampaign':'Cuối cốt truyện','MidMaps':'Giữa giai đoạn bản đồ','LateMaps':'Cuối giai đoạn bản đồ','HollowFormVariant':'Biến thể Hollow Form','~50 WH pivot permafrost':'Khoảng cấp 50 đổi WH sang Permafrost','1.0 with mageblood & svalin gem':'1.0 dùng Mageblood và ngọc Svalin','Triple Djinn w/ Dominion Anoint (main setup)':'Bản chính dùng ba Djinn và xức dầu Dominion','Fire/Sand Pre Dominion':'Lửa và cát trước Dominion','Cold / Sand':'Lạnh và cát','Oil Prince':'Bộ đầu tư lớn (Oil Prince)','Ward-Stacking (Expen$sive!)':'Tích Ward (chi phí cao)','Deep Late Game':'Cuối game nâng cao','1 Div Poison Variant':'Biến thể độc · 1 Divine','Zoo':'Đội hình thú đồng hành','My Character Snapshot':'Bản lưu nhân vật tác giả','Leaving Town':'Rời thị trấn','The Rust King':'Vua Gỉ Sét','Trial of the Sekhemas':'Thử thách Sekhemas','Trials of Chaos':'Thử thách Hỗn mang','First Tier Pinnacles':'Trùm cuối bậc đầu','Surround':'Bao vây','High':'Mức cao','Medium':'Mức vừa','League Start':'Khởi đầu mùa','Live PoB':'PoB hiện tại','Old Pobs':'Các bản PoB cũ','0.5 Updated':'Đã cập nhật 0.5','Imported':'Bản đã nhập','Hybrid Sniper + Vaal Guard':'Kết hợp Sniper và Vaal Guard','Timeless + Darkness Unique Jewel Setup':'Bộ ngọc độc nhất Timeless và Darkness','BIS':'Trang bị tối ưu','Main Build 36-To-Maps':'Bản chính từ cấp 36 đến bản đồ','Leveling up to level 16 with crossbow':'Lên cấp bằng nỏ đến cấp 16','Start of Yellow - Initial Red Maps':'Từ đầu bản đồ vàng đến đầu bản đồ đỏ','Level 90 Lower Budget':'Cấp 90 ít vốn','End End-Game':'Cuối game nâng cao','Mid-Late Endgame':'Giữa đến cuối giai đoạn bản đồ','Mid-High Budget Earthshatter Swap LVL 95':'Đổi sang Earthshatter cấp 95 với vốn vừa đến cao','Act 4 + Tree Respec':'Hồi 4 và phân lại cây điểm','Budget Friendly':'Phù hợp ít vốn','Campaign End / Early Maps':'Cuối cốt truyện và đầu bản đồ','Fresh out of Campaign 67 - Stampede Titan Switch':'Cấp 67 sau cốt truyện, chuyển sang Titan Stampede','CURRENT ENDGAME CHAR':'Nhân vật cuối game hiện tại','High-End Mega DPS Mega Tank':'Bản cao cấp thiên về sát thương và chống chịu'
  }
+ Object.assign(labels39,{
+  '295% Ms AOE Caged God':'Caged God diện rộng · 295% tốc độ di chuyển',
+  'Squire: 2x Brutus':'Squire dùng hai Brutus','Squire: Giant Blood':'Squire dùng Giant Blood',
+  'Squire: Caged God':'Squire dùng Caged God','1.5m DPS 236% ms Brutus':'Brutus · 1,5 triệu DPS · 236% tốc độ di chuyển',
+  '1800% DMG Immortal Knight':'Immortal Knight · 1.800% sát thương',
+  '1400% DMG 3x Stat Stacker':'Tích cả ba thuộc tính · 1.400% sát thương',
+  '1.25m DPS Rage Stacker':'Tích Nộ · 1,25 triệu DPS','2x Shrine Buffs':'Hai hiệu ứng đền thờ'
+ })
  function phaseVi38(s){
   if(/^Shield swap lvl 98$/i.test(s))return 'Đổi sang khiên ở cấp 98'
   const raw=s.trim()
@@ -337,6 +345,7 @@
    const note=[(x.provider||'Mobalytics')+' · '+x.author+' · '+(chosen?x.exported:x.date),x.title,x.url,
     web?[a.url,...a.groups.map((g,i)=>g[0]+(a.levels[i]?' · '+a.levels[i]:'')+(a.weapons?.[i]?' · Set '+a.weapons[i]:''))].join('\n'):sample?t('Điểm mẫu Atlas, không phải điểm tác giả. Chỉ Hồi 1 có bảng ngọc đã xác minh.','Atlas example, not the author allocation. Only Act 1 has verified gems.'):chosen?t('Dữ liệu từ tệp xuất, kiểm tra giới hạn cấp và lựa chọn trang bị.','Export snapshot. Verify level ranges and gear options.'):t('Chỉ có nhóm kỹ năng công khai. Chưa nhập trang bị và cây passive.','Public skill groups only. No gear or passive tree imported.'),
     ...(x.planner?[x.planner,t('Bộ đồ','Gear')+' · '+(a.set?.name||'—'),t('Cây','Tree')+' · '+(a.tree?.name||'—'),...a.groups.map((g,j)=>g.map((name,k)=>name+' '+(a.levels[j]?.[k]||'')+(a.quality[j]?.[k]?' / '+a.quality[j][k]+'%':'')).join(' + '))]:[]),
+    ...(chosen&&!x.planner&&a.level===1&&!/^lvl\s*1\b/i.test(a.name)?[t('Tác giả chưa ghi cấp nhân vật. Hãy điều chỉnh cấp 1 mặc định theo nhân vật của bạn.','Character level unspecified. Replace the level 1 default with your current level.')]:[]),
     ...groups.slice(SKILLS.length).map(v=>'+ '+v),...Object.entries(a.details||{}).map(([k,v])=>k+'\n'+v.join('\n'))].join('\n')
    const data={...blank(),class:a.class||x.class,branch:a.branch||x.branch,level:a.level||1,skills:Object.fromEntries(groups.slice(0,SKILLS.length).map((v,i)=>[String(i+1),v.slice(0,300)])),gear:a.gear||{},nodes:a.nodes||[],weaponNodes:a.weaponNodes||{},note:note.slice(0,10000),link:x.url}
    return {...pack16(phaseName(a.name).slice(0,60),structuredClone(data)),kind:'custom'}
@@ -557,6 +566,37 @@
   function refresh(){
    if(queued||!canvas.isConnected)return
    queued=true;requestAnimationFrame(()=>{queued=false;if(canvas.isConnected)draw()})
+  }
+  if(p&&!x.planner&&x.phases.length>1&&ids.size){
+   const choices=x.phases.flatMap((a,i)=>a!==p&&hasPoints51(a)?[[String(i),phaseName(a.name)]]:[])
+   const delta=box('compare60')
+   function compare(value){
+    delta.replaceChildren()
+    fresh.clear()
+    const prior=x.phases[value]
+    if(prior){
+     const old=new Set([...prior.nodes,...Object.values(prior.weaponNodes||{}).flat()])
+     for(const id of ids)if(!old.has(id))fresh.add(id)
+     const removed=[...old].filter(id=>!ids.has(id))
+     delta.append(el('small',t('Gộp các bộ vũ khí. Chọn điểm để xem trên cây.','All weapon sets combined. Select a node to locate it.')))
+     for(const [label,list] of [[t('Điểm thêm','Added nodes'),[...fresh]],[t('Điểm bỏ','Removed nodes'),removed]]){
+      const section=el('details'),row=box('stages44')
+      section.append(el('summary',label+' · '+list.length),row)
+      for(const id of list){
+       const n=nodeBy.get(id)
+       if(n)row.append(btn(n[1]+' · #'+id,()=>center(n)))
+      }
+      delta.append(section)
+     }
+     const groups=a=>a.groups.map(g=>g.join(' + '))
+     for(const [label,a,b] of [[t('Nhóm ngọc mới','New gem links'),p,prior],[t('Nhóm ngọc cũ','Previous gem links'),prior,p]]){
+      const other=new Set(groups(b)),lines=groups(a).filter(g=>!other.has(g))
+      if(lines.length)delta.append(el('b',label),...lines.map(g=>el('div',g)))
+     }
+    }
+    draw()
+   }
+   if(choices.length)panel.insertBefore(box('compare60',choice(t('So sánh với mốc','Compare with'),[['',t('Chọn mốc đối chiếu','Choose a stage')],...choices],'',compare),delta),canvas)
   }
   const jewels51=new Map()
   const sockets59={...p?.tree?.jewels}
@@ -828,6 +868,7 @@
   if(groups.length||p){
    const importBtn=btn(web?t('Nhập các mốc đã xác minh','Import verified stages'):p?t('Mở các mốc trong Build của tôi','Open stages in My build'):t('Mở bản nháp kỹ năng','Open skill draft'),()=>draft(x,web?{web}:null),'primary')
    body.append(importBtn,el('p',web?t('Nhập ngọc và trang bị từng mốc, chưa có điểm cây.','Imports gems and gear by stage without passive allocations.'):p?t('Nhập cây, đồ và ngọc từ tệp.','Imports exported tree, gear and gems.'):t('Chỉ điền lớp, chuyên chức và ngọc đang hiển thị. Không tự thêm đồ hoặc điểm passive.','Imports the displayed class, ascendancy and gems only. No guessed gear or passives.'),'sub'))
+   if(p&&!x.planner&&p.level===1&&!/^lvl\s*1\b/i.test(p.name))body.append(el('small',t('Tệp chưa ghi cấp nhân vật. Khi nhập, hãy đổi cấp 1 mặc định theo nhân vật của bạn.','Level not provided. After import, change the level 1 default to match your character.')))
    if(x.planner&&x.phases.some(a=>a.steps.length>1)){
     const total=x.phases.reduce((n,a)=>n+a.steps.length,0)
     if(total<=24)body.append(btn(t('Nhập tất cả '+total+' bước ngọc','Import all '+total+' gem steps'),()=>draft(x,{steps48:true}),'import48'),el('small',t('Giữ cấu hình đang xem. Các bước khác dùng cây và đồ cùng tên hoặc bộ duy nhất của giai đoạn. Ô chưa khớp được để trống.','Keeps the current setup. Other steps use matching names or the only tree and gear set in their profile. Ambiguous slots stay empty.')))
