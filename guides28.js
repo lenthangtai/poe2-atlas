@@ -559,14 +559,16 @@
    queued=true;requestAnimationFrame(()=>{queued=false;if(canvas.isConnected)draw()})
   }
   const jewels51=new Map()
-  if(p?.tree?.jewels&&Object.keys(p.tree.jewels).length){
+  const sockets59={...p?.tree?.jewels}
+  for(const node of chosen)if(node[3]==='Jewel'&&!sockets59[node[0]])sockets59[node[0]]={}
+  if(Object.keys(sockets59).length){
    const row=box('stages44 jewels51')
-   for(const [key,item] of Object.entries(p.tree.jewels)){
-    const id=Number(key),node=nodeBy.get(id),slot='Jewel #'+key,name=p.gear[slot]||item.base
+   for(const [key,item] of Object.entries(sockets59)){
+    const id=Number(key),node=nodeBy.get(id),slot='Jewel #'+key,name=p?.gear?.[slot]||item.base||t('Ô ngọc chưa rõ loại','Unspecified jewel')
     const activeSlot=ids.has(id)&&node
     const b=btn(name+' · #'+key+(activeSlot?'':' · '+t('Chưa phân điểm','Unallocated')),()=>center(node))
     b.disabled=!node
-    gearPic43(b,art43.unique[name]?name:item.base)
+    if(item.base)gearPic43(b,art43.unique[name]?name:item.base)
     const img=b.querySelector('img')
     if(activeSlot&&img){img.loading='eager';img.addEventListener('load',refresh,{once:true});jewels51.set(id,img)}
     row.append(b)

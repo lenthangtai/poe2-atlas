@@ -68,7 +68,14 @@ async function suggest(ip,list){
  $(list).replaceChildren(...[...new Set(j.items.map(a=>a.name))].slice(0,15).map(a=>new Option(a)));
 }
 function savedFields(id){return Object.fromEntries([...$(id).querySelectorAll('input')].map(e=>[e.dataset.key,e.value.trim()]).filter(a=>a[1]))}
-function writeFields(id,v){for(const i of $(id).querySelectorAll('input'))i.value=v?.[i.dataset.key]||''}
+function writeFields(id,v){
+ if(id==='gear'){
+  for(const field of $('gear').querySelectorAll('input[data-key^="Jewel #"]'))field.closest('label').remove()
+  const sockets=new Set([...(build.nodes||[]),...Object.values(build.weaponNodes||{}).flat()].filter(n=>nodeBy.get(n)?.[3]==='Jewel').map(n=>'Jewel #'+n))
+  for(const slot of Object.keys(v||{}))if(/^Jewel #[0-9]+$/.test(slot))sockets.add(slot)
+  mountFields('gear',sockets,'','gearOptions')
+ }
+ for(const i of $(id).querySelectorAll('input'))i.value=v?.[i.dataset.key]||''}
 function gather(){
  build={...build,title:$('buildTitle').value||'Build mới',level:Number($('level').value)||1,budget:Number($('budget').value)||0,gear:savedFields('gear'),skills:savedFields('skills'),stats:savedFields('stats'),note:$('buildNote').value,link:$('buildLink').value,nodes:[...selected]};return collectPhase16()
 }
