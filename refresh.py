@@ -142,7 +142,10 @@ if __name__=='__main__':
  small='--sample' in sys.argv
  with requests.Session() as session:
   prices=market(session,small)
-  if prices:write('quotes',prices)
+  if prices:
+   from restore import merge_prices
+   base=unpack('quotes')
+   if merge_prices(base,prices,unpack('market'),info['exchange']+info['listed']):write('quotes',base)
   print('Price groups',sum(map(len,prices.values())),flush=True)
   try:print('Published planners checked',maxroll(session,small))
   except Exception as e:print('Keeping original planners',type(e).__name__)

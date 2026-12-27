@@ -1,5 +1,25 @@
 (()=>{
  const native=window.fetch.bind(window),cache=new Map()
+ const snapshotTimes=new Map()
+ const snapshot=async(k,force=false)=>{
+  if(!force&&Date.now()-(snapshotTimes.get(k)||0)<300000&&cache.has(k))return cache.get(k)
+  const old=cache.get(k)
+  const pending=native('./'+k+'.bin?refresh='+Date.now(),{cache:'no-store'}).then(async r=>{
+   if(!r.ok)throw Error(k)
+   const data=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
+   if(k==='guides28'&&!data.items?.length)throw Error(k)
+   return data
+  })
+  cache.set(k,pending);snapshotTimes.set(k,Date.now())
+  try{return await pending}catch(error){
+   if(cache.get(k)===pending){
+    snapshotTimes.delete(k)
+    if(old)cache.set(k,old);else cache.delete(k)
+   }
+   if(old&&!force)return old
+   throw error
+  }
+ }
  const load=k=>{
   if(!cache.has(k))cache.set(k,native('./'+k+'.bin').then(async r=>{
    if(!r.ok)throw Error(k)
@@ -24,14 +44,15 @@
    return row
   }
   if(opt?.body)throw Error('Chức năng này cần bản cục bộ / Local server required')
-  if(['tree','guides28','meta','refresh','tiers','news','fx','gear-catalog'].includes(k))return load(k)
+  if(k==='guides28')return snapshot(k,q.reload==='1')
+  if(['tree','meta','refresh','tiers','news','fx','gear-catalog'].includes(k))return load(k)
   if(k==='item-icon')return (await load('gear-catalog')).filter(e=>e.name===q.name).map(e=>({art:e.art,label:e.name}))
   if(k==='market'||k==='build-prices'){
    const league=q.league||(await load('meta')).league
    const m=(await load('market'))[league]
    if(!m)throw Error('Unknown league')
    if(m.parts&&!m.items.length)m.items=(await Promise.all(m.parts.map(load))).flat()
-   const priceGroups=(await load('quotes').catch(()=>({})))[league]||{}
+   const priceGroups=(await snapshot('quotes',q.reload==='1').catch(err=>{if(q.reload==='1')throw err;return {}}))[league]||{}
    const merged=new Map()
    for(const row of m.items){
     if(!merged.has(row.grp))merged.set(row.grp,[])

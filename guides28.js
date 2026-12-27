@@ -789,7 +789,7 @@
    try{
     let cached=cache49.get(league)
     if(force||!cached||Date.now()-cached.at>60000){
-     cached={at:Date.now(),data:get('build-prices',{league})};cache49.set(league,cached)
+     cached={at:Date.now(),data:get('build-prices',{league,reload:force?1:0})};cache49.set(league,cached)
     }
     const response=await cached.data
     if(turn!==token)return
@@ -1064,7 +1064,7 @@
   if(loading||root.hidden)return
   loading=true
   try{
-   const result=await get('guides28')
+   const result=await get('guides28',force?{reload:1}:{})
    if(!feed){const [res,art]=await Promise.all([fetch('/skills26.json'),fetch('/buildArt43.json').then(r=>r.json()).catch(()=>null)]);if(art)art43=art;skillMap=Object.fromEntries((await res.json()).map(x=>[x.name,x]))}
    if(force||feed?.revision!==result.revision){feed=result;paint()}
   }catch(e){say(e.message);if(!feed)root.replaceChildren(btn(t('Tải lại','Retry'),()=>load(true)))}
