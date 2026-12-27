@@ -23,7 +23,7 @@ const csv=rows=>'\ufeff'+rows.map(row=>row.map(v=>{let t=String(v??'');if(typeof
 const STAGES=[['Cấp 1–23','Làm quen đòn chủ lực, nâng vũ khí khi tụt sát thương; kiểm tra yêu cầu gem.'],['Cấp 23–46','Cập nhật gem theo lộ trình, giữ đủ Life và kháng trong campaign.'],['Cấp 46–65','Hoàn thiện bộ gem và chuẩn bị trang bị trước khi vào bản đồ.'],['Early Endgame','Ưu tiên kháng, vũ khí và độ ổn định; ghi ngân sách theo slot.'],['Endgame','So sánh biến thể và Weapon Set với hướng dẫn theo đúng patch.']];
 const GEAR=['Vũ khí 1','Vũ khí 2 / khiên','Mũ','Giáp','Găng','Giày','Dây chuyền','Nhẫn 1','Nhẫn 2','Thắt lưng','Bình máu','Bình mana','Bộ vũ khí 2 · Tay chính','Bộ vũ khí 2 · Tay phụ','Bao tên','Focus','Jewel 1','Jewel 2','Charm 1','Charm 2','Charm 3'];
 const STATS=['Life','Mana','Spirit','Armour','Evasion','Energy Shield','Fire Res','Cold Res','Lightning Res','Chaos Res','DPS ghi tay','STR hiện tại','DEX hiện tại','INT hiện tại','Block','Accuracy','Critical Chance','Movement Speed'];
-const SKILLS=Array.from({length:8},(_,i)=>String(i+1));
+const SKILLS=Array.from({length:16},(_,i)=>String(i+1));
 const SOURCE='https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter';
 let meta, dbtree, view, nodeBy=new Map(), adjacent=new Map(), selected=new Set(), current=null, visible=[], vis=new Set(), target=null, path=[], $canvas=$('canvas'),ctx=$canvas.getContext('2d');
 let W=640,H=450,s=.04,ox=0,oy=0,frame=0,pointers=new Map(), moved=false;
