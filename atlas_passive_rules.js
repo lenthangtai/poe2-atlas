@@ -24,7 +24,7 @@ function gateBy19(n){
 function showVisible19(n,preview=false){
  if(isReward14(n))return false; // Separate bonus panel; never part of map or a route.
  const m=rule19(n);
- if((m.aliasPassiveSocket&&n[1].includes('Sinister Jewel Socket')||m.isOnlyWeaponSet)&&!selected.has(n[0]))return false;
+ if((m.aliasPassiveSocket&&n[1].includes('Sinister Jewel Socket')||m.isOnlyWeaponSet&&!weaponsActive19(n[0]).length)&&!selected.has(n[0]))return false;
  if(m.variantRequirement&&gateBy19(n)&&!selected.has(n[0]))return false;
  if(m.unlockConstraint?.ascendancy&&m.unlockConstraint.ascendancy!==build.branch&&!selected.has(n[0]))return false;
  const b=branch19(n);return preview!==true&&$('treeScope').value==='branch'&&build.branch?b===build.branch:!b||b===build.branch;

@@ -78,6 +78,7 @@
     const [name,...lines]=opt.split('\n'),card=box('slot56'),heading=box('head56')
     gearPic43(heading,name)
     heading.append(box('name56',el('small',t(slot,names[slot]||slot)),el('b',name),el('small',range56(p.slotLevels?.[slot]?.[i]))))
+    heading.append(priceTag49(name))
     card.append(heading)
     for(const line of lines.filter(Boolean)){
      const stat=line.replace(/^\d+\. /,'')
@@ -171,6 +172,7 @@
   if(range56(ranges?.[0]))text.append(el('small',range56(ranges[0])))
   if(weapon)text.append(el('small',t('Bộ vũ khí '+weapon,'Weapon set '+weapon)))
   if(level)text.append(el('small',t('Cấp ngọc '+level,'Gem level '+level)+(quality?.[0]?' · '+quality[0]+'%':'')))
+  text.append(priceTag49(g[0]))
   if(item)text.append(lang(item.vi,item.en))
   if(g.length>1){
    const links=el('details',null,'links31')
@@ -227,7 +229,7 @@
    const name=match||item.base
    gearPic43(head,name)
    head.append(el('small',t(slot,names[slot]||slot)),el('b',name),el('small',(item.rarity||'')+' · iLvl '+(item.ilvl||'—')+' · '+t('Chất lượng','Quality')+' '+(item.quality||0)+'%'))
-   if(match)head.append(priceTag49(match))
+   if(match)head.append(priceTag49(match,item.base))
    card.append(head)
    if(item.unique)card.append(el('small',(match?t('Đối chiếu theo chỉ số','Matched by modifiers'):t('Ảnh phôi · Chưa khớp tên Unique','Base art · Unmatched unique'))+' · '+item.unique+' · '+item.base))
    if(item.sockets.length){
@@ -599,6 +601,12 @@
    if(choices.length)panel.insertBefore(box('compare60',choice(t('So sánh với mốc','Compare with'),[['',t('Chọn mốc đối chiếu','Choose a stage')],...choices],'',compare),delta),canvas)
   }
   const jewels51=new Map()
+  const masteries=box('stages44')
+  for(const [set,points] of Object.entries({0:snapshot.nodes,...snapshot.weaponNodes}))for(const id of points){
+   const n=nodeBy.get(id)
+   if(n&&rule19(n).isOnlyWeaponSet)masteries.append(btn(t('Bộ vũ khí ','Weapon set ')+set+' · '+n[1],()=>center(n)))
+  }
+  if(masteries.childElementCount)panel.insertBefore(masteries,canvas)
   const sockets59={...p?.tree?.jewels}
   for(const node of chosen)if(node[3]==='Jewel'&&!sockets59[node[0]])sockets59[node[0]]={}
   if(Object.keys(sockets59).length){
@@ -733,7 +741,12 @@
     for(const id of item.sockets)add(art43.sockets?.[id]?.name,slotLabel(slot))
    }
   }else{
-   for(const [slot,name] of Object.entries(web?.gear||p?.gear||{}))add(name,slotLabel(slot))
+   if(p?.details&&!web){
+    for(const [slot,opts] of Object.entries(p.details))for(const [i,opt] of opts.entries()){
+     const range=range56(p.slotLevels?.[slot]?.[i])
+     add(opt.split('\n')[0],slotLabel(slot)+(range?' · '+range:''))
+    }
+   }else for(const [slot,name] of Object.entries(web?.gear||p?.gear||{}))add(name,slotLabel(slot))
    if(!p&&!web&&!other)for(const n of x.gear||[])add(n,t('Bài hướng dẫn','Guide'))
   }
   for(const g of groups)g.forEach((n,j)=>add(n,j?g[0]:t('Kỹ năng','Skill')))
@@ -769,8 +782,8 @@
      const matches=index.get(normalize(name))||[]
      const exact=base?matches.filter(q=>normalize(q.name.split(' · ')[1]||'')===normalize(base)):matches
      const loc=[...where].map(([k,count])=>k+(count>1?' ×'+count:'')).join(' · ')
-     if(!matches.length)unknown.push(name)
-     for(const q of exact.length?exact:matches){
+     if(!exact.length)unknown.push(name+(base?' · '+base:''))
+     for(const q of exact){
       const row=box('quote49')
       const when=new Date(q.captured),age=Date.now()-when
       const key=btn(q.name,()=>{
@@ -780,15 +793,14 @@
       const price=el('b',new Intl.NumberFormat(AtlasI18n.language==='en'?'en-US':'vi-VN',{maximumSignificantDigits:6}).format(q.divine)+' Divine')
       const date=el('small',when.toLocaleString(AtlasI18n.language==='en'?'en-GB':'vi-VN')+' · '+q.mode)
       if(age>86400000){date.className='old49';date.append(' · '+t('Cũ hơn 24 giờ','Over 24h old'))}
-      const alt=base&&!exact.length
-      row.append(box('',key,el('small',loc+(alt?' · '+t('Khác phôi','Different base'):''))),box('',price,date))
+      row.append(box('',key,el('small',loc)),box('',price,date))
       rows.append(row)
-      if(!alt)prices.set(normalize(name),matches.length>1&& !base?t('Nhiều phôi','Multiple bases'):price.textContent)
+      prices.set(normalize(name)+'|'+normalize(base),exact.length>1?t('Nhiều phôi','Multiple bases'):price.textContent)
      }
     }
     status.textContent=t('Có giá','Priced')+' · '+rows.childElementCount+' / '+league
     for(const e of body.querySelectorAll('[data-quote49]')){
-     const quote=prices.get(normalize(e.dataset.quote49))
+     const quote=prices.get(normalize(e.dataset.quote49)+'|'+normalize(e.dataset.base49||''))
      e.textContent=quote||'';e.hidden=!quote
     }
     if(unknown.length){
@@ -801,8 +813,8 @@
   selector.onchange=()=>loadPrices()
   loadPrices()
  }
- function priceTag49(n){
-  const e=el('small',null,'priceTag49');e.dataset.quote49=n;e.hidden=true;return e
+ function priceTag49(n,base=''){
+  const e=el('small',null,'priceTag49');e.dataset.quote49=n;e.dataset.base49=base;e.hidden=true;return e
  }
 
  function detail(x){

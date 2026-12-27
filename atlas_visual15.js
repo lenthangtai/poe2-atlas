@@ -23,6 +23,7 @@ function accessible15(n){
  const v=visual15?.n[n[0]];
  if(!v)return true;
  // These are item-only sockets with no edge, not ordinary passives. Leave existing saved points untouched.
+ if(rule19(n).isOnlyWeaponSet&&weaponsActive19(n[0]).length)return true;
  if(v[6]&&!selected.has(n[0]))return false;
  if(v[5]&&visual15.centers[build.branch]?.[2]!==v[5]&&!selected.has(n[0]))return false;
  return true;
