@@ -27,11 +27,30 @@
   if(['tree','guides28','meta','refresh','tiers','news','fx','gear-catalog'].includes(k))return load(k)
   if(k==='item-icon')return (await load('gear-catalog')).filter(e=>e.name===q.name).map(e=>({art:e.art,label:e.name}))
   if(k==='market'||k==='build-prices'){
-   const m=(await load('market'))[q.league||(await load('meta')).league]
+   const league=q.league||(await load('meta')).league
+   const m=(await load('market'))[league]
+   if(!m)throw Error('Unknown league')
    if(m.parts&&!m.items.length)m.items=(await Promise.all(m.parts.map(load))).flat()
-   if(k==='build-prices')return {league:q.league,items:m.items.filter(i=>i.divine>0).map(({info,...r})=>r)}
-   const a=m.items.filter(i=>(!q.group||i.grp===q.group)&&norm(i.name).includes(norm(q.q)))
-   return {...m,total:a.length,items:a.slice(+q.offset||0,(+q.offset||0)+50)}
+   const priceGroups=(await load('quotes').catch(()=>({})))[league]||{}
+   const merged=new Map()
+   for(const row of m.items){
+    if(!merged.has(row.grp))merged.set(row.grp,[])
+    merged.get(row.grp).push(row)
+   }
+   const feeds=[...m.feeds]
+   for(const [grp,quotes] of Object.entries(priceGroups)){
+    const old=merged.get(grp)||[]
+    if(!quotes.length||Date.parse(quotes[0].captured)<Math.max(0,...old.map(i=>Date.parse(i.captured)||0)))continue
+    const art=new Map(old.map(i=>[i.name,i.info]))
+    merged.set(grp,quotes.map(i=>({...i,info:art.get(i.name)||{}})))
+    const name='ninja:'+grp+':'+league,idx=feeds.findIndex(f=>f.name===name)
+    feeds[idx<0?feeds.length:idx]={name,captured:quotes[0].captured,details:quotes.length+' · '+grp}
+   }
+   const groups=[...merged.keys()].sort()
+   const items=groups.flatMap(g=>merged.get(g))
+   if(k==='build-prices')return {league,items:items.filter(i=>i.divine>0).map(({info,...r})=>r)}
+   const a=items.filter(i=>(!q.group||i.grp===q.group)&&norm(i.name).includes(norm(q.q)))
+   return {...m,groups,feeds,total:a.length,items:a.slice(+q.offset||0,(+q.offset||0)+50)}
   }
   if(k==='detail')return (await load('lookup')).details[q.id]
   if(k==='search'){
