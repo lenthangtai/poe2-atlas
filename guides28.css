@@ -273,3 +273,15 @@ body:has(#guides:not([hidden])) nav{background:#171329;border-color:#36304d}
  #guides .detail28 .tabs78:not([data-tabs=compare]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #guides .detail28 .tabs78 button{padding:7px 6px}
 }
+
+.rotation86{display:grid;gap:12px;padding:clamp(12px,2vw,22px);background:#171529;border:1px solid #393456;border-radius:10px;overflow-wrap:anywhere}.rotation86>strong{color:#c1afff}.rotation86 .notes35{border-left:3px solid #9474f0;padding:10px 14px;display:grid;gap:6px;background:#201e34}.rotation86 b{color:#ffdb96}.rotation86 .languages28>*{min-width:0}
+
+#guides .combo88,#guides .chip88{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#guides .combo88>strong{color:#c8b4ff;margin-right:6px}
+#guides .chip88{color:#ffe0ac}
+#guides .skills88{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:10px}
+#guides .skill88{padding:12px;border:1px solid #413757;border-radius:7px;background:#100f20;display:grid;align-content:start;gap:6px}
+#guides .skill88 .languages28{grid-template-columns:1fr;gap:4px;font-size:14px}
+#guides .skill88 .en28{color:#b6aecb}
+#guides .socket88{width:40px;height:40px;vertical-align:middle;flex:none}
+#guides .back88{margin-bottom:12px;color:#dac6ff}

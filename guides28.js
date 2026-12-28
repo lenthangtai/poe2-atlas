@@ -229,9 +229,83 @@
   if(!Array.isArray(a)||a.length!==2||!a.every(Number.isFinite))return ''
   return t('Cấp nhân vật ','Character level ')+a[0]+(a[1]===100?'+':'–'+a[1])
  }
+ const actions88={
+  'Raise Shield':['Gi? khi s?p tr?ng ??n c? th? ch?n. N?u ??ch ? g?n, th? ngay sau khi ch?n ?? ph?n ??n b?ng khi?n.','Hold against blockable hits. Release just after blocking at close range to bash the attacker.'],
+  'Skeletal Warrior':['Duy tr? l?nh x??ng c?n chi?n ph?a tr??c. ??ng sau ch?ng khi thi tri?n ph?p.','Keep melee skeletons on the front line and cast from behind them.'],
+  'Parry':['??a khi?n nh? l?n ngay tr??c ??n t?i ?? ?? v? ph?n c?ng. T?n c?ng ti?p khi ??i th? m?t th?ng b?ng.','Ready your buckler or targe before a hit. Follow up while the attacker is off balance.'],
+  'Shred':['D?ng ??n ??u ?? lao ??n m?c ti?u ? xa trong d?ng s?i. ??nh h?t chu?i n?u an to?n ?? ??n cu?i tr?ng hai l?n.','Close the gap with the first wolf swipe. Finish the sequence when safe for a double hit.'],
+  'Rend':['H?a r?ng v? qu?t vu?t qua nh?m ??ch. N?u c? Power Charge, k? n?ng ti?u hao m?t ?i?m ?? t?ng s?t th??ng s?t.','Sweep a pack with wyvern claws. An available Power Charge is spent for extra lightning damage.'],
+  'Sigil of Power':['??t ?n ? n?i c? th? ??ng thi tri?n ph?p. Ti?u hao mana trong v?ng ?? t?ng s?c m?nh ph?p cho ng??i ??ng trong ??.','Place the sigil where you can stand and cast. Spend mana inside it to strengthen the spell buff for those in the area.'],
+  'Mace Strike':['??nh th??ng b?ng ch?y khi ? g?n m?c ti?u.','Use the basic mace attack in melee range.'],
+  'Crossbow Shot':['Ng?m m?c ti?u v? b?n ??n th??ng b?ng n?.','Aim and fire a standard crossbow bolt.']
+ }
+ function skillInfo88(name){
+  const key=skillName47(name),pair=actions88[key]
+  return skillMap[key]||(pair&&{vi:pair[0],en:pair[1]})
+ }
+ function rotation86(body,x,p,web,groups,variant){
+  const name=p?.step?.name||web?.name||p?.name||variant?.label
+  const active=new Set(groups.map(g=>g[0]))
+  const has=(...names)=>names.every(n=>active.has(n))
+  const panel=box('rotation86')
+  const head=el('h3',t('Cách ra đòn và ghi chú','Skill rotation and notes')+(name?' · '+phaseName(name):''))
+  body.append(head,panel)
+  const guide=x.facts?.notes||[]
+  const stage=web?.notes||x.webStages?.[p?.name]?.notes
+  if(stage)panel.append(el('strong',t('Ghi chú của mốc này','Stage notes')),lang(...stage))
+  if(guide.length){
+   panel.append(el('strong',t('Lưu ý chung từ bài hướng dẫn','Guide summary')))
+   for(const pair of guide)panel.append(lang(...pair))
+  }
+  const rows=[]
+  function step(title,combo,vi,en){
+   const line=box('combo88',el('strong',title))
+   combo.split(' → ').forEach((skill,i)=>{
+    if(i)line.append(el('span','→'))
+    line.append(box('chip88',icon(skill),el('b',skill.replace(': {0}',''))))
+   })
+   rows.push(box('notes35',line,lang(vi,en)))
+  }
+  const clear=t('Dọn quái','Clear'),boss=t('Đánh boss','Boss'),setup=t('Chuẩn bị','Setup'),trigger=t('Kích hoạt','Trigger')
+  if(has('Rolling Slam','Boneshatter'))step(clear,'Rolling Slam → Boneshatter','Lao vào rìa nhóm quái bằng Rolling Slam. Khi thấy dấu sắp choáng trên mục tiêu, dùng Boneshatter để tạo sóng đánh lan.','Roll into the edge of a pack. Use Boneshatter on an enemy marked as primed for stun to hit the surrounding pack.')
+  else if(has('Leap Slam','Boneshatter'))step(clear,'Leap Slam → Boneshatter','Nhảy vào nhóm quái. Chọn mục tiêu có dấu sắp choáng rồi đánh Boneshatter.','Leap into the pack and use Boneshatter on a target primed for stun.')
+  if(has('Infernal Cry','Perfect Strike'))step(boss,'Infernal Cry → Perfect Strike','Chờ boss đánh xong, dùng Infernal Cry rồi giữ Perfect Strike. Thả phím đúng lúc vũ khí lóe sáng.','Wait for an opening, use Infernal Cry, then hold Perfect Strike and release as the weapon flashes.')
+  if(has('Shield Wall')){
+   const hit=['Leap Slam','Sunder','Infernal Cry','Shield Charge'].find(n=>has(n))
+   if(hit)step(boss,'Shield Wall → '+hit,'Dựng tường sát mục tiêu. Dùng '+hit+' gần tường để phá các đoạn tường và gây sát thương quanh chúng.','Place the wall beside the target. Use '+hit+' near the wall to shatter the segments and damage nearby enemies.')
+  }
+  if(has('Sunder'))step(clear,'Sunder','Lùi ra để quái tụ thành hàng rồi đánh dọc theo hàng quái.','Back up to line up enemies and send Sunder down the line.')
+  if(has('Earthshatter','Ancestral Cry'))step(boss,'Earthshatter → Ancestral Cry','Đánh Earthshatter để tạo gai gần boss. Khi boss còn đứng cạnh gai, dùng Ancestral Cry để kích nổ.','Create spikes close to the boss with Earthshatter. Use Ancestral Cry while the boss is still beside them.')
+  else if(has('Forge Hammer','Sunder'))step(boss,'Forge Hammer','Dùng Forge Hammer khi mục tiêu đứng yên. Quay lại Sunder khi cần dọn quái phụ.','Use Forge Hammer while the target stays still. Switch back to Sunder for adds.')
+  if(has('Ferocious Roar','Ancestral Cry')&&x.url.endsWith('/lenek-flaming-warrior'))step(setup,'Ferocious Roar → Ancestral Cry','Gầm bằng Ferocious Roar trước khi dùng Ancestral Cry để tránh ngắt biến hình.','Use Ferocious Roar first so the transformation is not interrupted.')
+  if(has('Contagion')){
+   const hit=['Essence Drain','Viper Strike'].find(n=>has(n))
+   if(hit)step(clear,'Contagion → '+hit,'Chọn quái yếu giữa đám, đặt Contagion rồi dùng '+hit+' lên cùng mục tiêu. Hạ nó trước khi hiệu ứng hết để lan sát thương hỗn mang theo thời gian.','Apply Contagion to a weak enemy inside the pack and hit it with '+hit+'. Kill it before Contagion expires to spread chaos damage over time.')
+  }
+  if(has('Frost Bomb'))step(setup,'Frost Bomb','Đặt ở nơi địch sắp dừng. Đánh khi các nhịp của quả cầu đã làm giảm kháng nguyên tố của địch.','Place the orb where enemies will stop. Attack after its pulses apply Elemental Exposure.')
+  if(has('Snap'))step(trigger,'Snap','Chờ địch bị đóng băng, sốc hoặc thiêu đốt rồi dùng Snap. Ưu tiên nhóm địch cùng chịu một trạng thái để vụ nổ lan sang chúng.','Use Snap on a frozen, shocked or ignited target. Pick a group sharing that ailment so the blast spreads.')
+  if(has('Cast on Critical'))step(trigger,'Cast on Critical','Bật kỹ năng duy trì và chừa đủ Spirit. Đánh chí mạng để tích năng lượng. Phép gắn bên trong tự thi triển khi đủ năng lượng.','Reserve Spirit and enable the skill. Critical hits build energy to trigger the socketed spells automatically.')
+  if(rows.length)panel.append(el('strong',t('Gợi ý thao tác theo bộ ngọc hiện tại','Suggested actions for these gems')),...rows)
+  const ongoing=[...active].filter(n=>skillMap[skillName47(n)]?.tags?.includes('Persistent'))
+  if(active.size){
+   const list=box('skills88')
+   for(const skill of active){
+    const data=skillInfo88(skill)
+    const card=box('skill88',box('chip88',icon(skill),el('b',skill.replace(': {0}',''))))
+    if(ongoing.includes(skill))card.append(el('small',t('Duy trì · Kiểm tra Spirit','Persistent · Check Spirit')))
+    if(data?.vi&&data?.en)card.append(lang(data.vi,data.en))
+    else card.append(el('small',t('Chưa có mô tả đã xác minh cho kỹ năng này.','Verified skill description unavailable.')))
+    list.append(card)
+   }
+   panel.append(el('strong',t('Công dụng từng kỹ năng','What each skill does')),list)
+  }
+  if(!rows.length&&!stage)panel.append(el('small',t('Chưa xác minh thứ tự dùng kỹ năng riêng cho mốc này.','No verified rotation for this stage yet.')))
+  panel.append(link(web?.url||x.url,t('Đối chiếu bài gốc','Check original guide')))
+ }
+
  function gemLine(g,level,levels,quality,weapon,ranges){
 
-  const item=skillMap[skillName47(g[0])],text=box('gemText28',el('b',g[0]))
+  const item=skillInfo88(g[0]),text=box('gemText28',el('b',g[0].replace(': {0}','')))
   if(range56(ranges?.[0]))text.append(el('small',range56(ranges[0])))
   if(weapon)text.append(el('small',t('Bộ vũ khí '+weapon,'Weapon set '+weapon)))
   if(level)text.append(el('small',t('Cấp ngọc '+level,'Gem level '+level)+(quality?.[0]?' · '+quality[0]+'%':'')))
@@ -711,6 +785,21 @@
    }
    if(choices.length)panel.insertBefore(box('compare60',el('strong',t('So sánh với mốc','Compare with')),tabs78(t('So sánh với mốc','Compare with'),[['',t('Tắt so sánh','Off')],...choices],'',compare,'compare'),delta),map)
   }
+  function socket88(target,allocated){
+   const key=allocated?'JewelFrameAllocated':'JewelFrameUnallocated'
+   const rect=visual15?.rect[visual15.frame?.[key]]
+   if(!rect)return
+   const src='/tree-art/ggg-'+visual15.sheets[rect[0]]+'.webp'
+   const im=image15(src)||art15.get(src)
+   const thumb=el('canvas',null,'socket88')
+   thumb.width=thumb.height=80
+   thumb.setAttribute('role','img')
+   thumb.setAttribute('aria-label',t('Khung ô ngọc','Jewel socket frame'))
+   target.prepend(thumb)
+   const drawFrame=()=>thumb.getContext('2d').drawImage(im,...rect.slice(1),0,0,80,80)
+   if(im.naturalWidth)drawFrame()
+   else im.addEventListener('load',drawFrame,{once:true})
+  }
   const jewels51=new Map()
   const masteries=box('stages44')
   for(const [set,points] of Object.entries({0:snapshot.nodes,...snapshot.weaponNodes}))for(const id of points){
@@ -736,7 +825,8 @@
     const activeSlot=ids.has(id)&&node
     const b=btn(name+' · #'+key+(activeSlot?'':' · '+t('Chưa phân điểm','Unallocated')),()=>center(node))
     b.disabled=!node
-    if(item.base)gearPic43(b,art43.unique[name]?name:item.base)
+    if(item.base||p?.gear?.[slot])gearPic43(b,art43.unique[name]?name:item.base||name)
+    if(!b.querySelector('img'))socket88(b,!!activeSlot)
     const img=b.querySelector('img')
     if(activeSlot&&img){img.loading='eager';img.addEventListener('load',refresh,{once:true});jewels51.set(id,img)}
     row.append(b)
@@ -766,6 +856,12 @@
    chooseTab75(true)
    focus=n[0];const [title,stats]=renderer.info(n)
    info.replaceChildren(el('b',title+' · #'+focus),stats)
+   if(n[3]==='Jewel'){
+    const image=jewels51.get(focus)
+    if(image)info.prepend(image.cloneNode())
+    else socket88(info,ids.has(focus))
+    if(!sockets59[focus]?.base&&!p?.gear?.['Jewel #'+focus])info.append(el('small',t('Nguồn chỉ ghi vị trí ô, chưa xác định viên ngọc.','Only the socket location is known.')))
+   }
    if(p?.tree?.jewels?.[focus]){
     const slot='Jewel #'+focus
     info.append(el('b',p.gear[slot]+' · '+(ids.has(focus)?t('Đã phân điểm','Allocated'):t('Chưa phân điểm','Unallocated'))))
@@ -1036,22 +1132,10 @@
   if(web){
    body.append(link(web.url,phaseName(web.name)),el('small',t('Đã đối chiếu nhóm ngọc với bài gốc. Chưa có ID điểm passive.','Gem links checked against the guide. Passive IDs unavailable.')))
    if(web.capacity)body.append(el('p',t('Sức chứa ngọc hỗ trợ','Support gem capacity')+' · '+web.capacity))
-   if(web.notes)body.append(lang(...web.notes))
-   if(x.url.endsWith('/lenek-flaming-warrior')&&web.level===91)body.append(lang('Dọn quái bằng Sunder, dồn sát thương bằng Forge Hammer. Bỏ Shield Wall. Dùng Ferocious Roar trước Ancestral Cry để tránh hủy biến hình.','Clear with Sunder and burst with Forge Hammer. Drop Shield Wall. Use Ferocious Roar before Ancestral Cry to avoid cancelling the transformation.'))
-   if(x.url.endsWith('/lenek-flaming-warrior')&&web.level>=95)body.append(lang("Dùng Earthshatter thay cho Forge Hammer. Cây có 5 ô ngọc. Gắn The Molten One’s Gift lên Xoph’s Blood.","Switch from Forge Hammer to Earthshatter. The tree has five jewel sockets. Anoint Xoph’s Blood with The Molten One’s Gift."))
-  }
-  if(p&&x.facts?.notes?.length){
-   const intro=box('overview75',el('h3',t('Tổng quan build','Build overview')))
-   for(const [vi,en] of x.facts.notes)intro.append(box('notes35',lang(vi,en)))
-   hero.after(intro)
   }
   const facts=p||other44?null:x.facts
   if(facts?.overview?.length){
    body.append(el('h3',t('Tổng quan','Overview')),el('p',t('Các tên được tác giả nhắc trong phần giới thiệu','Names mentioned in the author’s introduction'),'sub'),el('p',facts.overview.join(' · ')))
-  }
-  if(facts?.notes?.length){
-   body.append(el('h3',t('Cách chơi và tiến trình','Gameplay and progression')))
-   for(const [vi,en] of facts.notes)body.append(box('notes35',lang(vi,en)))
   }
   if(groups.length||p){
    const importBtn=btn(web?t('Nhập các mốc đã xác minh','Import verified stages'):p?t('Mở các mốc trong Build của tôi','Open stages in My build'):t('Mở bản nháp kỹ năng','Open skill draft'),()=>draft(x,web?{web}:null),'primary')
@@ -1070,6 +1154,7 @@
    for(const name of x.variants)list.append(append(el('li'),lang(phaseVi38(name),name)))
    details.append(list);body.append(details)
   }
+  rotation86(body,x,p,web,groups,v44)
   const startGems75=body.childElementCount
   body.append(el('h3',t('Kỹ năng và ngọc gắn kèm','Skills and linked gems')+' · '+groups.length))
   if(other44&&!web)body.append(el('p',t('Chưa có bảng ngọc riêng cho '+phaseVi38(v44.label)+'.','No saved gem setup for '+v44.label+'.')))
@@ -1105,7 +1190,7 @@
   if(p && x.url.endsWith('/sargetwo-the-best-monk-leveling-guide') && !Object.keys(p.details||{}).length){
    const late=/Maps|HollowForm|EndOfCampaign/.test(p.name)
    const swap=/WhirlingAssault/.test(p.name)
-   const notes=box('gear56')
+   const notes=box('gear56 advice88')
    const tip=(name,vi,en)=>notes.append(box('slot56',el('b',name),el('p',t(vi,en))))
    body.append(el('h4',t('Gợi ý từ bài viết của SargeTwo · Tệp build không ghi từng ô','SargeTwo’s guide notes · No individual slots in the export')))
    if(!late){
@@ -1192,6 +1277,8 @@
    libraryView=null
    window.scrollTo(0,backY)
   })
+  back.dataset.back88='1'
+  article.prepend(btn(t('← Quay lại thư viện build','← Back to build library'),()=>back.click(),'back88'))
   const jumps=box('actions',back)
   if(trail32.length)jumps.append(btn(t('← Bài trước','← Previous guide'),()=>{
    const old=trail32.pop()
@@ -1287,6 +1374,9 @@
   }catch(e){say(e.message);if(!feed)root.replaceChildren(btn(t('Tải lại','Retry'),()=>load(true)))}
   finally{loading=false}
  }
+ document.getElementById('nav').addEventListener('click',event=>{
+  if(opened&&event.target.closest('[data-view="guides"]'))root.querySelector('[data-back88]')?.click()
+ })
  document.addEventListener('atlas-build-language',()=>{if(feed)paint()})
  new MutationObserver(()=>load()).observe(root,{attributes:true,attributeFilter:['hidden']})
  $('restore28').onclick=()=>{if(prev){switchBuild(prev);prev=null;$('restore28').hidden=true}}

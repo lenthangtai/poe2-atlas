@@ -144,6 +144,7 @@ function setup15(){
 function controls15(){
  const buttons=document.querySelector('.stage .treebuttons');
  const stage=buttons.closest('.stage');
+ mountReset87(buttons,stage);
  if(stage.requestFullscreen){const z=document.createElement('button');z.type='button';z.id='full15';z.textContent='Toàn màn hình';buttons.append(z);z.onclick=async()=>{try{if(document.fullscreenElement===stage)await document.exitFullscreen();else await stage.requestFullscreen()}catch{say('Trình duyệt không cho mở toàn màn hình')}};}
  const defs={zoomIn:['+','Phóng to'],zoomOut:['−','Thu nhỏ'],fitClass:['⌖','Về tâm class'],fitBranch:['◉','Cận cảnh nhánh'],fit:['⊞','Xem toàn cây'],artToggle:['◈','Bật/tắt ảnh của điểm'],full15:['⛶','Bật/tắt toàn màn hình']};
  for(const [key,[icon,label]] of Object.entries(defs)){const b=document.getElementById(key);if(!b)continue;b.dataset.symbol=icon;b.setAttribute('aria-label',label);b.title=label;}
@@ -195,5 +196,48 @@ function guideRenderer45(canvas,snapshot,start){
    }
    return near15
   })
+ }
+}
+
+function mountReset87(buttons,stage){
+ if(document.getElementById('resetTree87'))return
+ const reset=make('button')
+ reset.type='button';reset.id='resetTree87';reset.dataset.symbol='↺'
+ reset.dataset.l10nIgnore=''
+ reset.style.cssText='order:9;color:#ffb08c;border-color:#a66149'
+ const t=(vi,en)=>AtlasI18n.text(vi,en)
+ function label(){
+  reset.title=t('Đặt lại toàn bộ điểm ở mốc hiện tại','Reset all points in this stage')
+  reset.setAttribute('aria-label',reset.title)
+ }
+ label();document.addEventListener('atlas-build-language',label)
+ buttons.append(reset)
+ reset.onclick=()=>{
+  const count=new Set([...selected,...Object.values(build.weaponNodes||{}).flat()]).size
+  const kept=Object.fromEntries(Object.entries(build.passiveOptions||{}).filter(([id])=>{
+   const n=nodeBy.get(Number(id));return n&&isReward14(n)
+  }))
+  if(!count&&Object.keys(kept).length===Object.keys(build.passiveOptions||{}).length){
+   say(t('Cây hiện chưa có điểm.','No points allocated.'));return
+  }
+  const dialog=make('dialog'),title=make('h3',reset.title)
+  dialog.id='confirmReset87';dialog.dataset.l10nIgnore=''
+  dialog.style.cssText='box-sizing:border-box;width:min(430px,92vw);max-height:86vh;overflow:auto;padding:22px;background:#191925;color:#f4eadc;border:1px solid #b38d57;border-radius:12px;margin:auto'
+  title.id='resetTitle87';dialog.setAttribute('aria-labelledby',title.id)
+  const cancel=make('button',t('Hủy','Cancel')),yes=make('button',t('Đặt lại điểm','Reset points'),'primary')
+  cancel.autofocus=true;cancel.type=yes.type='button'
+  const phase=active16(),draft=build
+  dialog.append(title,make('b',(phase?.label||build.class)+' · '+count+' '+t('nút','nodes')),make('p',t('Xóa điểm chung, điểm chuyên chức và cả ba bộ vũ khí. Giữ trang bị, ngọc, phần thưởng nhiệm vụ và các mốc khác. Chỉ ghi vào build khi bạn bấm Lưu.','Clear shared, ascendancy and all three weapon sets. Gear, jewels, quest rewards and other stages stay intact. Save the build to persist this change.')),append(make('div',null,'actions'),cancel,yes))
+  cancel.onclick=()=>dialog.close()
+  dialog.onclose=()=>{dialog.remove();reset.focus({preventScroll:true})}
+  yes.onclick=()=>{
+   dialog.close()
+   if(build!==draft||active16()!==phase)return
+   selected.clear();build.nodes=[];build.weaponNodes={};build.passiveOptions=kept
+   if(phase)Object.assign(phase.data,{nodes:[],weaponNodes:{},passiveOptions:{...kept}})
+   current=null;tap16=null;renderTree(false);treeSummary75()
+   say(t('Đã đặt lại điểm cho mốc này.','Stage points reset.'))
+  }
+  stage.append(dialog);dialog.showModal()
  }
 }
