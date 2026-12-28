@@ -191,7 +191,6 @@ body:has(#guides:not([hidden])){background:#0d0b19}
 #guides .main75 button,#guides .tools44 button,#guides .tabs75 button{margin:0;min-height:36px;padding:7px 11px;line-height:1.4}
 #guides .main75 button{background:#27223d;border-color:#453b64;font-weight:600}
 #guides .main75 button[aria-pressed=true]{background:#7240c9;border-color:#b391ff;color:white}
-#guides .detail28 select.variant75{width:100%;max-width:540px;padding:10px 12px;margin:0 0 17px;background:#29223f;color:#e3d6ff}
 #guides .detail28 .gear56{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 #guides .slot56{background:#141123;border-color:#403653}
 #guides .slot56 .languages28+.languages28{border-color:var(--line75)}
@@ -238,3 +237,39 @@ body:has(#guides:not([hidden])) nav{background:#171329;border-color:#36304d}
 #treeSummary75 details{margin:12px 0}
 #treeSummary75 details button{width:100%;text-align:left;margin-top:6px}
 
+#guides .loadout77{display:grid;grid-template-columns:minmax(280px,43%) minmax(0,1fr);align-items:start;gap:18px;margin:20px 0}
+#guides .board77{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:clamp(56px,5.6vw,82px);gap:6px;background:radial-gradient(ellipse at center,#37304a,#110f20 75%);padding:14px;border:1px solid #403653;border-radius:12px}
+#guides .board77 .item77{margin:0;padding:4px;position:relative;display:grid;place-items:center;background:#19152b;border:1px solid #534866;min-width:0;min-height:0;overflow:hidden}
+#guides .board77 .item77:hover,#guides .board77 .item77[aria-pressed=true]{background:#362753;border-color:#cba4ff;box-shadow:inset 0 0 14px #b596ff32}
+#guides .board77 .gear43{position:absolute;width:92%;height:90%;inset:5% 4%;margin:0;border:0;background:none;object-fit:contain}
+#guides .board77 .gear43[src]+.initial77{display:none}
+#guides .board77 small{position:absolute;top:1px;right:1px;color:white;background:#43366a;padding:0 4px;border-radius:4px}
+#guides .board77 .gems77{position:absolute;bottom:2px;display:flex;justify-content:center;flex-wrap:wrap}
+#guides .board77 .gems77 img{height:18px;width:18px}
+#guides .pane77{min-width:0}
+#guides .controls77{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#guides .controls77 button{margin:0;padding:6px 10px;min-height:34px;flex-shrink:0;max-width:55%}
+#guides .loadout77 .grid77{display:grid;grid-template-columns:minmax(0,1fr);max-height:520px;overflow:auto;scrollbar-color:#71638f #191428}
+#guides .loadout77 .grid77>[hidden]{display:none}
+#guides .loadout77 :is(.slot46,.slot56){background:#151225;border-color:#403653;margin:0}
+#guides .loadout77 .slot46 summary{color:#ede8ff}
+#guides .loadout77 .slot46 summary:after{color:#ceb8ff}
+#guides .loadout77 .slot46 .gear43{float:left}
+#guides .loadout77 .priceTag49{color:#86e3bf}
+@media(max-width:840px){
+ #guides .loadout77{grid-template-columns:minmax(0,1fr)}
+ #guides .board77{padding:8px;width:min(100%,440px);margin:auto;grid-auto-rows:clamp(48px,14vw,78px)}
+}
+
+#guides .detail28 .choices46{display:grid;grid-template-columns:1fr;gap:14px;margin:16px 0;background:transparent;border:none;padding:0}
+#guides .detail28 .tabs78{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px;min-width:0}
+#guides .detail28 .tabs78 button{white-space:normal;overflow-wrap:anywhere;font-size:13px;line-height:1.45;min-height:38px;margin:0;padding:8px 12px;border-radius:7px;border:1px solid #4a3f68;background:#26213b;color:#e2dcef}
+#guides .detail28 .tabs78 button:is(:hover,:focus-visible){border-color:#cab2ff;background:#3c3158}
+#guides .detail28 .tabs78 button[aria-pressed=true]{background:#7142c9;color:white;border-color:#bba0ff;font-weight:650}
+#guides .detail28 .pick78{min-width:0}
+#guides .map44>.compare60 .tabs78{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#756295 #171426;padding-bottom:6px}
+#guides .map44>.compare60 .tabs78 button{flex:0 0 auto;max-width:250px}
+@media(max-width:620px){
+ #guides .detail28 .tabs78:not([data-tabs=compare]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #guides .detail28 .tabs78 button{padding:7px 6px}
+}

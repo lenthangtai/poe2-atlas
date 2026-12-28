@@ -62,6 +62,7 @@
  }
  const terms56={'maximum life':'máu tối đa','maximum mana':'năng lượng tối đa','maximum energy shield':'khiên năng lượng tối đa','maximum charges':'số lần tích trữ tối đa','fire resistance':'kháng lửa','cold resistance':'kháng lạnh','chaos resistance':'kháng hỗn mang','lightning resistance':'kháng sét','all elemental resistances':'tất cả kháng nguyên tố','armour':'giáp','evasion rating':'né tránh','accuracy rating':'độ chính xác','movement speed':'tốc độ di chuyển','attack speed':'tốc độ đánh','cast speed':'tốc độ thi triển','physical damage':'sát thương vật lý','cold damage':'sát thương lạnh','fire damage':'sát thương lửa','lightning damage':'sát thương sét','chaos damage':'sát thương hỗn mang','elemental damage':'sát thương nguyên tố','spell damage':'sát thương phép','strength':'sức mạnh','dexterity':'khéo léo','intelligence':'trí tuệ','all attributes':'mọi thuộc tính','critical hit chance':'tỉ lệ chí mạng','critical damage bonus':'sát thương chí mạng cộng thêm','rarity of items found':'độ hiếm của vật phẩm tìm được','mana regeneration rate':'tốc độ hồi năng lượng','spirit':'tinh thần (Spirit)','energy shield':'khiên năng lượng','stun threshold':'ngưỡng choáng','level of all melee skills':'cấp mọi kỹ năng cận chiến','level of all spell skills':'cấp mọi kỹ năng phép','level of all projectile skills':'cấp mọi kỹ năng đạn đạo','level of all minion skills':'cấp mọi kỹ năng triệu hồi'}
  function translate56(line){
+  if(/^\d+% reduced Attribute Requirements$/i.test(line))return 'Giảm '+line.split(' ')[0]+' yêu cầu thuộc tính'
   const s=line.toLowerCase()
   let m=s.match(/^([+-]?[\d.]+%?) (to|increased|reduced) (.+)$/)
   if(m&&terms56[m[3]])return ({to:'',increased:'Tăng ',reduced:'Giảm '})[m[2]]+m[1]+' '+terms56[m[3]]
@@ -71,11 +72,73 @@
   if(m)return 'Hồi '+m[1]+(m[2]==='life'?' máu':' năng lượng')+' mỗi giây'
   return (typeof passiveStats25!=='undefined'&&passiveStats25[line])||line
  }
+ function loadout77(body,p){
+  const grid=body.querySelector(':scope > .gear56,:scope > .items46')
+  if(!grid||!grid.children.length)return
+  const slots=new Map(),cards=[...grid.children]
+  for(const card of cards){
+   const key=card.dataset.slot77
+   if(!key)return
+   if(!slots.has(key))slots.set(key,[])
+   slots.get(key).push(card)
+  }
+  const frame=box('loadout77'),board=box('board77'),controls=box('controls77')
+  const all=btn(t('Xem tất cả','Show all'),()=>pick(null))
+  const caption=el('strong')
+  controls.append(caption,all)
+  const pane=box('pane77',controls)
+  grid.before(frame);frame.append(board,pane);pane.append(grid)
+  grid.classList.add('grid77')
+  const buttons=new Map()
+  const layout={'Vũ khí 1':[1,1,1,3],'Vũ khí 2 / khiên':[5,1,1,3],'Mũ':[3,1],'Giáp':[3,2,1,2],'Dây chuyền':[4,1],'Nhẫn 1':[2,2],'Nhẫn 2':[4,2],'Găng':[2,3],'Giày':[4,3],'Thắt lưng':[3,4],'Bình 1':[1,5],'Bình 2':[5,5],'Bình máu':[1,5],'Bình mana':[5,5],'Bộ vũ khí 2 · Tay chính':[1,4],'Bộ vũ khí 2 · Tay phụ':[5,4]}
+  const flasks={'Bình 1':'Flask 1','Bình 2':'Flask 2'}
+  const label=key=>t(key,names[key]||flasks[key]||key)
+  function pick(key){
+   for(const [k,rows] of slots){
+    buttons.get(k).setAttribute('aria-pressed',String(k===key))
+    for(const card of rows){
+     card.hidden=!!key&&key!==k
+     if(card.tagName==='DETAILS')card.open=k===key
+    }
+   }
+   grid.classList.toggle('all77',!key)
+   caption.textContent=key?label(key):t('Tất cả trang bị','All equipment')
+   all.setAttribute('aria-pressed',String(!key))
+   grid.scrollTop=0
+  }
+  for(const [k,rows] of slots){
+   const name=rows[0].dataset.name77
+   const button=btn('',()=>pick(k),'item77')
+   const charm=k.match(/^Charm\s*([1-3])$/)
+   const [col,row,w=1,h=1]=layout[k]||(charm?[Number(charm[1])+1,5]:[])
+   if(col){button.style.gridColumn=col+' / span '+w;button.style.gridRow=row+' / span '+h}
+   button.title=label(k)+' · '+name
+   button.setAttribute('aria-label',button.title)
+   gearPic43(button,name)
+   if(!button.firstChild&&p.items?.[k]?.base)gearPic43(button,p.items[k].base)
+   const fallback=el('span',name.split(/\s+/).map(s=>s[0]).join('').slice(0,3),'initial77')
+   button.append(fallback)
+   if(rows.length>1)button.append(el('small','×'+rows.length))
+   const gems=p.items?.[k]?.sockets||[]
+   if(gems.length){
+    const strip=box('gems77')
+    for(const id of gems){
+     const g=art43.sockets?.[id]
+     if(g?.art){const pic=el('img');pic.src=g.art;pic.alt=g.name;strip.append(pic)}
+    }
+    button.append(strip)
+   }
+   board.append(button);buttons.set(k,button)
+  }
+  pick(slots.has('Vũ khí 1')?'Vũ khí 1':slots.keys().next().value)
+ }
+
  function gear56(body,p){
   const grid=box('gear56')
   for(const [slot,opts] of Object.entries(p.details)){
    for(const [i,opt] of opts.entries()){
     const [name,...lines]=opt.split('\n'),card=box('slot56'),heading=box('head56')
+    card.dataset.slot77=slot;card.dataset.name77=name
     gearPic43(heading,name)
     heading.append(box('name56',el('small',t(slot,names[slot]||slot)),el('b',name),el('small',range56(p.slotLevels?.[slot]?.[i]))))
     heading.append(priceTag49(name))
@@ -227,6 +290,7 @@
   for(const [slot,item] of Object.entries(p.items)){
    const card=el('details',null,'slot46'),head=el('summary'),match=art43.matched?.[item.unique]
    const name=match||item.base
+   card.dataset.slot77=slot;card.dataset.name77=name
    gearPic43(head,name)
    head.append(el('small',t(slot,names[slot]||slot)),el('b',name),el('small',(item.rarity||'')+' · iLvl '+(item.ilvl||'—')+' · '+t('Chất lượng','Quality')+' '+(item.quality||0)+'%'))
    if(match)head.append(priceTag49(match,item.base))
@@ -290,21 +354,16 @@
     })
     b.setAttribute('aria-pressed',String((state.steps||0)===j));steps.append(b)
    })
-   body.append(steps)
+   body.append(el('strong',t('Bước nâng ngọc','Gem step')),steps)
   }
   for(const [field,label] of [['steps',t('Bước nâng ngọc','Gem step')],['sets',t('Bộ trang bị','Equipment set')],['trees',t('Cây passive','Passive tree')]]){
    const options=p[field].map((v,j)=>[String(j),(j+1)+' · '+phaseName(v.name||p.name)])
-   const input=choice(label,options,String(state[field]||0),v=>{
+   if(field==='steps')continue
+   const tabs=tabs78(label,options,String(state[field]||0),v=>{
     state[field]=+v;selections46.set(key,state);paintDetails()
-    root.querySelector('.choices46').scrollIntoView({block:'nearest'})
-   })
-   const select=input.querySelector('select')
-   select.dataset.field=field
-   select.title=options[state[field]||0][1]
-   const display=el('span',options[state[field]||0][1],'current47')
-   const wrapper=box('select47',display,select)
-   input.append(wrapper)
-   panel.append(input)
+    root.querySelector('[data-tabs="'+field+'"]')?.scrollIntoView({block:'nearest'})
+   },field)
+   panel.append(box('pick78',el('strong',label),tabs))
   }
   body.append(panel,el('small',t('Nút giai đoạn đổi ngọc và chọn đồ, cây trùng tên nếu có. Bạn có thể chỉnh riêng từng mục.','Stage buttons match gear and trees by exact name. Adjust each selection independently.')),link(x.planner,'Maxroll Planner'))
  }
@@ -452,7 +511,7 @@
    pane.append(items,gems)
   }
   const start=selectedPhase.get('archive:'+x.url)??0
-  wrap.append(el('p',t('Tệp cũ chỉ để tra cứu. Các mốc dưới đây không được nhập vào cây 1.0.','Historical reference only. These stages are excluded from 1.0 imports.'),'sub'),choice(t('Mốc trong tệp','Archived stage'),stages.map((s,i)=>[i,stageLabel(s)]),start,v=>render(+v)),pane)
+  wrap.append(el('p',t('Tệp cũ chỉ để tra cứu. Các mốc dưới đây không được nhập vào cây 1.0.','Historical reference only. These stages are excluded from 1.0 imports.'),'sub'),tabs78(t('Mốc trong tệp','Archived stage'),stages.map((s,i)=>[i,stageLabel(s)]),start,v=>render(+v),'archive'),pane)
   render(start)
   return wrap
  }
@@ -650,7 +709,7 @@
     }
     draw()
    }
-   if(choices.length)panel.insertBefore(box('compare60',choice(t('So sánh với mốc','Compare with'),[['',t('Chọn mốc đối chiếu','Choose a stage')],...choices],'',compare),delta),map)
+   if(choices.length)panel.insertBefore(box('compare60',el('strong',t('So sánh với mốc','Compare with')),tabs78(t('So sánh với mốc','Compare with'),[['',t('Tắt so sánh','Off')],...choices],'',compare,'compare'),delta),map)
   }
   const jewels51=new Map()
   const masteries=box('stages44')
@@ -883,18 +942,39 @@
   if(/^(warrior|huntress|ranger|mercenary|duelist|sorceress|witch|monk|shadow|druid)$/i.test(cls))
    target.style.setProperty('--art75','url("background-'+cls.toLowerCase()+'.webp")')
  }
+ function tabs78(label,entries,value,change,key){
+  const row=box('tabs78')
+  row.dataset.tabs=key
+  row.setAttribute('role','group')
+  row.setAttribute('aria-label',label)
+  for(const [id,name] of entries){
+   const button=btn(name,()=>{
+    if(button.getAttribute('aria-pressed')==='true')return
+    for(const peer of row.children)peer.setAttribute('aria-pressed',String(peer===button))
+    change(String(id))
+    const active=root.querySelector('[data-tabs="'+key+'"] button[aria-pressed=true]')
+    active?.focus({preventScroll:true})
+   })
+   button.dataset.value=String(id)
+   button.setAttribute('aria-pressed',String(String(value)===String(id)))
+   row.append(button)
+  }
+  row.onkeydown=e=>{
+   const i=[...row.children].indexOf(e.target)
+   if(i<0)return
+   const n=row.children.length
+   const j={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key]
+   if(j===undefined)return
+   e.preventDefault();row.children[j].focus()
+  }
+  return row
+ }
  function stageMenu75(bar,key){
   const entries=[...bar.querySelectorAll('button[data-stage]')]
-  const menu=el('select',null,'variant75')
-  menu.setAttribute('aria-label',t('Đổi mốc build','Change build variant'))
-  for(const b of entries){
-   const o=el('option',b.textContent);o.value=b.dataset.stage;o.selected=b.getAttribute('aria-pressed')==='true';menu.append(o)
-  }
-  menu.onchange=()=>{
-   entries.find(b=>b.dataset.stage===menu.value)?.click()
+  return tabs78(t('Đổi mốc build','Change build variant'),entries.map(b=>[b.dataset.stage,b.textContent]),entries.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.stage,v=>{
+   entries.find(b=>b.dataset.stage===v)?.click()
    root.querySelector('[data-section75="'+key+'"]')?.scrollIntoView({block:'start'})
-  }
-  return menu
+  },key)
  }
  function detail(x){
   const p=stage(x),body=el('article',null,'panel detail28')
@@ -945,12 +1025,9 @@
   if(warning)body.append(warning)
   if(x.planner)maxOptions46(body,x)
   else if(x.phases){
-   const phases=x.phases.map((a,i)=>[String(i),phaseName(a.name)])
-   if(x.skills.length)phases.unshift(['-1',t('Bảng ngọc trên web','Website gems')+' · '+x.date])
    const picker75=el('details',null,'web75')
    picker75.append(el('summary',t('Thông tin bản xuất','Export information')))
    body.append(picker75)
-   picker75.append(choice(t('Chọn bản để xem hoặc nhập','Select a snapshot to inspect or import'),phases,String(selectedPhase.get(x.url)??defaultPhase51(x)),v=>{view44.delete(x.url);selectedPhase.set(x.url,+v);paintDetails()}))
    picker75.append(el('p',t('Tệp cục bộ và bảng ngọc trên web có thể khác phiên bản.','The local export and web setup may differ.')+' '+t('Ngày tệp','File date')+' '+x.exported,'sub'))
   }
   const other44=!!v44.extra||(!p&&v44.act>1)||(!x.phases&&v44.options.length&&v44.index!==0)
@@ -1025,6 +1102,25 @@
   }
   if(x.planner)body.append(itemGrid46(p))
   else if(p)gear56(body,p)
+  if(p && x.url.endsWith('/sargetwo-the-best-monk-leveling-guide') && !Object.keys(p.details||{}).length){
+   const late=/Maps|HollowForm|EndOfCampaign/.test(p.name)
+   const swap=/WhirlingAssault/.test(p.name)
+   const notes=box('gear56')
+   const tip=(name,vi,en)=>notes.append(box('slot56',el('b',name),el('p',t(vi,en))))
+   body.append(el('h4',t('Gợi ý từ bài viết của SargeTwo · Tệp build không ghi từng ô','SargeTwo’s guide notes · No individual slots in the export')))
+   if(!late){
+    tip(t('Phòng thủ','Defence'),'Ưu tiên máu và kháng nguyên tố. Đầu chiến dịch có thể mặc đồ giáp dù đã lấy Hollow Palm.','Stack life and elemental resistances. Armour bases work early even with Hollow Palm.')
+    tip(t('Sát thương','Damage'),'Tìm dòng cộng sát thương trực tiếp cho đòn đánh. Nâng cấp Talisman thường xuyên.','Look for flat damage added to attacks. Keep upgrading your Talisman.')
+   }
+   tip('Whirling Assault',late||swap?'Khi chuyển sang Whirling Assault, dùng trường côn tốt cấp 45.':'Sau khi lấy Hollow Palm, có thể bỏ trường côn cho đến lúc chuyển sang Whirling Assault.',late||swap?'Equip a strong level 45 quarterstaff for the Whirling Assault swap.':'Once you take Hollow Palm, you can skip quarterstaves until the Whirling Assault switch.')
+   if(late||swap){
+    tip('Sleek Jacket','Mốc cấp 51, cân nhắc chế áo có cả né tránh và khiên năng lượng.','At level 51, consider crafting a chest with both evasion and energy shield.')
+    tip(t('Mũ và giày','Helmet and boots'),'Chọn phôi thuần khiên năng lượng.','Choose pure energy shield bases.')
+    tip(t('Găng tay','Gloves'),'Dùng phôi thuần khiên năng lượng. Sau khi lấy Way of the Stonefist, có thể đổi loại phôi.','Start with energy shield gloves. Any base works after Way of the Stonefist.')
+   }
+   body.append(notes)
+  }
+  if(p)loadout77(body,p)
   prices49(body,x,p,web,groups,other44)
   const equipment75=body.children[gear75]
   body.append(...gems75)
@@ -1048,7 +1144,12 @@
    note.append(el('summary',t('Số điểm không tự phân','Unallocated source nodes')+' · '+p.missing))
    if(p.skippedBranches?.length){
     note.append(el('p',t('Các điểm sau thuộc chuyên chức khác nên không được thêm vào cây hiện tại.','These nodes belong to a different ascendancy and were excluded from this tree.')))
-    for(const id of p.skippedBranches)note.append(el('div',id))
+    const excluded={"AscendancyDruid2Small7": [1855, "Shaman", "Tăng 20% lượng máu và năng lượng hồi từ bình."], "AscendancyDruid2Notable7": [16204, "Shaman", "Mỗi ô bùa (Charm) để trống cho thêm 40 Spirit."], "AscendancyDruid2Small8": [33824, "Shaman", "Tăng 10% giáp, né tránh và khiên năng lượng."], "AscendancyDruid2Notable8": [42253, "Shaman", "Kích hoạt hiệu ứng Liên kết (Bonded) trên Rune và Idol."]}
+    for(const id of p.skippedBranches){
+     const [num,branch,vi]=excluded[id]||[],node=nodeBy.get(num)
+     if(!node||node[7]!==branch){note.append(el('div',id));continue}
+     note.append(box('slot56',el('b',branch+' · '+node[1]+' #'+num),el('div',t(vi,node[2])),el('small',id)))
+    }
    }
    if(p.missing>(p.skippedBranches?.length||0))note.append(el('p',t('Một số điểm không khớp với dữ liệu cây hiện tại. Hãy kiểm tra phiên bản build trước khi phân điểm.','Some nodes could not be matched. Check the build version before allocating points.')))
    body.append(note)
