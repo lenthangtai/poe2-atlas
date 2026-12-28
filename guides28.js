@@ -540,14 +540,17 @@
   if(more.length){
    const row=box('stages44 refs48')
    for(const [k,v] of more){
-    const button=btn(v.name,()=>{
+    const button=btn(phaseName(v.name),()=>{
      if(x.phases)selectedPhase.set(x.url,-1)
      view44.set(x.url,k);paintDetails();root.querySelector('.refs48').scrollIntoView({block:'nearest'})
     })
     button.setAttribute('aria-pressed',String(k===webKey&&!p))
     row.append(button)
    }
-   body.append(el('small',t('Bảng ngọc khác từ bài gốc · Chưa xác định hồi nếu chỉ có tên kỹ năng','Other source setups · Skill names indicate an unconfirmed stage')),row)
+   const ref=el('details',null,'web75')
+   ref.open=!!extra
+   ref.append(el('summary',t('So sánh bảng ngọc từ bài gốc','Compare original gem setups')),el('small',t('Chỉ có ngọc. Chọn mốc ở trên để xem cả trang bị và cây.','Gems only. Select a variant above for gear and passives.')),row)
+   body.append(ref)
   }
   const suggestion=!p&&lenek&&act&&!x.webStages?.[label]
   if(suggestion)body.append(box('tip44',el('b',t('Gợi ý Atlas · Hồi '+act,'Atlas suggestion · Act '+act)),lang(...tips44[act-1])))
@@ -570,6 +573,42 @@
   panel.append(canvas,info);body.append(panel)
   const snapshot={class:p?.class||x.class,branch:p?.branch||x.branch,nodes:p?.nodes||steps.flat(),weaponNodes:p?.weaponNodes||{},passiveOptions:p?.passiveOptions||{}}
   const renderer=guideRenderer45(canvas,snapshot,start)
+  const side=box('side75'),summary=box('summary75'),tabs=box('tabs75')
+  const map=box('board75')
+  canvas.before(map)
+  map.append(canvas,side)
+  side.append(tabs,summary,info)
+  function chooseTab75(detail){
+   info.hidden=!detail;summary.hidden=detail
+   Array.from(tabs.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(detail))))
+  }
+  tabs.append(btn(t('Tổng','Summary'),()=>chooseTab75(false)),btn(t('Chi tiết','Details'),()=>chooseTab75(true)))
+  const stat=(name,count)=>summary.append(box('stat75',el('span',name),el('strong',String(count))))
+  stat(t('Tổng nút đã chọn','Distinct nodes'),ids.size)
+  const common75=new Set(snapshot.nodes)
+  const asc75=[...common75].filter(id=>nodeBy.get(id)?.[7]).length
+  stat(t('Điểm chung','Shared'),common75.size-asc75)
+  stat(t('Chuyên chức','Ascendancy'),asc75)
+  for(const [key,list] of Object.entries(snapshot.weaponNodes))if(list.length)stat(t('Bộ vũ khí ','Weapon set ')+key,new Set(list).size)
+  const kinds=new Map()
+  for(const id of ids){
+   const n=nodeBy.get(id)
+   if(!n)continue
+   if(!kinds.has(n[3]))kinds.set(n[3],[])
+   kinds.get(n[3]).push(n)
+  }
+  const labels={Notable:'Nút lớn',Keystone:'Nút then chốt',Jewel:'Ô ngọc',Small:'Nút nhỏ',Attribute:'Thuộc tính',Ascendancy:'Chuyên chức'}
+  for(const [kind,nodes] of kinds){
+   const part=el('details')
+   part.append(el('summary',t(labels[kind]||kind,kind)+' · '+nodes.length))
+   part.ontoggle=()=>{
+    if(part.open&&part.children.length===1)for(const n of nodes)part.append(btn(renderer.info(n)[0],()=>center(n)))
+   }
+   summary.append(part)
+  }
+  summary.append(el('small',t('Mở nhóm và chọn nút để xem trên cây.','Expand a group and select a node to locate it.')))
+  chooseTab75(false)
+
   let cx,cy,z,shown=[],drag,focus=start,queued=false
   const pending=new WeakSet()
   function fit(){
@@ -611,7 +650,7 @@
     }
     draw()
    }
-   if(choices.length)panel.insertBefore(box('compare60',choice(t('So sánh với mốc','Compare with'),[['',t('Chọn mốc đối chiếu','Choose a stage')],...choices],'',compare),delta),canvas)
+   if(choices.length)panel.insertBefore(box('compare60',choice(t('So sánh với mốc','Compare with'),[['',t('Chọn mốc đối chiếu','Choose a stage')],...choices],'',compare),delta),map)
   }
   const jewels51=new Map()
   const masteries=box('stages44')
@@ -625,10 +664,10 @@
    const label=t('Biểu tượng cụm · Không tính điểm','Cluster icon · No point cost')
    masteries.append(btn(marker.name+' · '+label,()=>{
     ;[cx,cy]=renderer.positions([n])[0];z=.42;focus=marker.id
-    info.replaceChildren(el('b',marker.name+' · #'+marker.id),el('div',label));draw()
+    chooseTab75(true);info.replaceChildren(el('b',marker.name+' · #'+marker.id),el('div',label));draw()
    }))
   }
-  if(masteries.childElementCount)panel.insertBefore(masteries,canvas)
+  if(masteries.childElementCount)panel.insertBefore(masteries,map)
   const sockets59={...p?.tree?.jewels}
   for(const node of chosen)if(node[3]==='Jewel'&&!sockets59[node[0]])sockets59[node[0]]={}
   if(Object.keys(sockets59).length){
@@ -665,6 +704,7 @@
    }
   }
   function inspect(n){
+   chooseTab75(true)
    focus=n[0];const [title,stats]=renderer.info(n)
    info.replaceChildren(el('b',title+' · #'+focus),stats)
    if(p?.tree?.jewels?.[focus]){
@@ -700,7 +740,7 @@
   canvas.addEventListener('pointermove',e=>{if(!drag){const n=hit(e);canvas.title=n?renderer.info(n)[0]:''}})
   tools.append(btn(t('Tâm cây','Center'),()=>{cx=cy=0;z=.22;draw()}),btn(t('Toàn cây','Full tree'),()=>{cx=cy=0;z=.032;draw()}))
   if(canvas.requestFullscreen)tools.append(btn('⛶',()=>canvas.requestFullscreen()))
-  fit();inspect(chosen.at(-1))
+  fit();inspect(chosen.at(-1));chooseTab75(false)
   if(steps.length||p){
    const list=box('stages44')
    for(const id of steps.at(-1)||[...ids].filter(id=>['Notable','Keystone','Jewel'].includes(nodeBy.get(id)?.[3]))){
@@ -839,6 +879,23 @@
   const e=el('small',null,'priceTag49');e.dataset.quote49=n;e.dataset.base49=base;e.hidden=true;return e
  }
 
+ function portrait75(target,cls){
+  if(/^(warrior|huntress|ranger|mercenary|duelist|sorceress|witch|monk|shadow|druid)$/i.test(cls))
+   target.style.setProperty('--art75','url("background-'+cls.toLowerCase()+'.webp")')
+ }
+ function stageMenu75(bar,key){
+  const entries=[...bar.querySelectorAll('button[data-stage]')]
+  const menu=el('select',null,'variant75')
+  menu.setAttribute('aria-label',t('Đổi mốc build','Change build variant'))
+  for(const b of entries){
+   const o=el('option',b.textContent);o.value=b.dataset.stage;o.selected=b.getAttribute('aria-pressed')==='true';menu.append(o)
+  }
+  menu.onchange=()=>{
+   entries.find(b=>b.dataset.stage===menu.value)?.click()
+   root.querySelector('[data-section75="'+key+'"]')?.scrollIntoView({block:'start'})
+  }
+  return menu
+ }
  function detail(x){
   const p=stage(x),body=el('article',null,'panel detail28')
   body.append(el('div',x.class+' · '+(p?.branch||x.branch||'—')+' · '+version65(x),'eyebrow'),el('h2',x.focus||x.title),lang(x.vi||x.title,x.title),el('p',x.author+' · '+(x.date||x.exported),'sub'),link(x.url,x.planner?'Maxroll':t('Nguồn Mobalytics','Mobalytics source')))
@@ -871,15 +928,30 @@
    }
 
   }
+  const hero=box('hero75')
+  portrait75(hero,x.class)
+  for(const n of [...body.children])if(n.tagName!=='DETAILS')hero.append(n)
+  body.prepend(hero)
   const v44=tabs44(body,x,p)
+  const bar=body.querySelector(':scope > .stages44:not(.refs48)')
+  if(bar){
+   const heading=el('h3',t('Các mốc build','Build variants'),'variants75')
+   bar.before(heading)
+   bar.classList.add('main75')
+   const active=bar.querySelector('[aria-pressed=true]')
+   if(active)heading.append(el('small',active.textContent))
+  }
   const warning=status35(x)
   if(warning)body.append(warning)
   if(x.planner)maxOptions46(body,x)
   else if(x.phases){
    const phases=x.phases.map((a,i)=>[String(i),phaseName(a.name)])
    if(x.skills.length)phases.unshift(['-1',t('Bảng ngọc trên web','Website gems')+' · '+x.date])
-   body.append(choice(t('Chọn bản để xem hoặc nhập','Select a snapshot to inspect or import'),phases,String(selectedPhase.get(x.url)??defaultPhase51(x)),v=>{view44.delete(x.url);selectedPhase.set(x.url,+v);paintDetails()}))
-   body.append(el('p',t('Tệp cục bộ và bảng ngọc trên web có thể khác phiên bản.','The local export and web setup may differ.')+' '+t('Ngày tệp','File date')+' '+x.exported,'sub'))
+   const picker75=el('details',null,'web75')
+   picker75.append(el('summary',t('Thông tin bản xuất','Export information')))
+   body.append(picker75)
+   picker75.append(choice(t('Chọn bản để xem hoặc nhập','Select a snapshot to inspect or import'),phases,String(selectedPhase.get(x.url)??defaultPhase51(x)),v=>{view44.delete(x.url);selectedPhase.set(x.url,+v);paintDetails()}))
+   picker75.append(el('p',t('Tệp cục bộ và bảng ngọc trên web có thể khác phiên bản.','The local export and web setup may differ.')+' '+t('Ngày tệp','File date')+' '+x.exported,'sub'))
   }
   const other44=!!v44.extra||(!p&&v44.act>1)||(!x.phases&&v44.options.length&&v44.index!==0)
   const web=!p?x.webStages?.[v44.label]:null
@@ -890,6 +962,11 @@
    if(web.notes)body.append(lang(...web.notes))
    if(x.url.endsWith('/lenek-flaming-warrior')&&web.level===91)body.append(lang('Dọn quái bằng Sunder, dồn sát thương bằng Forge Hammer. Bỏ Shield Wall. Dùng Ferocious Roar trước Ancestral Cry để tránh hủy biến hình.','Clear with Sunder and burst with Forge Hammer. Drop Shield Wall. Use Ferocious Roar before Ancestral Cry to avoid cancelling the transformation.'))
    if(x.url.endsWith('/lenek-flaming-warrior')&&web.level>=95)body.append(lang("Dùng Earthshatter thay cho Forge Hammer. Cây có 5 ô ngọc. Gắn The Molten One’s Gift lên Xoph’s Blood.","Switch from Forge Hammer to Earthshatter. The tree has five jewel sockets. Anoint Xoph’s Blood with The Molten One’s Gift."))
+  }
+  if(p&&x.facts?.notes?.length){
+   const intro=box('overview75',el('h3',t('Tổng quan build','Build overview')))
+   for(const [vi,en] of x.facts.notes)intro.append(box('notes35',lang(vi,en)))
+   hero.after(intro)
   }
   const facts=p||other44?null:x.facts
   if(facts?.overview?.length){
@@ -916,6 +993,7 @@
    for(const name of x.variants)list.append(append(el('li'),lang(phaseVi38(name),name)))
    details.append(list);body.append(details)
   }
+  const startGems75=body.childElementCount
   body.append(el('h3',t('Kỹ năng và ngọc gắn kèm','Skills and linked gems')+' · '+groups.length))
   if(other44&&!web)body.append(el('p',t('Chưa có bảng ngọc riêng cho '+phaseVi38(v44.label)+'.','No saved gem setup for '+v44.label+'.')))
   if(other44&&!web&&x.skills.length){
@@ -936,6 +1014,8 @@
    body.append(toggle,el('p',t('Hiệu ứng tham khảo theo dữ liệu Path of Building. Bản cũ có thể khác.','Effects reference Path of Building data. Older patches may differ.'),'sub'))
   }
   groups.forEach((g,i)=>body.append(gemLine(g,web?.levels[i]??p?.levels?.[i]?.[0],p?.levels?.[i],p?.quality?.[i],web?.weapons?.[i],p?.ranges?.[i])))
+  const gems75=[...body.children].slice(startGems75)
+  const gear75=body.childElementCount
   body.append(el('h3',t('Trang bị','Equipment')+(x.planner?' · '+phaseName(p.set.name||p.name):'')))
   const bases43=web?gear46(body,web):equipment43(body,other44?{...x,gear:[],facts:null}:x,p,groups)
 
@@ -946,7 +1026,14 @@
   if(x.planner)body.append(itemGrid46(p))
   else if(p)gear56(body,p)
   prices49(body,x,p,web,groups,other44)
-  body.append(el('h3',t('Cây passive','Passive tree')))
+  const equipment75=body.children[gear75]
+  body.append(...gems75)
+  const passive75=el('h3',t('Cây passive','Passive tree'))
+  body.append(passive75)
+  for(const [key,h] of [['gear',equipment75],['gems',gems75[0]],['passive',passive75]]){
+   h.dataset.section75=key
+   if(bar?.querySelectorAll('[data-stage]').length>1)h.after(stageMenu75(bar,key))
+  }
   if(p?.questFlags?.length)body.append(el('small',t('Số lựa chọn nhiệm vụ trong tệp','Quest flags in export')+' · '+p.questFlags.length))
   if(p?.branchInfo){
    const declared=p.branchInfo.declared
@@ -997,6 +1084,7 @@
   const article=detail(x)
   const back=btn(t('← Thư viện build','← Build library'),()=>{
    opened=null
+   root.watch75?.disconnect()
    if(libraryView&&libraryView.revision===feed.revision&&libraryView.locale===AtlasI18n.language)
     root.replaceChildren(...libraryView.nodes)
    else paint()
@@ -1021,8 +1109,25 @@
    }
    article.append(section)
   }
-  for(const h of article.querySelectorAll('h3'))jumps.append(btn(h.textContent.split(' · ')[0],()=>h.scrollIntoView({block:'start'})))
-  root.replaceChildren(jumps,box('reader29',article))
+  jumps.className='toc75'
+  jumps.append(el('strong',t('Mục lục','Table of contents')))
+  const heads=[...article.querySelectorAll('h3')]
+  const buttons=heads.map((h,i)=>{
+   const jump=btn((i+1)+'. '+h.firstChild.textContent.split(' · ')[0],()=>h.scrollIntoView({block:'start'}))
+   jumps.append(jump)
+   return jump
+  })
+  const reader=box('reader29',article)
+  root.replaceChildren(box('layout75',jumps,reader))
+  const refresh75=()=>{
+   if(!reader.isConnected)return
+   const i=Math.max(0,heads.findLastIndex(h=>h.getBoundingClientRect().top<innerHeight*.34))
+   buttons.forEach((b,j)=>b.setAttribute('aria-current',i===j?'location':'false'))
+  }
+  if(root.watch75)root.watch75.disconnect()
+  root.watch75=new IntersectionObserver(refresh75,{rootMargin:'0px 0px -66% 0px'})
+  heads.forEach(h=>root.watch75.observe(h))
+  refresh75()
  }
  function cards(){
   const target=byId('results28'),rows=feed.items.filter(x=>(!filter||x.class===filter)&&(!branch||x.branch===branch||x.phases?.some(p=>p.branch===branch))&&(!mode||({noTree:!allocated51(x),moTree:!x.planner&&allocated51(x),allocated:allocated51(x),maxroll:x.planner,moba:!x.planner,linked:x.webStages,start:x.starter,end:x.endgame,export:x.phases,guide:x.facts?.notes?.length,gear:x.phases||x.facts?.slots?.length,quests:x.quests36?.length,archive:feed.archives?.[x.url],covered65:complete65(x),patch:/^1[.]0(?:[. ]|$)/.test(patch65(x))})[mode])&&match(q,[x.title,x.vi,x.class,x.branch,x.author,patch65(x),x.provider||"Mobalytics",...Object.values(x.webStages||{}).flatMap(v=>[...v.groups.flat(),...Object.values(v.gear||{})]),x.planner?x.phases.flatMap(p=>[p.name,...p.steps.flatMap(v=>[v.name,...v.groups.flat()])]).join(" "):"",...x.variants.flatMap(v=>[v,phaseVi38(v)]),...x.skills.flat(),...(x.planner?[]:(x.phases||[]).flatMap(a=>[a.name,...a.groups.flat(),...Object.values(a.gear||{})])),...x.skills.map(g=>skillMap[g[0]]?.vi||''),...(x.facts?.notes||[]).flat(),...(x.gear||[])].join(' ')))
@@ -1035,6 +1140,8 @@
     backY=scrollY;opened=x.url;paintDetails();window.scrollTo(0,0)
    })
    b.dataset.guide=x.url
+   portrait75(b,x.class)
+   b.append(el('span',x.planner?'Maxroll':'Mobalytics','provider75'))
    const icons=box('icons29')
    const preview=x.planner?x.phases[0].steps[0].groups:x.phases?.find(p=>p.groups.length)?.groups||x.skills
    for(const g of preview.slice(0,5)){const glyph=icon(g[0]);glyph.title=g[0];icons.append(glyph)}

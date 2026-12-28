@@ -124,7 +124,55 @@ function renderTree(reset){
  target=null;path=[];showNode();showNodes();summary();rewards19();
  if(reset)fit();else schedule();
 }
+function treeSummary75(detail=false){
+ const side=document.querySelector('.treeinfo')
+ if(!side||!window.AtlasI18n&&typeof AtlasI18n==='undefined')return
+ const t=(a,b)=>AtlasI18n.text(a,b)
+ let tabs=$('treeTabs75'),summary=$('treeSummary75')
+ if(!tabs){
+  tabs=make('div',null,'tabs75');tabs.id='treeTabs75'
+  summary=make('div');summary.id='treeSummary75'
+  tabs.dataset.l10nIgnore='';summary.dataset.l10nIgnore=''
+  side.prepend(tabs,summary)
+  tabs.append(btn('',()=>{side.classList.add('totals75');treeSummary75();side.scrollTop=0}),btn('',()=>{treeSummary75(true);side.scrollTop=0}))
+ }
+ if(detail)side.classList.remove('totals75')
+ const active=side.classList.contains('totals75')
+ tabs.children[0].textContent=t('Tổng','Summary')
+ tabs.children[1].textContent=t('Chi tiết','Details')
+ tabs.children[0].setAttribute('aria-pressed',String(active))
+ tabs.children[1].setAttribute('aria-pressed',String(!active))
+ summary.hidden=!active
+ if(!active)return
+ const ids=new Set([...selected,...Object.values(build.weaponNodes||{}).flat()])
+ const stat=(name,value)=>{const row=make('div',null,'stat75');row.append(make('span',name),make('strong',String(value)));summary.append(row)}
+ summary.replaceChildren()
+ stat(t('Tổng nút đã chọn','Distinct nodes'),ids.size)
+ const asc75=[...selected].filter(id=>branch19(nodeBy.get(id))).length
+ stat(t('Điểm chung','Shared'),selected.size-asc75)
+ stat(t('Chuyên chức','Ascendancy'),asc75)
+ for(const [k,v] of Object.entries(build.weaponNodes||{}))if(v.length)stat(t('Bộ vũ khí ','Weapon set ')+k,new Set(v).size)
+ const kinds=new Map()
+ for(const id of ids){
+  const n=nodeBy.get(id)
+  if(!n)continue
+  if(!kinds.has(n[3]))kinds.set(n[3],[])
+  kinds.get(n[3]).push(n)
+ }
+ const labels={Small:'Nút nhỏ',Notable:'Nút lớn',Keystone:'Nút then chốt',Jewel:'Ô ngọc',Attribute:'Thuộc tính',Ascendancy:'Chuyên chức'}
+ for(const [kind,nodes] of kinds){
+  const group=make('details')
+  group.append(make('summary',t(labels[kind]||kind,kind)+' · '+nodes.length))
+  group.ontoggle=()=>{
+   if(group.open&&group.children.length===1)for(const n of nodes)group.append(passiveButton25(n))
+  }
+  summary.append(group)
+ }
+ if(!ids.size)summary.append(make('p',t('Chọn điểm trên cây để xem thống kê.','Allocate nodes to see a breakdown.')))
+}
+
 function counts(){
+ treeSummary75()
  refreshPhaseCount16();treeWeapon19();
  const c=dbtree.classes[build.class];const count=[...selected].filter(x=>vis.has(x)&&cost19(nodeBy.get(x))).length;
  set('treeStats','STR '+c[2]+' · DEX '+c[3]+' · INT '+c[4]+' · '+count+' đã chọn ở vùng đang xem · '+selected.size+' tổng'+(build.budget?' / '+build.budget+' mục tiêu':''));
@@ -160,6 +208,7 @@ function showNode(){
  }
 }
 function focus(n,move){
+ treeSummary75(true)
  current=n[0];target=null;path=[];
  if(move){const p=pos13(n);s=Math.max(s,W<600?.28:.34);ox=W/2-s*p[0];oy=H/2-s*p[1]}
  showNode();schedule()
