@@ -141,6 +141,11 @@ def maxroll(session,small):
 if __name__=='__main__':
  small='--sample' in sys.argv
  with requests.Session() as session:
+  if not small:
+   try:
+    import forge_watch
+    forge_watch.run(session)
+   except Exception as err:print('Keeping original craft descriptions',type(err).__name__)
   prices=market(session,small)
   if prices:
    from restore import merge_prices

@@ -402,10 +402,51 @@ function effects(n){
 function related(names){
  return names.filter(n=>data.items[n]).map(n=>'<button class="frel" data-related="'+esc(n)+'">'+pic(n)+esc(n)+'</button>').join('')
 }
+let watch90=null
+function time90(stamp){
+ return new Date(stamp).toLocaleString(i18n.language==='en'?'en-GB':'vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+' UTC+7'
+}
+function report90(){
+ const node=$('#status90')
+ if(!node||!watch90)return
+ const changed=Object.entries(watch90.rows).filter(([,v])=>v.changed)
+ const title=i18n.text('Đã đối chiếu PoE2DB','Checked against PoE2DB')
+ const summary=title+' · '+watch90.seen+'/'+watch90.total+' · '+time90(watch90.attempt)
+ node.textContent=summary
+ if(Object.keys(watch90.errors).length)node.append(document.createTextNode(' · '+i18n.text('Một số nguồn chưa tải được, giữ dữ liệu trước.','Some sources unavailable. Prior data retained.')))
+ for(const [name,row] of changed){
+  const b=document.createElement('button')
+  b.textContent=name+' · '+i18n.text('Có thay đổi','Changed')
+  b.onclick=()=>{
+   open(data.items[name][0])
+   const input=$('#fq')
+   if(!input)return
+   input.value=name;render();$('.fcards .fchoose')?.click()
+  }
+  node.append(b)
+ }
+}
+async function check90(){
+ if(root.hidden)return
+ try{
+  const response=await fetch('/api/forge-watch',{cache:'no-store'})
+  if(!response.ok)return
+  const next=await response.json()
+  if(next.rows&&next.attempt){watch90=next;report90()}
+ }catch{}
+}
+function source90(name){
+ const row=watch90?.rows?.[name]
+ if(!row)return ''
+ const lines=a=>a.map(text=>'<div lang="en" data-l10n-ignore>'+esc(text)+'</div>').join('')
+ const warning=row.changed?'<p class="fwarn">'+dual27('Nguồn đã thay đổi. Bản dịch và hướng dẫn có thể chưa cập nhật.','The source changed. Translations and tips may be out of date.')+'</p>':''
+ return warning+'<details class="source90" '+(row.changed?'open':'')+'><summary>'+dual27('Đối chiếu bản gốc tiếng Anh','Compare English source')+'</summary><small>PoE2DB · '+esc(time90(row.checked))+'</small>'+lines(row.lines)+(row.before?'<h4>'+dual27('Trước thay đổi','Previous version')+'</h4>'+lines(row.before):'')+'</details>'
+}
+
 function itemInfo(n){
  const [g]=data.items[n],stats=data.lines[n]&&g!=='Orb'&&g!=='Fragment'?effects(n):''
  const variants=Object.keys(data.items).filter(v=>v!==n&&v.replace(/^(Lesser|Greater|Perfect) /,'')===n.replace(/^(Lesser|Greater|Perfect) /,''))
- return [n,g,pic(n)+(data.art[n]?'':'<small>Minh họa bằng Liquid Verisium</small>'),adviceHtml27(n,true)+
+ return [n,g,pic(n)+(data.art[n]?'':'<small>Minh họa bằng Liquid Verisium</small>'),source90(n)+adviceHtml27(n,true)+
  '<section class="obtain42"><h4>'+dual27('Kiếm ở đâu và bằng cách nào','Where and how to obtain')+'</h4>'+acquisition42(n,g).map(([v,e,a,b])=>part27(dual27(v,e),dual27(a,b))).join('')+'</section>'+
  (stats&&data.lines[n]?'<details><summary>'+dual27('Đối chiếu theo phôi','Compare by base')+'</summary>'+stats+'</details>':'')+
  (variants.length?'<h4>Các cấp khác</h4>'+related(variants):'')]
@@ -455,6 +496,7 @@ matchMedia('(max-width:900px)').addEventListener('change',()=>{if(!root.hidden&&
 function open(i){
  tab=tabs.includes(i)?i:tabs[0]
  root.innerHTML='<div class="eyebrow">XƯỞNG RÈN / POE2</div><h2>Vật liệu & chỉ số trang bị</h2><div class="ftabs">'+tabs.map((t,j)=>'<button aria-pressed="'+(tab===t)+'">'+t+'</button>').join('')+'</div><div id="fbody"></div><p class="fsub">Dữ liệu cục bộ · 23/12/2026 · '+link('Modifiers','PoE2DB')+' · CC BY-NC-SA 3.0 · Có thể gồm vật phẩm cũ hoặc chưa mở trong league.</p>'
+ const info90=document.createElement('p');info90.id='status90';info90.className='fsub';$('.ftabs').before(info90);report90()
  root.querySelectorAll('.ftabs button').forEach((b,j)=>b.onclick=()=>open(tabs[j]))
  prepare()
  if(tab==='Bảng giá đồ'){compare();bindCards();return}
@@ -504,7 +546,9 @@ function method(k,b,l,w){
  if(k==='corruption_upgrade')return (b==='Rings'||b==='Belts'?'Kamasa':b.startsWith('Body')?'Kopec':'Yaomac')+"’s Orb of Sacrifice · Cần enchant tương ứng trên Rare, mất một dòng ngẫu nhiên."
  return ({essence:'Dùng đúng Essence trên phôi phù hợp. Kiểm tra dòng trống và nhóm trùng.',perfect_essence:'Dùng trên Rare. Có thể mất một dòng đang có.',bonded:'Hiệu ứng khi có Bonded tương ứng. Không tự cộng vào hiệu ứng gắn thường.',corrupted:'Có thể từ Vaal Orb. Kết quả ngẫu nhiên, đồ sẽ Corrupted.',desecrated:'Dùng vật liệu Desecration tương ứng rồi chọn dòng tại Well of Souls.',bloodmark:'Nguồn Bloodmark, không roll bằng Orb thường.'})[k]||(['Rune','SoulCore','Idol','UniqueRune','AbyssalEye'].includes(k)?'Gắn đúng viên vào lỗ tương thích. Kiểm tra giới hạn và Socket-Bound.':'Nguồn đặc biệt · '+kinds[k]+'. Không mặc định roll được bằng Exalted Orb.')
 }
+setInterval(()=>{if(!document.hidden)check90()},300000)
 async function load(){
+ if(!root.hidden)check90()
  if(!root.hidden&&!data){
  data=true
  root.textContent='Đang đọc dữ liệu…'

@@ -123,6 +123,12 @@ def refresh_news():
 
 if __name__=='__main__':
     refresh_news()
+    try:
+        old_watch = previous('forge-watch')
+        if old_watch.get('rows') and old_watch['attempt'] > read('forge-watch')['attempt']:
+            save('forge-watch',old_watch)
+    except Exception as exc:
+        print('Keeping bundled craft snapshot',type(exc).__name__)
     for key in ['quotes','guides28']:
         try:
             base=read(key)
