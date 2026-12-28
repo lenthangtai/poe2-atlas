@@ -45,7 +45,8 @@
   }
   if(opt?.body)throw Error('Chức năng này cần bản cục bộ / Local server required')
   if(k==='guides28')return snapshot(k,q.reload==='1')
-  if(['tree','meta','refresh','tiers','news','fx','gear-catalog'].includes(k))return load(k)
+  if(k==='news')return snapshot(k)
+  if(['tree','meta','refresh','tiers','fx','gear-catalog'].includes(k))return load(k)
   if(k==='item-icon')return (await load('gear-catalog')).filter(e=>e.name===q.name).map(e=>({art:e.art,label:e.name}))
   if(k==='market'||k==='build-prices'){
    const league=q.league||(await load('meta')).league
