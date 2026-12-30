@@ -325,3 +325,5 @@ body:has(#guides:not([hidden])) nav{background:#171329;border-color:#36304d}
 .row105>:first-child{text-align:left}
 .row105 .present105{color:#acdfb2;font-variant-numeric:tabular-nums}
 .compare105 button[aria-pressed=true]{background:#362c19;border-color:#e4b55d;color:#ffdc9f}
+
+.quoted108{display:flex;gap:.55rem;align-items:center;min-width:0}.quoted108 img,.quoted108 .gem28{width:34px;height:34px;object-fit:contain;flex:none}.quoted108 button{white-space:normal;overflow-wrap:anywhere;min-width:0;text-align:left}.missing108{columns:15rem;line-height:1.55;padding-left:1.4rem}.missing108 li{break-inside:avoid;overflow-wrap:anywhere}

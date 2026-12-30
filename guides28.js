@@ -1246,7 +1246,7 @@
    }
    const groups=Object.values(b.skills||{}).filter(Boolean).map(line=>line.split(' + '))
    holder.append(el('small',t('Ngọc từ bản nhập Maxroll · lưu trên trình duyệt này','Imported Maxroll jewel · saved in this browser')))
-   gearPic43(holder,b.gear[slot])
+   gearPic43(holder,art43.matched?.[source.jewels[id].unique]||b.gear[slot])
    jewel100(holder,b,{...b,groups,tree:{jewels:source.jewels}},id,allocated)
   }catch{missing()}
  }
@@ -1766,6 +1766,66 @@
     "Attack skill levels +1"
    ]
   ]
+ ],
+ "medium30": [
+  "Moderate Aegis Affinity",
+  "Energy Shield",
+  [
+   [
+    "Khiên năng lượng bắt đầu nạp lại nhanh hơn 12%",
+    "12% faster start of energy shield recharge"
+   ],
+   [
+    "Tăng 16% khiên năng lượng tối đa",
+    "16% increased maximum energy shield"
+   ],
+   [
+    "Cộng 20% khiên năng lượng tối đa vào ngưỡng chịu trạng thái bất lợi",
+    "Add 20% of maximum energy shield to ailment threshold"
+   ],
+   [
+    "Cộng 20% khiên năng lượng tối đa vào ngưỡng choáng",
+    "Add 20% of maximum energy shield to stun threshold"
+   ],
+   [
+    "Hồi dần 10% sát thương vật lý nhận vào thành khiên năng lượng",
+    "Recoup 10% of physical damage taken as energy shield"
+   ]
+  ]
+ ],
+ "greater17": [
+  "Greater Defiance Affinity",
+  "Resistance",
+  [
+   [
+    "+12% mọi kháng nguyên tố",
+    "+12% to all elemental resistances"
+   ],
+   [
+    "Tăng 20% ngưỡng chịu trạng thái bất lợi nguyên tố",
+    "20% increased elemental ailment threshold"
+   ],
+   [
+    "+1% mọi kháng tối đa",
+    "+1% to all maximum resistances"
+   ],
+   [
+    "Giảm 30% thời gian trạng thái bất lợi trên bạn",
+    "30% reduced ailment duration on you"
+   ],
+   [
+    "Lời nguyền không thể hạ kháng nguyên tố của bạn",
+    "Curses cannot lower your elemental resistances"
+   ],
+   [
+    "Tăng 33% kháng nguyên tố",
+    "33% increased elemental resistances"
+   ],
+   [
+    "Nhận 5% sát thương vật lý từ đòn trúng dưới dạng sát thương của một nguyên tố ngẫu nhiên",
+    "Take 5% of physical hit damage as damage of a random element"
+   ]
+  ]
  ]
 }
  function jewel100(info,x,p,id,allocated){
@@ -1773,7 +1833,7 @@
   const panel=box('jewel100')
   info.append(panel)
   panel.append(el('b',[p.class||x.class,p.branch||x.branch,p.step?.name||p.name].filter(Boolean).join(' · ')))
-  panel.append(el('strong',(p.gear[slot]||j.base)+' · '+(allocated?t('Đã phân điểm','Allocated'):t('Chưa phân điểm · Chỉ xem trước','Unallocated · Preview only'))))
+  panel.append(el('strong',(art43.matched?.[j.unique]||p.gear[slot]||j.base)+' · '+(allocated?t('Đã phân điểm','Allocated'):t('Chưa phân điểm · Chỉ xem trước','Unallocated · Preview only'))))
   const skills=[...new Set(p.groups.map(g=>g[0]))].map(name=>({name,tags:skillMap[skillName47(name)]?.tags||[]}))
   const match=tags=>skills.filter(s=>tags.every(k=>s.tags.includes(k))&&(!s.tags.includes('Minion')||tags.includes('Minion')||tags.includes('Companion')))
   const rules={
@@ -1895,6 +1955,11 @@
    ailment_effect:['Hiệu lực trạng thái bất lợi','Ailment effect'],
    poison_effect:['Hiệu lực độc','Poison magnitude'],
    thorns_damage:['Sát thương phản đòn gai','Thorns damage'],
+   you_cannot_be_hindered:['Miễn hiệu ứng cản trở (Hinder)','Cannot be Hindered'],
+   'attack_speed_+%_if_rare_or_unique_enemy_nearby':['Tăng tốc độ đánh khi ở gần kẻ địch hiếm hoặc độc nhất','Increased attack speed near a rare or unique enemy','Attack'],
+   local_jewel_can_allocate_passives_from_strint_start:['Cho phép phân điểm từ vị trí xuất phát Sức mạnh và Trí tuệ','Allows allocation from the Strength and Intelligence starting location'],
+   lightning_damage_resistance:['Kháng sét','Lightning resistance'],
+   'add_%_maximum_energy_shield_to_ailment_threshold':['Phần khiên năng lượng tối đa cộng vào ngưỡng chịu trạng thái bất lợi','Maximum energy shield added to ailment threshold'],
    impale_magnitude:['Hiệu lực xuyên xiên (Impale)','Impale magnitude'],
    energy_shield_from_focus:['Khiên năng lượng từ Focus đang trang bị','Energy shield from equipped Focus'],
    gain_x_rage_on_melee_hit:['Nộ nhận khi đánh trúng cận chiến','Rage gained on melee hit','Melee','Attack'],
@@ -1983,7 +2048,9 @@
    if(!rule)continue
    known++
    const [vi,en,...tags]=rule
-   const line=box('effect100',el('b',(key.includes('permyriad')?value/100+'%':key.includes('per_minute')?value/60+'%':String(value)+(key.includes('%')?'%':''))+' · '+t(vi,en)))
+   const flag=key==='you_cannot_be_hindered'||key.startsWith('local_jewel_can_allocate_passives_from_')
+   const amount=key.includes('permyriad')?value/100+'%':key.includes('per_minute')?value/60+'%':String(value)+(key.includes('%')?'%':'')
+   const line=box('effect100',el('b',(flag?'':amount+' ? ')+t(vi,en)))
    if(group==='notablePassives'||group==='smallPassives')line.prepend(el('small',group==='notablePassives'?t('Trên từng nút lớn trong phạm vi · Cần phân điểm','Per allocated notable in radius'):t('Trên từng nút nhỏ trong phạm vi · Cần phân điểm','Per allocated small passive in radius')))
    if(tags.length)showTags(line,tags,t('Kỹ năng có thẻ phù hợp','Matching skill tags'))
    if(stem.includes('projectile_attack_hit_recently'))showTags(line,['Projectile','Attack'],t('Đòn cần đánh trúng trước','Hit first with'))
@@ -2143,6 +2210,7 @@
     b.disabled=!node
     if(item.base||p?.gear?.[slot])gearPic43(b,art43.unique[name]?name:item.base||name)
     if(!b.querySelector('img'))socket88(b,!!activeSlot)
+    if(art43.matched?.[item.unique])b.append(priceTag49(name,item.base))
     const img=b.querySelector('img')
     if(activeSlot&&img){img.loading='eager';img.addEventListener('load',refresh,{once:true});jewels51.set(id,img)}
     row.append(b)
@@ -2262,7 +2330,7 @@
    const row=requests.get(key)
    row.where.set(where,(row.where.get(where)||0)+1)
   }
-  const slotLabel=k=>t(k,names[k]||k)
+  const slotLabel=k=>k.startsWith('Jewel #')?t('Ngọc cây '+k.slice(6),k):t(k,names[k]||k)
   if(p?.items){
    for(const [slot,item] of Object.entries(p.items)){
     const unique=art43.matched?.[item.unique]
@@ -2322,7 +2390,19 @@
       const price=el('b',new Intl.NumberFormat(AtlasI18n.language==='en'?'en-US':'vi-VN',{maximumSignificantDigits:6}).format(q.divine)+' Divine')
       const date=el('small',when.toLocaleString(AtlasI18n.language==='en'?'en-GB':'vi-VN')+' · '+q.mode)
       if(age>86400000){date.className='old49';date.append(' · '+t('Cũ hơn 24 giờ','Over 24h old'))}
-      row.append(box('',key,el('small',loc)),box('',price,date))
+      const label=box('quoted108',key)
+      gearPic43(label,name)
+      if(!label.querySelector('img')){
+       const socket=Object.values(art43.sockets||{}).find(s=>s.name===name)
+       if(socket?.art){
+        const img=el('img',null,'gear43');img.src=socket.art;img.alt=name;img.loading='lazy';label.prepend(img)
+       }else if(skillMap[skillName47(name)]||art43.ids[name]!=null)label.prepend(icon(name))
+      }
+      const description=box('',label,el('small',loc))
+      if([...where.keys()].some(v=>/^(Jewel|Ngọc cây) #/.test(v))){
+       description.append(el('small',t('Giá chung của ngọc. So sánh kỹ năng, nút và chỉ số trước khi mua.','General jewel price. Check skill, passives and rolls before buying.')))
+      }
+      row.append(description,box('',price,date))
       rows.append(row)
       prices.set(normalize(name)+'|'+normalize(base),exact.length>1?t('Nhiều phôi','Multiple bases'):price.textContent)
      }
@@ -2334,7 +2414,10 @@
     }
     if(unknown.length){
      const missing=el('details',null,'unpriced49')
-     missing.append(el('summary',t('Chưa có giá khớp','No matching quote')+' · '+unknown.length),el('p',unknown.join(' · ')))
+     missing.append(el('summary',t('Chưa có giá khớp','No matching quote')+' · '+unknown.length))
+     const list=el('ul',null,'missing108')
+     for(const title of unknown)list.append(el('li',title))
+     missing.append(list)
      rows.append(missing)
     }
    }catch(err){if(token===turn){status.textContent=t('Không đọc được giá. Hãy thử lại.','Prices unavailable. Retry.');cache49.delete(league)}}
