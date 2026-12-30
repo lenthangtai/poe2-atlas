@@ -347,3 +347,5 @@ body:has(#guides:not([hidden])) nav{background:#171329;border-color:#36304d}
 .atlas115 summary{cursor:pointer;color:#f3cd88}
 
 .mapping116,.risk116{display:grid;gap:10px;min-width:0}.mapping116 h4,.mapping116 h5{font-size:1rem;color:#f1cd8b;margin:14px 0 6px}.risk116{border-left:3px solid #e5bb73;padding:12px;background:#15160f}.mapping116 details a{display:inline-block;margin-top:12px}
+
+.coverage118{margin:16px 0;display:grid;gap:8px;min-width:0}.coverage118 .actions{display:flex;flex-wrap:wrap;gap:6px}.coverage118 button{white-space:normal;max-width:100%}.coverage118 button[aria-pressed=true]{background:#e5bb73;color:#17150f}.coverage118 small{color:#c3bfad;line-height:1.5}

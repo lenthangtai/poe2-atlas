@@ -1278,6 +1278,30 @@
   const v=patch65(x)
   return v&&x.patch&&v!==x.patch?t('Bài gốc '+v+' · Danh mục '+x.patch,'Guide '+v+' · Catalog '+x.patch):v||'—'
  }
+ const stageReady118=p=>(p.trees||[p]).some(tree=>hasPoints51(tree)&&!tree.missing)&&
+  (p.sets||[p]).some(set=>Object.values(set.items||set.gear||{}).some(Boolean))&&
+  (p.steps||[p]).some(step=>step.groups?.some(g=>g[0]))
+ function ready118(x){return !!x.phases?.length&&x.phases.every(stageReady118)}
+ function gear118(x){
+  return x.facts?.slots?.some(row=>row.length>1)||x.phases?.some(p=>p.sets?
+   p.sets.some(s=>Object.values(s.items||{}).some(Boolean)):Object.values(p.details||{}).some(v=>v?.length))
+ }
+ function coverage118(all){
+  const panel=box('coverage118'),bar=box('actions')
+  const rows=all.filter(x=>(!filter||x.class===filter)&&(!branch||x.branch===branch||x.phases?.some(p=>p.branch===branch)))
+  const complete=rows.filter(ready118).length,trees=rows.filter(allocated51).length
+  for(const [key,label,count] of [
+   ['',t('Tất cả','All'),rows.length],['ready118',t('Đủ ba mục ở từng mốc','All three at every stage'),complete],
+   ['partial118',t('Cây có sẵn, cần đối chiếu','Tree available, check stages'),trees-complete],
+   ['noTree',t('Thiếu điểm passive','No passive points'),rows.length-trees]]){
+   const button=btn(label+' · '+count,()=>{mode=key;limit=24;paint()})
+   button.dataset.coverage=key
+   button.setAttribute('aria-pressed',String(mode===key))
+   bar.append(button)
+  }
+  panel.append(bar,el('small',t('Đếm theo lớp và chuyên chức trước khi tìm kiếm. Mỗi mốc đã nhập cần có ít nhất một cây khớp ID, một món đồ và một nhóm kỹ năng. Các cấu hình trong cùng mốc có thể khác nhau.','Counts use class and ascendancy before text search. Each imported stage needs a tree with matching IDs, an item and a skill group. These can belong to different variants within a stage.')))
+  return panel
+ }
  function complete65(x){
   return !x.planner&&x.phases?.length&&x.phases.every(p=>hasPoints51(p)&&!p.missing&&p.groups?.length&&Object.keys(p.gear||{}).length)
  }
@@ -3026,7 +3050,7 @@
   return section
  }
  function cards(){
-  const target=byId('results28'),rows=feed.items.filter(x=>(!filter||x.class===filter)&&(!branch||x.branch===branch||x.phases?.some(p=>p.branch===branch))&&(!mode||({noTree:!allocated51(x),moTree:!x.planner&&allocated51(x),allocated:allocated51(x),maxroll:x.planner,moba:!x.planner,linked:x.webStages,start:x.starter,end:x.endgame,export:x.phases,guide:x.facts?.notes?.length,gear:x.phases||x.facts?.slots?.length,quests:x.quests36?.length,archive:feed.archives?.[x.url],covered65:complete65(x),patch:/^1[.]0(?:[. ]|$)/.test(patch65(x))})[mode])&&match(q,[x.title,x.vi,x.class,x.branch,x.author,patch65(x),x.provider||"Mobalytics",...Object.values(x.webStages||{}).flatMap(v=>[...v.groups.flat(),...Object.values(v.gear||{})]),x.planner?x.phases.flatMap(p=>[p.name,...p.steps.flatMap(v=>[v.name,...v.groups.flat()])]).join(" "):"",...x.variants.flatMap(v=>[v,phaseVi38(v)]),...x.skills.flat(),...(x.planner?[]:(x.phases||[]).flatMap(a=>[a.name,...a.groups.flat(),...Object.values(a.gear||{})])),...x.skills.map(g=>skillMap[g[0]]?.vi||''),...(x.facts?.notes||[]).flat(),...(x.gear||[])].join(' ')))
+  const target=byId('results28'),rows=feed.items.filter(x=>(!filter||x.class===filter)&&(!branch||x.branch===branch||x.phases?.some(p=>p.branch===branch))&&(!mode||({noTree:!allocated51(x),moTree:!x.planner&&allocated51(x),allocated:allocated51(x),maxroll:x.planner,moba:!x.planner,linked:x.webStages,start:x.starter,end:x.endgame,export:x.phases,guide:x.facts?.notes?.length,gear:gear118(x),quests:x.quests36?.length,archive:feed.archives?.[x.url],ready118:mode==='ready118'&&ready118(x),partial118:mode==='partial118'&&allocated51(x)&&!ready118(x),covered65:complete65(x),patch:/^1[.]0(?:[. ]|$)/.test(patch65(x))})[mode])&&match(q,[x.title,x.vi,x.class,x.branch,x.author,patch65(x),x.provider||"Mobalytics",...Object.values(x.webStages||{}).flatMap(v=>[...v.groups.flat(),...Object.values(v.gear||{})]),x.planner?x.phases.flatMap(p=>[p.name,...p.steps.flatMap(v=>[v.name,...v.groups.flat()])]).join(" "):"",...x.variants.flatMap(v=>[v,phaseVi38(v)]),...x.skills.flat(),...(x.planner?[]:(x.phases||[]).flatMap(a=>[a.name,...a.groups.flat(),...Object.values(a.gear||{})])),...x.skills.map(g=>skillMap[g[0]]?.vi||''),...(x.facts?.notes||[]).flat(),...(x.gear||[])].join(' ')))
   byId('count28').textContent=rows.length+' / '+feed.items.length+' build'
   target.replaceChildren()
   for(const x of rows.slice(0,limit)){
@@ -3064,7 +3088,8 @@
   if(feed.errors.length)root.append(el('p',t('Không đọc được','Could not read')+' '+feed.errors.join(', ')))
   const vals=a=>[['',t('Tất cả','All')],...[...new Set(a.filter(Boolean))].sort().map(x=>[x,x])]
   const input=el('input');input.type='search';input.placeholder=t('Tên, tác giả, kỹ năng…','Name, author, skill…');input.value=q;input.oninput=()=>{q=input.value;limit=24;cards()}
-  root.append(box('inputrow panel',choice(t('Lớp','Class'),vals(all.map(x=>x.class)),filter,v=>{filter=v;branch='';paint()}),choice(t('Chuyên chức','Ascendancy'),vals(all.filter(x=>!filter||x.class===filter).flatMap(x=>[x.branch,...(x.phases||[]).map(p=>p.branch).filter(Boolean)])),branch,v=>{branch=v;cards()}),choice(t('Loại','Type'),[['',t('Tất cả','All')],['noTree',t('Chưa có điểm passive','No passive allocation')],['moTree',t('Mobalytics · Có cây và ngọc','Mobalytics · Tree and gems')],['covered65',t('Mobalytics · Mỗi mốc có cây, đồ và ngọc','Mobalytics · Tree, gear and gems at every stage')],['allocated',t('Có điểm passive','Allocated tree')],['start',t('Đầu mùa','Starter')],['end',t('Cuối game','Endgame')],['patch','1.0'],['archive',t('Có cây PoB cũ','Archived PoB tree')],['quests',t('Có phần thưởng nhiệm vụ','Quest rewards')],['guide',t('Có hướng dẫn cách chơi','Gameplay notes')],['gear',t('Có chỉ số theo ô','Gear stats by slot')],['linked',t('Có bảng ngọc theo biến thể','Variant gem setups')],['maxroll','Maxroll'],['moba','Mobalytics'],['export',t('Có tệp xuất','Local export')]],mode,v=>{mode=v;cards()}),append(el('label',t('Tìm kiếm','Search')),input)))
+  root.append(box('inputrow panel',choice(t('Lớp','Class'),vals(all.map(x=>x.class)),filter,v=>{filter=v;branch='';paint()}),choice(t('Chuyên chức','Ascendancy'),vals(all.filter(x=>!filter||x.class===filter).flatMap(x=>[x.branch,...(x.phases||[]).map(p=>p.branch).filter(Boolean)])),branch,v=>{branch=v;limit=24;paint()}),choice(t('Loại','Type'),[['',t('Tất cả','All')],['noTree',t('Chưa có điểm passive','No passive allocation')],['moTree',t('Mobalytics · Có cây và ngọc','Mobalytics · Tree and gems')],['ready118',t('Mỗi mốc có cây, đồ và ngọc','Tree, gear and gems at every stage')],['partial118',t('Có cây, cần đối chiếu mốc','Tree available, check stages')],['covered65',t('Mobalytics · Mỗi mốc có cây, đồ và ngọc','Mobalytics · Tree, gear and gems at every stage')],['allocated',t('Có điểm passive','Allocated tree')],['start',t('Đầu mùa','Starter')],['end',t('Cuối game','Endgame')],['patch','1.0'],['archive',t('Có cây PoB cũ','Archived PoB tree')],['quests',t('Có phần thưởng nhiệm vụ','Quest rewards')],['guide',t('Có hướng dẫn cách chơi','Gameplay notes')],['gear',t('Có chỉ số theo ô','Gear stats by slot')],['linked',t('Có bảng ngọc theo biến thể','Variant gem setups')],['maxroll','Maxroll'],['moba','Mobalytics'],['export',t('Có tệp xuất','Local export')]],mode,v=>{mode=v;limit=24;paint()}),append(el('label',t('Tìm kiếm','Search')),input)))
+  root.append(coverage118(all))
   root.insertAdjacentHTML('beforeend','<p id="count28"></p><div id="results28"></div><button id="next28"></button>')
   byId('next28').textContent=t('Xem thêm','More');byId('next28').onclick=()=>{limit+=24;cards()}
   cards()
