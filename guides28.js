@@ -1444,6 +1444,51 @@
  ['Tăng diện tích đòn đánh. So sánh sát thương mỗi đòn khi đổi chùy.','Increase attack area. Compare damage per hit when replacing the mace.'],
  ['Tăng hiệu quả giáp thân và diện tích đánh. Kiểm tra giáp thân trước khi lấy Sturdy Metal.','Improve body armour and attack area. Check chest armour before taking Sturdy Metal.'],
  ['Tăng ngưỡng choáng và hồi máu. Kiểm tra máu và kháng trên giáp, nhẫn và thắt lưng trước khi chạy bản đồ.','Improve stun threshold and regeneration. Check life and resistances on armour, rings and belt before mapping.']]
+ function author120(body,x,p){
+  const monk=x.url.endsWith('/sargetwo-the-best-monk-leveling-guide')
+  const slam=x.url.endsWith('/earthshatter-warrior-league-starter')
+  if(!p||(!monk&&!slam)||Object.keys(p.gear||{}).length)return
+  const panel=box('author120',el('h4',t('Gợi ý từ bài gốc','Guide recommendations')+' · '+phaseName(p.name)))
+  panel.append(el('small',t('Tác giả nêu tiêu chí chọn đồ. Phôi có nhãn minh họa do Atlas chọn để tra chế tác, không được nhập vào build.','The author gives gear priorities. Atlas examples illustrate crafting and are excluded from imports.')))
+  const grid=box('examples120')
+  function item(base,vi,en,exact=false){
+   const row=box('equip43',el('small',exact?t('Phôi tác giả nêu','Author’s base'):t('Phôi minh họa','Example base')),el('b',base),lang(vi,en))
+   gearPic43(row,base)
+   craft109(row,base,[])
+   grid.append(row)
+  }
+  function use(names,vi,en){
+   const list=box('actions')
+   for(const n of names)list.append(box('chip88',icon(n),el('b',n)))
+   panel.append(list,lang(vi,en))
+  }
+  if(monk){
+   const early=/^Act[1-4]$/.test(p.name)
+   if(p.name==='Act1')use(['Killing Palm','Falling Thunder','Frost Bomb'],'Kết liễu bằng Killing Palm để tích điểm Power rồi dùng Falling Thunder. Khi gặp trùm, đặt Frost Bomb để làm lạnh và giảm kháng lạnh của nó.','Finish enemies with Killing Palm to fuel Falling Thunder. Against bosses, open with Frost Bomb for chill and Cold Exposure.')
+   if(p.name==='Act2')use(['Falling Thunder','Siphoning Strike'],'Từ cấp 22, khi trùm bị sốc, dùng Siphoning Strike để đổi sốc lấy điểm Power. Dùng Falling Thunder rồi kiểm tra sốc trước khi lặp lại.','From level 22, consume Shock on a boss with Siphoning Strike to gain Power Charges. Use Falling Thunder and check for Shock again before repeating.')
+   if(['Act3','Act4'].includes(p.name))use(['Rend','Oil Barrage'],'Từ cấp 31, đánh trúng trùm bằng Rend trước khi bắn Oil Barrage gắn Retreat II. Đòn cận chiến kích hoạt điều kiện tăng sát thương đạn.','From level 31, hit the boss with Rend before firing Oil Barrage linked to Retreat II. The melee hit enables the projectile damage bonus.')
+   if(p.groups.some(g=>g[0]==='Hollow Form'&&g.includes('Whirling Assault')))use(['Hollow Form','Whirling Assault','Rend','Oil Barrage'],'Trong biến thể này, Whirling Assault được gắn vào Hollow Form. Khi đánh trùm, dùng Rend trước Oil Barrage để kích hoạt điều kiện của Retreat II.','This variant links Whirling Assault to Hollow Form. For bosses, hit with Rend before Oil Barrage to meet the Retreat II condition.')
+   if(!early&&p.groups.some(g=>g[0]==='Whirling Assault'))use(['Whirling Assault','Rend'],'Sau khi đổi vũ khí ở cấp 45, dùng Whirling Assault dọn nhóm quái. Xen kẽ Rend nếu nhóm quái còn sống sau lượt đầu.','After the level 45 weapon swap, clear packs with Whirling Assault. Weave in Rend if the first pass leaves survivors.')
+   item('Nettle Talisman','Tiếp tục nâng cấp Talisman khi lên cấp, kể cả khi đã đổi sang trường côn để dọn quái.','Keep upgrading the Talisman as you level, including after the switch to a quarterstaff for clearing.')
+   if(p.name==='Act1'||!early)item('Wrapped Quarterstaff','Dùng trường côn lúc đầu. Khi đã lấy Hollow Palm, có thể tạm ngừng nâng côn. Chuẩn bị côn mạnh phù hợp cấp 45 trước khi đổi sang Whirling Assault.','Start with a quarterstaff. Pause upgrades while using Hollow Palm. Secure a strong level 45 staff before switching to Whirling Assault.')
+   if(early)item('Iron Ring','Trong chiến dịch, ưu tiên máu và kháng còn thiếu. Tìm thêm sát thương cộng thẳng cho đòn đánh khi có thể.','Prioritise life and missing resistances during the campaign. Add flat attack damage where possible.')
+   else{
+    item('Sleek Jacket','Từ cấp 51, tác giả hướng đến áo kết hợp né tránh và khiên năng lượng. Khi đổi áo, kiểm tra lại máu và kháng.','Around level 51, the author targets a hybrid evasion and energy shield chest. Recheck life and resistances after the swap.',true)
+    item('Gold Circlet','Ở giai đoạn sau, ưu tiên mũ thuần khiên năng lượng.','Prioritise a pure energy shield helmet later on.')
+    item('Silk Slippers','Chọn giày có phôi thuần khiên năng lượng cho giai đoạn sau.','Look for a pure energy shield boot base later on.')
+    item('Adorned Wraps','Ưu tiên găng thuần khiên năng lượng cho tới khi có Way of the Stonefist. Sau đó linh hoạt hơn khi chọn phôi.','Prefer energy shield gloves until Way of the Stonefist, then consider other bases.')
+   }
+  }else{
+   if(p.name==='1')use(['Rolling Slam','Boneshatter'],'Dùng Rolling Slam gắn Rapid Attacks I để đưa địch đến ngưỡng choáng. Tiếp theo dùng Boneshatter gắn Impact Shockwave để đánh lan.','Prime enemies for stun with Rolling Slam and Rapid Attacks I. Follow with Boneshatter and Impact Shockwave for area damage.')
+   if(p.name==='22')use(['Earthshatter','Infernal Cry'],'Tạo gai bằng Earthshatter rồi dùng Infernal Cry để phá gai khi chưa có cơ chế tự kích hoạt. Kiểm tra Warcaller’s Bellow khi mở chuyên chức.','Create spikes with Earthshatter and break them with Infernal Cry until automated. Check Warcaller’s Bellow when ascending.')
+   item('Felled Greatclub','Tìm tăng sát thương vật lý theo phần trăm, sát thương cộng thẳng vật lý, lửa hoặc sét, tốc độ đánh và cấp kỹ năng cận chiến.','Look for increased physical damage, flat physical, fire or lightning damage, attack speed and melee skill levels.')
+   item('Full Plate','Áo, mũ và giày ưu tiên máu, giáp, kháng và sức mạnh.','For body armour, helmet and boots, prioritise life, armour, resistances and strength.')
+   item('Doubled Gauntlets','Tìm tốc độ đánh, cấp kỹ năng cận chiến và sát thương cộng thẳng. Bù máu, kháng và sức mạnh khi cần.','Seek attack speed, melee levels and flat damage. Fill life, resistance and strength gaps.')
+   item('Iron Ring','Dùng nhẫn để bù thuộc tính còn thiếu, máu và kháng. Nếu thiếu năng lượng, cân nhắc hút năng lượng trên nhẫn hoặc găng.','Use rings to fill attribute, life and resistance gaps. Consider mana leech on rings or gloves if sustain is poor.')
+  }
+  panel.append(grid,link(x.url,x.author+' · Mobalytics'))
+  body.append(panel)
+ }
  function gaps119(x,p,bar){
   const index=x.phases.indexOf(p)
   if(index<0||stageReady118(p))return
@@ -2861,6 +2906,7 @@
   const gems75=[...body.children].slice(startGems75)
   const gear75=body.childElementCount
   body.append(el('h3',t('Trang bị','Equipment')+(x.planner?' · '+phaseName(p.set.name||p.name):'')))
+  if(!web)author120(body,x,p)
   const bases43=web?gear46(body,web):equipment43(body,other44?{...x,gear:[],facts:null}:x,p,groups)
 
   if(v44.suggestion&&other44)for(const base of ['Wooden Club','Felled Greatclub']){
