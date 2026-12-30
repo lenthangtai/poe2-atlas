@@ -327,3 +327,11 @@ body:has(#guides:not([hidden])) nav{background:#171329;border-color:#36304d}
 .compare105 button[aria-pressed=true]{background:#362c19;border-color:#e4b55d;color:#ffdc9f}
 
 .quoted108{display:flex;gap:.55rem;align-items:center;min-width:0}.quoted108 img,.quoted108 .gem28{width:34px;height:34px;object-fit:contain;flex:none}.quoted108 button{white-space:normal;overflow-wrap:anywhere;min-width:0;text-align:left}.missing108{columns:15rem;line-height:1.55;padding-left:1.4rem}.missing108 li{break-inside:avoid;overflow-wrap:anywhere}
+
+.craft109{margin:.65rem 0;border-top:1px solid #51452f;padding-top:.55rem;min-width:0;overflow-wrap:anywhere}
+.craft109>summary{cursor:pointer;color:#ebc47f;font-weight:650}
+.craft109 .options109,.craft109 .target109{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;margin-top:.6rem;text-align:left}
+.craft109 select{max-width:100%;width:100%;min-width:0;text-overflow:ellipsis}
+.craft109 .material109{display:flex;align-items:center;gap:.6rem;background:#10150f;padding:.55rem;border-radius:5px}
+.material109 img{flex:none;object-fit:contain}
+.craft109 .material109 b{color:#debb7e}

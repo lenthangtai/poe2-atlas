@@ -166,6 +166,91 @@
   pick(slots.has('Vũ khí 1')?'Vũ khí 1':slots.keys().next().value)
  }
 
+ let forgeRequest109
+ const statLabels109={
+  base_maximum_life:'+ to maximum Life',base_maximum_mana:'+ to maximum Mana',local_energy_shield:'+ to maximum Energy Shield',
+  'local_energy_shield_+%':'% increased Energy Shield','local_attack_speed_+%':'% increased Attack Speed',
+  'local_physical_damage_+%':'% increased Physical Damage','local_armour_+%':'% increased Armour',
+  'local_evasion_rating_+%':'% increased Evasion Rating','base_item_found_rarity_+%':'% increased Rarity of Items found',
+  additional_strength:'+ to Strength',additional_dexterity:'+ to Dexterity',additional_intelligence:'+ to Intelligence',
+  'base_chaos_damage_resistance_%':'+% to Chaos Resistance','base_fire_damage_resistance_%':'+% to Fire Resistance',
+  'base_cold_damage_resistance_%':'+% to Cold Resistance','base_lightning_damage_resistance_%':'+% to Lightning Resistance'
+ }
+ const pattern109=s=>s.toLowerCase().replace(/\d+(?:\.\d+)?/g,'').replace(/[()—–\s]/g,'')
+ function craft109(card,name,lines,item){
+  const group=art43.bases109?.[name]
+  if(!group||item?.unique||art43.unique[name])return
+  const panel=el('details',null,'craft109'),body=box('options109')
+  panel.append(el('summary',t('Cách chế tác phôi này','Craft this base')),body)
+  card.append(panel)
+  panel.ontoggle=async()=>{
+   if(!panel.open||body.dataset.ready)return
+   body.textContent=t('Đang tải chỉ số…','Loading modifiers…')
+   let d
+   try{
+    forgeRequest109??=fetch('/forge.json').then(r=>{if(!r.ok)throw Error();return r.json()})
+    d=await forgeRequest109
+   }catch{
+    forgeRequest109=null;body.textContent=t('Đóng và mở lại để thử tải.','Close and reopen to retry.');return
+   }
+   const pool=d.mods[group]||[],families=new Map(),level=Number(item?.ilvl)||0
+   const goals=new Set(lines.map(l=>pattern109(l.replace(/^\d+\. /,''))))
+   for(const key of Object.keys(item?.stats?.explicit||{}))if(statLabels109[key])goals.add(pattern109(statLabels109[key]))
+   for(const r of pool){
+    const [kind,,min,side,stat,weight,family]=r
+    if(kind!=='normal'||!+weight||!family||!['1','2'].includes(side))continue
+    const id=JSON.stringify([family,side,pattern109(stat)])
+    if(!families.has(id))families.set(id,{hit:goals.has(pattern109(stat)),tiers:[]})
+    families.get(id).tiers.push(r)
+   }
+   body.replaceChildren()
+   if(!families.size){body.textContent=t('Chưa xác minh dòng thường.','No verified regular modifiers.');return}
+   const text=r=>t(d.vi[r[4]]||translate56(r[4]),r[4])
+   const side=r=>r[3]==='1'?t('Tiền tố','Prefix'):t('Hậu tố','Suffix')
+   body.append(el('b',name+' · '+(level?'iLvl '+level:t('Chưa rõ cấp phôi','Unknown item level'))))
+   body.append(el('small',t('★ Cùng dạng chỉ số trong build. Đối chiếu giá trị và cấp phôi trước khi dùng.','★ Matches a stat type in the build. Check the roll and item level first.')))
+   const entries=[...families.values()].sort((a,b)=>Number(b.hit)-Number(a.hit))
+   const result=box('target109'),choice=el('select')
+   choice.setAttribute('aria-label',t('Chỉ số muốn chế tác','Target modifier'))
+   for(const [i,f] of entries.entries()){
+    f.tiers.sort((a,b)=>a[2]-b[2])
+    const first=f.tiers[0]
+    choice.add(new Option((f.hit?'★ ':'')+side(first)+' · '+text(first),i))
+   }
+   function show(){
+    const {tiers}=entries[+choice.value],first=tiers[0]
+    const available=tiers.filter(r=>!level||r[2]<=level)
+    result.replaceChildren(el('strong',side(first)+' · '+t('Cấp phôi tối thiểu ','Minimum item level ')+first[2]))
+    if(!available.length)result.append(el('p',t('Cấp phôi thấp hơn yêu cầu. Chọn phôi khác trước khi dùng Orb.','Item level too low. Choose another base before rolling.')))
+    else{
+     const tiersBox=el('details')
+     tiersBox.append(el('summary',t('Các mức có thể roll','Possible tiers')+' · '+available.length))
+     for(const r of [...available].reverse())tiersBox.append(el('div','iLvl '+r[2]+' · '+r[1]+' · '+text(r)))
+     result.append(el('div',text(available.at(-1))),tiersBox)
+     for(const [orb,vi,en] of [
+      ['Orb of Transmutation','Phôi trắng → xanh. Thử dòng đầu.','Normal → Magic. Try the first modifier.'],
+      ['Orb of Augmentation','Đồ xanh còn đúng loại ô trống.','Magic with a free slot of the correct type.'],
+      ['Regal Orb','Đồ xanh → vàng. Giữ dòng cũ và thêm một dòng.','Magic → Rare. Keep existing rolls and add one.'],
+      ['Exalted Orb','Đồ vàng còn đúng loại ô trống.','Rare with a free slot of the correct type.']
+     ])result.append(material(orb,t(vi,en)))
+     result.append(el('small',t('Các Orb trên roll ngẫu nhiên. Kiểm tra nhóm dòng trùng và loại ô trống.','These Orbs roll randomly. Check modifier conflicts and open slots.')))
+    }
+    const ess=pool.filter(r=>r[0]==='essence'&&r[3]===first[3]&&r[6]===first[6]&&pattern109(r[4])===pattern109(first[4])&&d.items[r[1]]?.[1]?.startsWith('Upgrades a Magic item to a Rare'))
+    if(ess.length){
+     result.append(el('b',t('Thay Regal bằng Essence trên đồ xanh để đảm bảo dạng dòng này','Use an Essence instead of Regal on Magic gear to guarantee this modifier type')))
+     for(const r of ess)result.append(material(r[1],text(r)))
+    }
+   }
+   function material(n,description){
+    const row=box('material109')
+    if(d.art[n]){const img=el('img');img.src=d.art[n];img.alt=n;img.width=30;img.height=30;row.append(img)}
+    row.append(box('',el('b',n),el('div',description)))
+    return row
+   }
+   body.append(choice,result)
+   choice.onchange=show;show();body.dataset.ready='1'
+  }
+ }
  function gear56(body,p){
   const grid=box('gear56')
   for(const [slot,opts] of Object.entries(p.details)){
@@ -180,6 +265,7 @@
      const stat=line.replace(/^\d+\. /,'')
      card.append(lang(translate56(stat),stat))
     }
+    craft109(card,name,lines)
     grid.append(card)
    }
   }
@@ -923,6 +1009,7 @@
     card.append(el('small',vi?t(vi,kind):kind))
     for(const [k,val] of Object.entries(stats)){const line=el('div',stat46(k,val));line.title=k;card.append(line)}
    }
+   craft109(card,item.base,[],item)
    grid.append(card)
   }
   return grid
