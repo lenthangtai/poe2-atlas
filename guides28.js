@@ -3267,11 +3267,11 @@ const effects31={
  ],
  "Brink I": [
   "Đòn cận chiến tích thêm 30% choáng nhưng không thể đưa thanh choáng lên 100%. Khi địch sắp choáng, đổi sang đòn khác không gắn Brink, chẳng hạn Boneshatter nếu phù hợp.",
-  "Melee hits build 30% more stun but cannot fill the stun bar. When primed, finish with a different skill without Brink, such as Boneshatter if compatible."
+  "Melee hits build 30% more stun but cannot bring the stun bar to 100%. When primed, finish with a different skill without Brink, such as Boneshatter if compatible."
  ],
  "Brink II": [
   "Đòn cận chiến tích thêm 50% choáng nhưng không thể đưa thanh choáng lên 100%. Khi địch sắp choáng, đổi sang đòn khác không gắn Brink, chẳng hạn Boneshatter nếu phù hợp.",
-  "Melee hits build 50% more stun but cannot fill the stun bar. When primed, finish with a different skill without Brink, such as Boneshatter if compatible."
+  "Melee hits build 50% more stun but cannot bring the stun bar to 100%. When primed, finish with a different skill without Brink, such as Boneshatter if compatible."
  ],
  "Fire Exposure": [
   "Khi đòn trúng gây Thiêu đốt, mục tiêu cũng bị Phơi nhiễm lửa.",
@@ -3412,5 +3412,201 @@ const effects31={
  "Upheaval II": [
   "Tên mới là Seismic Upheaval. Tạo thêm hai khe nứt nhưng giảm sát thương và tốc độ.",
   "Now called Seismic Upheaval. Adds two fissures at the cost of damage and speed."
+ ],
+ "Cursed Ground": [
+  "Tạo vùng nguyền rủa. Kẻ địch chỉ chịu lời nguyền khi còn đứng trong vùng.",
+  "Curses apply while enemies remain inside the created area."
+ ],
+ "Perpetual Charge": [
+  "Khi tiêu điểm Power, Frenzy hoặc Endurance, mỗi điểm có cơ hội được giữ lại mà vẫn cho hiệu quả.",
+  "Each spent Power, Frenzy or Endurance charge may be retained without losing its benefit."
+ ],
+ "Zenith II": [
+  "Khi còn trên 90% năng lượng tối đa, phép gây thêm sát thương và dùng năng lượng hiệu quả hơn. Không hỗ trợ phép của lính.",
+  "Above 90% maximum mana, spells gain damage and mana cost efficiency. Excludes minion casts."
+ ],
+ "Danse Macabre": [
+  "Lễ hiến tế cần thêm một lính xương để tăng sát thương và hiệu lực. Nếu thiếu lính thứ hai, kỹ năng không gây sát thương và không cấp hiệu ứng.",
+  "Offerings require an extra skeleton for increased damage and buff strength. Without it, they grant no buff and deal no damage."
+ ],
+ "Loyalty": [
+  "Bạn đồng hành nhận thay một phần sát thương đòn trúng nhưng bị giảm máu tối đa.",
+  "Companions absorb part of incoming hit damage at the cost of lower maximum life."
+ ],
+ "Chaos Attunement": [
+  "Đòn trúng nhận thêm sát thương hỗn mang, đổi lại kỹ năng tốn nhiều năng lượng hơn.",
+  "Adds chaos damage to hits at a higher mana cost."
+ ],
+ "Impale": [
+  "Đòn tấn công trúng đích gây Impale nhưng không thể rút sát thương đã tích. Dùng đòn khác để khai thác Impale.",
+  "Attacks apply Impale but cannot extract it. Use another attack to release the stored damage."
+ ],
+ "Escalating Poison": [
+  "Cho phép tích thêm một lớp độc trên mục tiêu nhưng rút ngắn thời gian duy trì độc.",
+  "Allows one extra poison stack but shortens poison duration."
+ ],
+ "Short Fuse I": [
+  "Rút ngắn thời gian chờ của kỹ năng phát nổ sau một khoảng trễ.",
+  "Shortens the delay before detonation."
+ ],
+ "Momentum": [
+  "Di chuyển đủ xa trong lúc tự dùng kỹ năng để tăng sát thương. Dịch chuyển tức thời không được tính.",
+  "Move far enough during skill use for extra damage. Teleporting does not count."
+ ],
+ "Spell Echo": [
+  "Phép tự thi triển có thể lan theo chuỗi vùng sẽ vang lại thêm một lần.",
+  "Self-cast spells that can cascade gain an echo."
+ ],
+ "Clarity I": [
+  "Tăng tốc độ hồi năng lượng trong lúc duy trì hiệu ứng.",
+  "Increases mana regeneration while the persistent buff is active."
+ ],
+ "Clarity II": [
+  "Tăng tốc độ hồi năng lượng trong lúc duy trì hiệu ứng.",
+  "Increases mana regeneration while the persistent buff is active."
+ ],
+ "Deathmarch": [
+  "Khi lính có thể hồi sinh chết, chúng hồi máu và xóa trạng thái bất lợi cho lính đồng minh gần đó.",
+  "On death, reviving minions heal nearby allied minions and cleanse their ailments."
+ ],
+ "Blinding Potency": [
+  "Tăng hiệu lực của trạng thái Mù do đòn trúng gây ra.",
+  "Strengthens Blind inflicted by hits."
+ ],
+ "Essence Harvest": [
+  "Khi lính thường trực có thể hồi sinh chết, bạn hồi dần một phần năng lượng tối đa.",
+  "Recoup a share of maximum mana when a persistent reviving minion dies."
+ ],
+ "Bursting Plague": [
+  "Kẻ địch trúng độc tích Dịch bệnh rồi phát nổ khi chết. Không hỗ trợ kỹ năng do lính dùng.",
+  "Poisoned enemies accumulate Plague and burst on death. Excludes skills used by minions."
+ ],
+ "Execute III": [
+  "Tăng sát thương đòn trúng khi mục tiêu ít máu và cả khi chính bạn ít máu.",
+  "Hits gain damage against low-life targets and while you are on low life."
+ ],
+ "Mark of Siphoning II": [
+  "Đánh trúng mục tiêu đã đánh dấu bằng đòn tấn công để hút cả máu và năng lượng.",
+  "Attack hits leech life and mana from the marked target."
+ ],
+ "Blazing Critical": [
+  "Đòn chí mạng của kỹ năng tự dùng tạm thời cộng sát thương lửa cho mọi đòn tấn công của bạn.",
+  "Critical hits with this self-used skill temporarily add fire damage to all your attacks."
+ ],
+ "Encroaching Ground": [
+  "Các vùng hiệu ứng trên mặt đất do kỹ năng tạo ra sẽ lan rộng dần.",
+  "Ground surfaces created by this skill expand over time."
+ ],
+ "Arcane Surge": [
+  "Tự thi triển phép và tiêu đủ năng lượng để tạm tăng hồi năng lượng cùng tốc độ thi triển.",
+  "Spend enough mana on self-casts to briefly boost mana regeneration and cast speed."
+ ],
+ "Boundless Energy II": [
+  "Kỹ năng Meta tích Năng lượng kích hoạt nhanh hơn.",
+  "Meta skills build trigger energy faster."
+ ],
+ "Boundless Energy I": [
+  "Kỹ năng Meta tích Năng lượng kích hoạt nhanh hơn.",
+  "Meta skills build trigger energy faster."
+ ],
+ "Focused Curse": [
+  "Rút ngắn thời gian từ lúc thi triển đến khi lời nguyền có hiệu lực.",
+  "Reduces the delay before a cast curse takes effect."
+ ],
+ "Fork": [
+  "Đạn của kỹ năng phân nhánh khi trúng mục tiêu.",
+  "Projectiles fork on impact."
+ ],
+ "Bidding II": [
+  "Lính gây thêm sát thương và hồi chiêu nhanh hơn khi dùng kỹ năng theo lệnh.",
+  "Minions gain damage and faster cooldown recovery for command skills."
+ ],
+ "Bidding I": [
+  "Lính gây thêm sát thương và hồi chiêu nhanh hơn khi dùng kỹ năng theo lệnh.",
+  "Minions gain damage and faster cooldown recovery for command skills."
+ ],
+ "Knockback": [
+  "Đòn trúng đẩy lùi mục tiêu.",
+  "Hits push enemies back."
+ ],
+ "Pinpoint Critical": [
+  "Tăng cơ hội chí mạng nhưng giảm sát thương của từng đòn chí mạng.",
+  "More frequent critical hits at the cost of lower critical damage."
+ ],
+ "Charge Profusion I": [
+  "Khi kỹ năng tạo điểm tích lũy, có cơ hội nhận thêm một điểm cùng loại.",
+  "Generating a charge can grant one extra charge of the same type."
+ ],
+ "Sacrificial Lamb I": [
+  "Kỹ năng có thể nhắm vào lính sẽ ưu tiên lính được triệu hồi bằng kỹ năng này nếu có thể.",
+  "Skills that target minions prioritize those summoned by this skill when possible."
+ ],
+ "Rageforged II": [
+  "Kỹ năng bạn dùng hoặc kích hoạt tiêu Nộ để tăng sát thương. Có cơ hội giữ lại Nộ mà vẫn nhận thưởng.",
+  "Self-used or triggered skills spend Rage for damage, sometimes gaining the bonus without spending Rage."
+ ],
+ "Culling Strike II": [
+  "Đòn tấn công có thể kết liễu quái hiếm và độc nhất khi máu còn thấp. Ngưỡng kết liễu được nâng lên.",
+  "Attack hits can cull rare and unique enemies at an increased life threshold."
+ ],
+ "Burgeon II": [
+  "Giữ vận sức càng lâu, kỹ năng tự dùng gây càng nhiều sát thương.",
+  "Damage grows with the duration of your own channel."
+ ],
+ "Burgeon I": [
+  "Giữ vận sức càng lâu, kỹ năng tự dùng gây càng nhiều sát thương.",
+  "Damage grows with the duration of your own channel."
+ ],
+ "Deep Freeze": [
+  "Kéo dài thời gian đóng băng do kỹ năng gây ra.",
+  "Extends freezes inflicted by this skill."
+ ],
+ "Romira's Requital": [
+  "Bạn đồng hành giảm máu tối đa và nhận thay một phần sát thương đòn trúng. Bạn hồi dần một phần sát thương chuyển hướng thành máu.",
+  "Companions lose maximum life and share incoming hits. You recoup part of the redirected damage as life."
+ ],
+ "Life Leech III": [
+  "Hút máu từ sát thương vật lý của đòn tấn công. Hiệu ứng hút máu này không mất khi đầy máu.",
+  "Leech life from physical attack damage. This leech persists at full life."
+ ],
+ "Long Fuse II": [
+  "Kéo dài đáng kể thời gian chờ nổ để tăng sát thương vụ nổ.",
+  "Greatly delays detonation in exchange for higher explosion damage."
+ ],
+ "Long Fuse I": [
+  "Kéo dài đáng kể thời gian chờ nổ để tăng sát thương vụ nổ.",
+  "Greatly delays detonation in exchange for higher explosion damage."
+ ],
+ "Hulking Minions": [
+  "Lính có thể hồi sinh lớn hơn, nhiều máu và gây thêm sát thương nhưng cần nhiều Tinh thần hơn đáng kể.",
+  "Larger, tougher and stronger reviving minions require considerably more Spirit."
+ ],
+ "Surprise Attack": [
+  "Đòn trúng gây Mù nếu mục tiêu đang đầy máu.",
+  "Hits Blind targets at full life."
+ ],
+ "Pierce III": [
+  "Đạn xuyên không giới hạn số mục tiêu nhưng giảm sát thương sau mỗi lần xuyên.",
+  "Projectiles pierce indefinitely but lose damage with each pierce."
+ ],
+ "Longshot II": [
+  "Đòn tấn công trúng đích gây thêm sát thương khi ở xa mục tiêu.",
+  "Attack hits deal more damage at longer range."
+ ],
+ "Longshot I": [
+  "Đòn tấn công trúng đích gây thêm sát thương khi ở xa mục tiêu.",
+  "Attack hits deal more damage at longer range."
+ ],
+ "Expanse": [
+  "Tăng mạnh vùng tác dụng cho kỹ năng tự dùng nhưng thêm hồi chiêu dài. Không dùng được nếu đã có hồi chiêu.",
+  "Greatly widens a self-used skill but adds a long cooldown. Excludes skills already on cooldown."
+ ],
+ "Second Wind II": [
+  "Kỹ năng không tức thời do bạn tự dùng có thêm lượt sử dụng trước khi phải chờ hồi chiêu.",
+  "Adds stored uses to non-instant cooldown skills you use yourself."
+ ],
+ "Second Wind I": [
+  "Kỹ năng không tức thời do bạn tự dùng có thêm lượt sử dụng trước khi phải chờ hồi chiêu.",
+  "Adds stored uses to non-instant cooldown skills you use yourself."
  ]
 }
