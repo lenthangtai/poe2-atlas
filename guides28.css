@@ -285,3 +285,43 @@ body:has(#guides:not([hidden])) nav{background:#171329;border-color:#36304d}
 #guides .skill88 .en28{color:#b6aecb}
 #guides .socket88{width:40px;height:40px;vertical-align:middle;flex:none}
 #guides .back88{margin-bottom:12px;color:#dac6ff}
+
+#guides .shortcuts97 button{background:#201d34;border:1px solid #514769;border-radius:7px;padding:6px 10px;max-width:100%;text-align:left;overflow-wrap:anywhere}
+#guides .shortcuts97 button:hover,#guides .shortcuts97 button:focus-visible,#guides .rotation86 .skill88:focus{outline:2px solid #efc87e;outline-offset:1px;background:#30273e}
+#guides .reference97{padding:9px;overflow-wrap:anywhere;border-bottom:1px solid #413757}
+#guides .rotation86 .skill88 details .chip88{margin-top:10px}
+
+:is(#guides,.personal100) .jewel100{display:grid;gap:10px;overflow-wrap:anywhere;min-width:0}
+:is(#guides,.personal100) .effect100{border-top:1px solid #524368;padding-top:10px;display:grid;gap:6px}
+:is(#guides,.personal100) .effect100 b{color:#f2ce89}
+:is(#guides,.personal100) .effect100 .chip88{font-size:13px;gap:6px;padding:3px 7px;background:#171329;border-radius:5px}
+:is(#guides,.personal100) .jewel100 details div{font-size:12px;color:#c3bbda}
+
+.personal100 .gem28{display:inline-block;width:32px;height:32px;flex:none;background-size:contain;background-repeat:no-repeat}
+.personal100 .chip88,.personal100 .combo88{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.personal100 .gear43{display:block;max-width:52px}
+
+.jewel100 .tier101{display:grid;gap:3px;border-left:2px solid #96713b;padding:4px 9px}
+.jewel100 .tier101 strong{color:#e9c581}
+.jewel100 .tier101 .languages28{display:grid;grid-template-columns:1fr;gap:3px;font-size:13px}
+
+#guides .rotations102{display:grid;gap:10px;min-width:0}
+#guides .rotations102 .stages44{display:flex;flex-wrap:wrap;gap:6px}
+#guides .rotations102 button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+#guides .rotations102 button[aria-pressed=true]{background:#e8c78a;color:#21162d}
+#guides .steps102{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+#guides .cast102{display:grid;gap:8px;align-content:start;border:1px solid #52486a;background:#110f1e;padding:12px;border-radius:8px;overflow-wrap:anywhere}
+#guides .cast102 .languages28{grid-template-columns:1fr;gap:5px;font-size:14px}
+#guides .cast102 strong{color:#bdb0eb;font-size:13px}
+#guides .roll102{font-size:27px;width:36px;text-align:center;color:#91dbc6}
+
+.tip103,.missing103{padding:10px 12px;margin:10px 0;background:#191c16;border-left:3px solid #d2a359;line-height:1.55;overflow-wrap:anywhere}.tip103 b,.missing103 b{color:#edc787}
+
+.compare105{margin:.75rem 0;padding:.75rem;background:#151910;border:1px solid #414934;border-radius:8px}
+.compare105 summary{color:#ebc57c;cursor:pointer;font-weight:700}
+.compare105 small{display:block;margin:.75rem 0}
+.compare105 .row105{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));align-items:center;width:100%;gap:.35rem;text-align:center;padding:.55rem .3rem;font-size:.88rem;white-space:normal;line-height:1.35;margin:.2rem 0}
+.row105>*{overflow-wrap:anywhere}
+.row105>:first-child{text-align:left}
+.row105 .present105{color:#acdfb2;font-variant-numeric:tabular-nums}
+.compare105 button[aria-pressed=true]{background:#362c19;border-color:#e4b55d;color:#ffdc9f}

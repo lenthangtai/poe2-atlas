@@ -103,3 +103,9 @@ body:has(#forge:not([hidden]) #fdetail:not([hidden])){overflow:hidden}
 #forge .ffilters label{min-width:min(155px,100%)}
 @media(min-width:901px){#forge #fdetail{top:102px;max-height:calc(100dvh - 115px)}}
 @media(max-width:900px){#forge .fdesc{padding:0 18px 30px}#forge .fcards article{padding:14px}}
+
+.orb98 :is(.orbBases98,.affix98){display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.orb98 button{max-width:100%;font-size:13px;white-space:normal;padding:5px 9px}
+.orb98 button[aria-pressed=true]{background:#dfb668;color:#18130d}
+.orb98 .orbBases98{max-height:165px;overflow:auto}
+.orb98 input{width:100%;min-width:0}

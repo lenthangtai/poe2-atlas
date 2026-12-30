@@ -193,6 +193,7 @@ function showNode(){
  $('nodePeek').hidden=!allowed(n);if(allowed(n))set('nodePeek',AtlasI18n.text('Xem','View')+' '+passiveTitle25(n)+' ↓');if(n)lead15(base,n);
  if(!n){append(base,make('h2','Chưa có dữ liệu nhánh'),make('p','Bản snapshot không có node riêng cho nhánh này. Bạn vẫn có thể dùng cây chung.'));return}
  append(base,make('span',(branch19(n)||'Cây chung')+' · #'+n[0],'chip'),make('h2',passiveTitle25(n)),passiveInfo25(n));
+ if(n[3]==='Jewel')window.atlasJewel100?.(base,n[0],build,selected.has(n[0])||weaponsActive19(n[0]).length>0);
  const alt=classAlt19(n);if(alt?.name)base.append(make('p','Hiệu ứng '+(branch19(n)||build.class)+' · #'+alt.id+' (giữ ID gốc trên cây).','sub'));
  const g=gateBy19(n);if(g)base.append(make('p',g,'sub'));
  if(rule19(n).isFreeAllocate)base.append(make('p','Không tốn điểm thụ động theo nguồn PoB.','sub'));

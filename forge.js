@@ -443,10 +443,65 @@ function source90(name){
  return warning+'<details class="source90" '+(row.changed?'open':'')+'><summary>'+dual27('Đối chiếu bản gốc tiếng Anh','Compare English source')+'</summary><small>PoE2DB · '+esc(time90(row.checked))+'</small>'+lines(row.lines)+(row.before?'<h4>'+dual27('Trước thay đổi','Previous version')+'</h4>'+lines(row.before):'')+'</details>'
 }
 
+function application98(n){
+ const [group,description]=data.items[n]
+ if(group!=='Orb')return ''
+ const wrap=html=>'<section class="obtain42 orb98"><h4>'+dual27('Áp dụng lên món nào?','Which item should I use it on?')+'</h4>'+html+'</section>'
+ const key=n.replace(/^(Greater|Perfect|Lesser) /,'')
+ const examples={
+ 'Chaos Orb':['Nhẫn hiếm có dòng thừa. Chỉ thử khi bạn chấp nhận mất cả dòng kháng tốt.','Try on a rare ring with a wasted modifier only if you can afford to lose a good resistance too.'],
+ 'Orb of Alchemy':['Dùng cho phôi giáp thường hoặc phép cần nâng nhanh khi đi cốt truyện. Kết quả có tổng cộng 4 dòng.','Use on normal or magic body armour for a quick campaign upgrade to four modifiers in total.'],
+ 'Orb of Transmutation':['Dùng trên cung thường. Kiểm tra dòng sát thương đầu tiên trước khi đầu tư thêm.','Start with a normal bow. Check its first damage roll before spending more.'],
+ 'Orb of Augmentation':['Nếu nhẫn phép đã có tiền tố máu, lọc hậu tố để xem các dòng kháng có thể thêm.','If a magic ring has a life prefix, filter suffixes to see possible resistance rolls.'],
+ 'Exalted Orb':['Giáp hiếm có máu và còn ô hậu tố có thể thêm kháng. Nếu còn cả hai loại ô, kết quả có thể là tiền tố.','Rare armour with life and an open suffix may gain resistance. With both slots open, a prefix is possible too.'],
+ 'Regal Orb':['Giữ hai dòng tốt trên thắt lưng phép rồi nâng lên hiếm. Dòng mới được chọn ngẫu nhiên.','Preserve two good rolls on a magic belt when upgrading to rare. The added modifier is random.']
+ }
+ if(!examples[key]){
+ const hint=/Jeweller/.test(n)?['Chọn ngọc kỹ năng chính có ít ô hỗ trợ hơn mức ghi trên Orb. Không dùng trên vũ khí.','Target a main skill gem with fewer support sockets than the listed amount. Do not target the weapon.']:
+ /Extraction/.test(n)?['Chỉ dùng khi sẵn sàng mất món đồ. Kiểm tra từng ngọc có nhãn Socket-Bound trước khi tháo.','Only sacrifice gear you can lose. Check every augment for Socket-Bound first.']:
+ /Divine/.test(n)?['Ví dụ nhẫn có dòng máu tốt nhưng trị số thấp. Có thể đổi cả các trị số khác xuống thấp hơn. Không thêm dòng kháng mới.','A ring with a low roll on a good life tier is a candidate. Other values can drop too. This cannot add resistance.']:
+ /Annulment/.test(n)?['Ví dụ thắt lưng kín dòng. Bạn có thể mất dòng máu thay vì dòng thừa. Kiểm tra loại ô vừa trống trước khi dùng Exalted Orb.','On a full belt you may lose life instead of the unwanted modifier. Check which slot opened before using an Exalted Orb.']:
+ /Fracturing/.test(n)?['Ví dụ cung hiếm có dòng sát thương cao và ít nhất bốn dòng có thể khóa. Không thể chọn chắc chắn dòng sát thương.','A rare bow with high damage and at least four fracturable modifiers is a candidate. The damage roll is not guaranteed to lock.']:
+ /Chance/.test(n)?['Kiểm tra đúng tên phôi thường của món độc nhất muốn tìm. Dùng phôi dự phòng vì có thể mất phôi.','Match the normal base to the desired unique. Use a spare because the base can be destroyed.']:
+ /Artificer/.test(n)?['Ví dụ cung hoặc giáp thân chưa đạt giới hạn lỗ. Xem hiệu ứng Rune đúng loại trang bị trước khi gắn.','Use a bow or body armour below its socket limit. Check the rune effect for that item type before socketing.']:
+ /Sacrifice/.test(n)?['Kiểm tra món đúng loại có phù phép Corruption cần nâng. So sánh lợi ích với nguy cơ mất một dòng tốt.','Check the item class and the Corruption enchantment to upgrade. Weigh the gain against losing a good modifier.']:
+ ['Chỉ thử trên món dự phòng đúng điều kiện ghi trên Orb. Ghi lại chỉ số trước khi dùng và chuẩn bị món thay thế.','Use an eligible spare item that meets the stated conditions. Record its stats and prepare a replacement first.']
+ return wrap(part27('',dual27(...hint)))
+ }
+ const floor=Number(description.match(/Minimum Modifier Level\s*:\s*(\d+)/)?.[1]||0)
+ return wrap(part27('',dual27(...examples[key]))+'<details data-floor="'+floor+'"><summary>'+dual27('Tra dòng có thể xuất hiện','Explore possible rolls')+'</summary><div class="orbBases98"></div><label>'+dual27('Cấp vật phẩm','Item level')+'<input type="number" min="1" max="100" value="82"></label><label>'+dual27('Tìm chỉ số','Search modifiers')+'<input type="search"></label><div class="affix98"></div>'+part27('',dual27('Lọc theo cấp dòng và trọng số dương. Kiểm tra thêm ô trống và nhóm dòng đã có. Không đảm bảo ra đúng dòng.','Filtered by modifier level and positive weight. Check available slots and conflicting groups. No roll is guaranteed.'))+'<div class="pool98"></div></details>')
+}
+function bindOrb98(panel){
+ const d=panel.querySelector('.orb98 details')
+ if(!d)return
+ const floor=Number(d.dataset.floor),[level,query]=d.querySelectorAll('input'),out=d.querySelector('.pool98')
+ let base='Rings',side='',limit=12
+ function tabs(node,pairs,initial,choose){
+  for(const [key,title] of pairs){
+   const b=document.createElement('button');b.type='button';b.textContent=title;b.setAttribute('aria-pressed',String(initial===key))
+   b.onclick=()=>{for(const x of node.children)x.setAttribute('aria-pressed',String(x===b));choose(key);render()}
+   node.append(b)
+  }
+ }
+ function render(more=false){
+  if(!more)limit=12
+  const q=query.value.trim().toLowerCase()
+  if(!level.value||!level.validity.valid){out.textContent=i18n.text('Nhập cấp từ 1 đến 100','Enter a level from 1 to 100');return}
+  const pool=data.mods[base].filter(([k,n,l,p,s,w])=>k==='normal'&&+w>0&&+l>=floor&&+l<=+level.value&&(!side||p===side)&&[n,s,data.vi[s]].join(' ').toLowerCase().includes(q)).sort((a,b)=>b[2]-a[2])
+  out.innerHTML=part27('',dual27(pool.length+' dòng · cấp tối thiểu '+floor,pool.length+' rolls · minimum level '+floor))+pool.slice(0,limit).map(([,n,l,p,s])=>part27(dual27((p==='2'?'Hậu tố':'Tiền tố')+' · cấp '+l,(p==='2'?'Suffix':'Prefix')+' · level '+l),esc(n)+'<br>'+esc(tr(s)))).join('')
+  if(pool.length>limit){const b=document.createElement('button');b.textContent=i18n.text('Xem thêm','Show more');b.onclick=()=>{limit+=12;render(true)};out.append(b)}
+ }
+ d.ontoggle=()=>{
+  if(!d.open||d.querySelector('button'))return
+  tabs(d.querySelector('.orbBases98'),Object.keys(data.mods).map(k=>[k,i18n.text(label(k).split(' · ')[0]+(k.startsWith('Body_')?' '+k.slice(13).replaceAll('_','/').toUpperCase():''),k.replaceAll('_',' '))]),base,v=>base=v)
+  tabs(d.querySelector('.affix98'),[['',i18n.text('Tất cả','All')],['1',i18n.text('Tiền tố','Prefix')],['2',i18n.text('Hậu tố','Suffix')]],side,v=>side=v)
+  level.oninput=query.oninput=()=>render();render()
+ }
+}
 function itemInfo(n){
  const [g]=data.items[n],stats=data.lines[n]&&g!=='Orb'&&g!=='Fragment'?effects(n):''
  const variants=Object.keys(data.items).filter(v=>v!==n&&v.replace(/^(Lesser|Greater|Perfect) /,'')===n.replace(/^(Lesser|Greater|Perfect) /,''))
- return [n,g,pic(n)+(data.art[n]?'':'<small>Minh họa bằng Liquid Verisium</small>'),source90(n)+adviceHtml27(n,true)+
+ return [n,g,pic(n)+(data.art[n]?'':'<small>Minh họa bằng Liquid Verisium</small>'),source90(n)+adviceHtml27(n,true)+application98(n)+
  '<section class="obtain42"><h4>'+dual27('Kiếm ở đâu và bằng cách nào','Where and how to obtain')+'</h4>'+acquisition42(n,g).map(([v,e,a,b])=>part27(dual27(v,e),dual27(a,b))).join('')+'</section>'+
  (stats&&data.lines[n]?'<details><summary>'+dual27('Đối chiếu theo phôi','Compare by base')+'</summary>'+stats+'</details>':'')+
  (variants.length?'<h4>Các cấp khác</h4>'+related(variants):'')]
@@ -461,6 +516,7 @@ function bindCards(rows=[],base){
  current=el;el.classList.add('fselected')
  panel.hidden=false;delete panel.dataset.child
  panel.innerHTML='<div class="fhead"><small>'+esc(type)+'</small><button aria-label="Đóng chi tiết" class="fclose">×</button></div><div class="fhero">'+art+'<h3>'+esc(name)+'</h3></div><div class="fdesc">'+body+'</div>'
+ bindOrb98(panel)
  panel.scrollTop=0
  $('.fclose').onclick=()=>{panel.hidden=true;current.classList.remove('fselected');current.querySelector('.fchoose')?.focus({preventScroll:true})}
  panel.querySelectorAll('[data-related]').forEach(b=>b.onclick=()=>{show(itemInfo(b.dataset.related),el,true);panel.dataset.child=b.dataset.related;$('.fdesc').insertAdjacentHTML('afterbegin','<button class="fback">← Quay lại</button>');$('.fback').onclick=()=>show(original,el,true)})

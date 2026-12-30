@@ -49,7 +49,40 @@
   return append(el('label',label),x)
  }
  const hasPoints51=a=>!!(a.nodes?.length||Object.values(a.weaponNodes||{}).some(ids=>ids.length))
+ const stageStats105=a=>{
+  const range=values=>{
+   const lo=values.length?Math.min(...values):0,hi=values.length?Math.max(...values):0
+   return {any:hi>0,label:hi===0?'—':lo===hi?String(hi):lo+'–'+hi}
+  }
+  return [
+   range((a.trees||[a]).map(tree=>new Set([...(tree.nodes||[]),...Object.values(tree.weaponNodes||{}).flat()].map(String)).size)),
+   range(a.sets?a.sets.map(set=>Object.values(set.items||{}).filter(Boolean).length):[Object.values(a.gear||{}).filter(Boolean).length]),
+   range((a.steps||[a]).map(step=>step.groups?.length||0))
+  ]
+ }
  const allocated51=x=>x.phases?.some(a=>a.trees?a.trees.some(hasPoints51):hasPoints51(a))
+ function summary105(x){
+  const stats=x.phases.map(stageStats105)
+  return [t('Cây','Tree'),t('Đồ','Gear'),t('Ngọc','Gems')].map((label,i)=>label+' '+stats.filter(row=>row[i].any).length+'/'+stats.length).join(' · ')
+ }
+ function compare105(x,bar){
+  const drawer=el('details',null,'compare105')
+  drawer.append(el('summary',t('So sánh dữ liệu từng mốc','Compare stage data')+' · '+x.phases.length))
+  drawer.append(el('small',t('Chọn một hàng để mở mốc. Số nút tính cả hai bộ vũ khí, mỗi ID chỉ tính một lần. Khoảng số thể hiện các cấu hình trong mốc. Dấu — nghĩa là chưa có dữ liệu.','Choose a row to open a stage. Nodes count unique IDs across both weapon sets. Ranges cover variants within a stage. A dash means no data.')))
+  const head=box('row105')
+  for(const title of [t('Mốc','Stage'),t('Nút cây','Nodes'),t('Ô đồ','Gear slots'),t('Nhóm ngọc','Gem groups')])head.append(el('b',title))
+  drawer.append(head)
+  for(const [i,a] of x.phases.entries()){
+   const tab=bar.querySelector('[data-stage="'+i+'"]')
+   if(!tab)continue
+   const row=btn('',()=>tab.click(),'row105')
+   row.setAttribute('aria-pressed',tab.getAttribute('aria-pressed'))
+   row.append(el('span',tab.textContent))
+   for(const stat of stageStats105(a))row.append(el('span',stat.label,stat.any?'present105':''))
+   drawer.append(row)
+  }
+  return drawer
+ }
  const level=x=>allocated51(x)?t('Có điểm passive','Allocated tree'):x.phases?t('Có tệp xuất','Local export'):x.skills.length?t('Có ngọc · Chưa có điểm cây','Gems · No tree allocation'):t('Chỉ mục','Index only')
  let art43={ids:{},imgs:[],art:{},gear:{},unique:{}}
  const weapon43={'One Hand Mace':'Chùy một tay','Two Hand Mace':'Chùy hai tay','One Hand Sword':'Kiếm một tay','Two Hand Sword':'Kiếm hai tay','One Hand Axe':'Rìu một tay','Two Hand Axe':'Rìu hai tay',Bow:'Cung',Spear:'Giáo',Crossbow:'Nỏ',Dagger:'Dao găm',Claw:'Vuốt',Flail:'Chùy xích',Staff:'Trượng',Talisman:'Bùa thú',Shield:'Khiên',Wand:'Đũa phép',Sceptre:'Quyền trượng',Quiver:'Bao tên',Focus:'Pháp khí'}
@@ -202,7 +235,18 @@
    if(feed.archives?.[x.url])body.append(el('small',t('Có cây phiên bản cũ trong Bản lưu Path of Building bên dưới.','See the older tree in the Path of Building archive below.')))
   }
   body.append(link(x.url,x.planner?'Maxroll':t('Đối chiếu trang bị và cây trên Mobalytics','Check equipment and tree on Mobalytics')))
-  const panel=box('filter43',el('h4',t('Bộ lọc vật phẩm','Loot filter')),el('small',t('Bản lưu chưa có bộ lọc của tác giả. Atlas tạo bộ lọc riêng, chỉ tô sáng và vẫn hiện mọi món.','No author filter in this snapshot. Atlas highlights the following items and keeps all drops visible.')))
+  const panel=box('filter43',el('h4',t('Bộ lọc vật phẩm','Loot filter')))
+  const refs=Object.entries(x.authorFilters||{}).filter(([u])=>/^https:\/\/www\.(?:filterblade\.xyz\/\?|pathofexile\.com\/(?:item-filter\/|account\/view-profile\/[^/]+\/item-filters))/.test(u))
+  if(refs.length){
+   panel.append(el('strong',t('Bộ lọc từ bài gốc','Filters from the guide')))
+   for(const [i,[url,title]] of refs.entries()){
+    const host=url.includes('filterblade.xyz/')?'FilterBlade':url.includes('/view-profile/')?t('Hồ sơ Path of Exile','Path of Exile profile'):'Path of Exile'
+    const label=title||t('Bộ lọc ','Filter ')+(i+1)
+    panel.append(append(el('p'),link(url,host+' · '+label)))
+   }
+   panel.append(el('small',t('Kiểm tra phiên bản và độ nghiêm ngặt trước khi theo dõi. Bộ lọc của tác giả có thể ẩn vật phẩm.','Check the version and strictness before following. Author filters may hide drops.')))
+  }else panel.append(el('small',t('Chưa có liên kết bộ lọc tác giả trong bản lưu.','No author filter link in the saved guide.')))
+  panel.append(el('h4',t('Tải bộ lọc Atlas','Download Atlas filter')),el('small',t('Atlas chỉ tô sáng các món dưới đây và vẫn hiện mọi vật phẩm.','Atlas highlights the following items and keeps all drops visible.')))
   const targets=[...bases,'Exalted Orb','Divine Orb',"Lesser Jeweller's Orb","Greater Jeweller's Orb","Perfect Jeweller's Orb"]
   panel.append(el('p',targets.join(' · ')),btn(t('Tải bộ lọc Atlas','Download Atlas filter')+' (.filter)',()=>{
    const rules=targets.map(n=>'Show\r\n    BaseType == "'+n+'"\r\n    SetBorderColor 246 192 84\r\n    SetFontSize 43\r\n')
@@ -218,7 +262,8 @@
   name=skillName47(name)
   const a={...skillMap[name],art:skillMap[name]?.art??art43.art[name]},span=el('span',null,'gem28')
   span.title=name
-  const src=art43.imgs[art43.ids[name]]
+  const family={'AncestralCallThree':'Ancestral Call II','Remnant Potency I':'Remnant Potency','Remnant Potency II':'Remnant Potency','Unleash 2':'Unleash'}[name]
+  const src=art43.imgs[art43.ids[name]??art43.ids[family]]
   if(src)span.style.backgroundImage='url('+src+')'
   else if(a?.image)span.style.backgroundImage='url('+a.image+')'
   else if(Number.isInteger(a?.art)){span.style.backgroundImage='url(./atlas_gems_art.png)';span.style.backgroundSize='576px 1152px';span.style.backgroundPosition=-(a.art%16)*36+'px '+-Math.floor(a.art/16)*36+'px'}
@@ -230,26 +275,452 @@
   return t('Cấp nhân vật ','Character level ')+a[0]+(a[1]===100?'+':'–'+a[1])
  }
  const actions88={
-  'Raise Shield':['Gi? khi s?p tr?ng ??n c? th? ch?n. N?u ??ch ? g?n, th? ngay sau khi ch?n ?? ph?n ??n b?ng khi?n.','Hold against blockable hits. Release just after blocking at close range to bash the attacker.'],
-  'Skeletal Warrior':['Duy tr? l?nh x??ng c?n chi?n ph?a tr??c. ??ng sau ch?ng khi thi tri?n ph?p.','Keep melee skeletons on the front line and cast from behind them.'],
-  'Parry':['??a khi?n nh? l?n ngay tr??c ??n t?i ?? ?? v? ph?n c?ng. T?n c?ng ti?p khi ??i th? m?t th?ng b?ng.','Ready your buckler or targe before a hit. Follow up while the attacker is off balance.'],
-  'Shred':['D?ng ??n ??u ?? lao ??n m?c ti?u ? xa trong d?ng s?i. ??nh h?t chu?i n?u an to?n ?? ??n cu?i tr?ng hai l?n.','Close the gap with the first wolf swipe. Finish the sequence when safe for a double hit.'],
-  'Rend':['H?a r?ng v? qu?t vu?t qua nh?m ??ch. N?u c? Power Charge, k? n?ng ti?u hao m?t ?i?m ?? t?ng s?t th??ng s?t.','Sweep a pack with wyvern claws. An available Power Charge is spent for extra lightning damage.'],
-  'Sigil of Power':['??t ?n ? n?i c? th? ??ng thi tri?n ph?p. Ti?u hao mana trong v?ng ?? t?ng s?c m?nh ph?p cho ng??i ??ng trong ??.','Place the sigil where you can stand and cast. Spend mana inside it to strengthen the spell buff for those in the area.'],
-  'Mace Strike':['??nh th??ng b?ng ch?y khi ? g?n m?c ti?u.','Use the basic mace attack in melee range.'],
-  'Crossbow Shot':['Ng?m m?c ti?u v? b?n ??n th??ng b?ng n?.','Aim and fire a standard crossbow bolt.']
+  'Raise Shield':['Giữ khi sắp trúng đòn có thể chặn. Nếu địch ở gần, thả ngay sau khi chặn để phản đòn bằng khiên.','Hold against blockable hits. Release just after blocking at close range to bash the attacker.'],
+  'Skeletal Warrior':['Để lính xương cận chiến đứng tuyến đầu. Đứng sau chúng để thi triển phép.','Keep melee skeletons on the front line and cast from behind them.'],
+  'Parry':['Giơ khiên nhỏ ngay trước khi đòn đánh chạm tới. Phản công khi đối thủ mất thăng bằng.','Ready your buckler or targe before a hit. Follow up while the attacker is off balance.'],
+  'Shred':['Trong dạng sói, dùng đòn đầu để lao tới mục tiêu ở xa. Nếu an toàn, đánh hết chuỗi để đòn cuối trúng hai lần.','Close the gap with the first wolf swipe. Finish the sequence when safe for a double hit.'],
+  'Rend':['Hóa rồng và quét vuốt qua nhóm địch. Nếu có Power Charge, kỹ năng tiêu hao một điểm để tăng sát thương sét.','Sweep a pack with wyvern claws. An available Power Charge is spent for extra lightning damage.'],
+  'Sigil of Power':['Đặt ấn ở vị trí bạn có thể đứng thi triển phép. Tiêu hao năng lượng trong vòng để tăng sức mạnh phép thuật cho người đứng trong đó.','Place the sigil where you can stand and cast. Spend mana inside it to strengthen the spell buff for those in the area.'],
+  'Mace Strike':['Đứng gần mục tiêu và dùng đòn đánh thường của chùy.','Use the basic mace attack in melee range.'],
+  'Crossbow Shot':['Nhắm vào mục tiêu và bắn một phát đạn thường bằng nỏ.','Aim and fire a standard crossbow bolt.']
  }
  function skillInfo88(name){
   const key=skillName47(name),pair=actions88[key]
   return skillMap[key]||(pair&&{vi:pair[0],en:pair[1]})
  }
+ const notes102={
+ "(Only for Longer Fights)": "Chỉ khi giao tranh kéo dài",
+ "(Optional)": "Tùy chọn",
+ "(Optional) Rampage through packs": "Tùy chọn dùng Rampage xuyên đàn quái",
+ "1 - 2 Totems": "1–2 vật tổ",
+ "1-15": "1–15",
+ "16-35 Boss": "Boss cấp 16–35",
+ "2 to 3 times": "2 đến 3 lần",
+ "2x": "2 lần",
+ "2x Brutality - 3x Deception - Fracturing": "Brutality 2 lần → Deception 3 lần → Fracturing",
+ "2x Shockwave": "Shockwave 2 lần",
+ "2x Totem": "2 vật tổ",
+ "2x for single target": "2 lần cho một mục tiêu",
+ "2x to regain rage": "2 lần để hồi Nộ",
+ "3 Fury > Slam": "3 Fury → Slam",
+ "35-55 Boss": "Boss cấp 35–55",
+ "3x Slash & Twister": "Slash và Twister 3 lần",
+ "3x for Rage": "3 lần để tích Nộ",
+ "4x": "4 lần",
+ "55> Boss": "Boss sau cấp 55",
+ "A1: Basic Pre rake Rotation": "Hồi 1 · Trước khi có Rake",
+ "A1: Cull Combo": "Hồi 1 · Chuỗi kết liễu",
+ "A1: Early Frenzy": "Hồi 1 · Tích Frenzy sớm",
+ "A2: Bossing": "Hồi 2 · Đánh boss",
+ "AOE": "Diện rộng",
+ "Act 1": "Hồi 1",
+ "Act 1 - 2": "Hồi 1–2",
+ "Act 1 - 2 Clearing": "Hồi 1–2 · Dọn quái",
+ "Act 1 Bossing": "Hồi 1 · Đánh boss",
+ "Act 1 Clear": "Hồi 1 · Dọn quái",
+ "Act 1 Step 1 & 2": "Hồi 1 · Bước 1 và 2",
+ "Act 1 Step 3": "Hồi 1 · Bước 3",
+ "Act 2": "Hồi 2",
+ "Act 2 & 3": "Hồi 2 và 3",
+ "Act 2 Bosses": "Hồi 2 · Đánh boss",
+ "Act 2 Bossing": "Hồi 2 · Đánh boss",
+ "Act 2 Clear": "Hồi 2 · Dọn quái",
+ "Act 2+": "Từ Hồi 2",
+ "Act 3": "Hồi 3",
+ "Act 3+ Bossing": "Từ Hồi 3 · Đánh boss",
+ "Act 3+ Clearing": "Từ Hồi 3 · Dọn quái",
+ "Act 4 - 6": "Hồi 4–6",
+ "Act I": "Hồi 1",
+ "Act1 Step 1 & 2": "Hồi 1 · Bước 1 và 2",
+ "Advanced Single Target": "Đơn mục tiêu nâng cao",
+ "AoE and Single target DMG": "Sát thương diện rộng và đơn mục tiêu",
+ "Aoe Dmg": "Sát thương diện rộng",
+ "Aoe dmg": "Sát thương diện rộng",
+ "Apocalyptic Buffs": "Hiệu ứng cường hóa Apocalyptic",
+ "Apply DoTs": "Áp sát thương theo thời gian",
+ "Armour Break & Shock": "Phá giáp và gây sốc",
+ "As the Boss Spawns": "Ngay khi boss xuất hiện",
+ "BOSSING": "Đánh boss",
+ "BOSSING: Final": "Đánh boss · Cuối",
+ "Basic Clear": "Dọn quái cơ bản",
+ "Basic Clearing": "Dọn quái cơ bản",
+ "Basic Single Target": "Đơn mục tiêu cơ bản",
+ "Before the Boss Spawns": "Trước khi boss xuất hiện",
+ "Bells": "Chuông",
+ "Bigger Packs": "Đàn quái lớn",
+ "Boss": "Boss",
+ "Bosses": "Boss",
+ "Bosses/Rares": "Boss và quái hiếm",
+ "Bosses/rares": "Boss và quái hiếm",
+ "Bossing": "Đánh boss",
+ "Bossing A3 Onwards": "Đánh boss từ Hồi 3",
+ "Buff": "Cường hóa",
+ "Buff on abysses and breaches": "Cường hóa tại Abyss và Breach",
+ "Build Combo": "Tích combo",
+ "Build Freeze": "Tích đóng băng",
+ "CLEAR": "Dọn quái",
+ "CLEARING": "Dọn quái",
+ "Calamity for 25+ seconds": "Duy trì Calamity ít nhất 25 giây",
+ "Cancel Animation": "Hủy động tác",
+ "Cancel BS": "Hủy động tác Boneshatter",
+ "Cast 3x in a row": "Thi triển liên tiếp 3 lần",
+ "Cast Brutality at the start of the fight": "Dùng Brutality khi bắt đầu giao tranh",
+ "Cast two Kelaris Brutality at the start of the fight": "Dùng Kelari’s Brutality hai lần lúc vào trận",
+ "Charge": "Tích lực",
+ "Charged Spears + Normal x2": "Giáo tích lực và 2 đòn thường",
+ "Charged Staff": "Charged Staff",
+ "Clear": "Dọn quái",
+ "Clear Rampart/Arjuns": "Dọn quái với Rampart hoặc Arjun",
+ "Clear Ratha's": "Dọn quái với Ratha",
+ "Clearing": "Dọn quái",
+ "Clearing Packs": "Dọn đàn quái",
+ "Clearing djinn skills": "Kỹ năng Djinn dọn quái",
+ "Cluster": "Cụm",
+ "Combo → Charges": "Combo → Điểm tích lũy",
+ "Command skill combo": "Chuỗi kỹ năng ra lệnh",
+ "Consume Freeze": "Tiêu thụ đóng băng",
+ "Consume Frenzy": "Tiêu thụ Frenzy",
+ "Contagion": "Contagion",
+ "Corpses": "Xác quái",
+ "Cull": "Kết liễu",
+ "Deal AoE and Single target dmg": "Gây sát thương diện rộng và đơn mục tiêu",
+ "Debuff": "Làm suy yếu",
+ "Debuff enemies with intimidation": "Gây Intimidate lên kẻ địch",
+ "Debuffs": "Hiệu ứng bất lợi",
+ "Defensive Skills": "Kỹ năng phòng thủ",
+ "Defensive skill": "Kỹ năng phòng thủ",
+ "Defensive skill & Parry debuff": "Kỹ năng phòng thủ và hiệu ứng Parry",
+ "Defensive skills": "Kỹ năng phòng thủ",
+ "Destroy Frost Walls": "Phá Frost Wall",
+ "Disengage Frenzy": "Dùng Disengage để lấy Frenzy",
+ "Djinns Bossing": "Djinn đánh boss",
+ "Djinns Clearing": "Djinn dọn quái",
+ "During Freeze": "Khi địch đang đóng băng",
+ "ES recovery": "Hồi khiên năng lượng",
+ "Early": "Đầu giai đoạn",
+ "Early Act 1": "Đầu Hồi 1",
+ "Early Clear": "Dọn quái đầu game",
+ "Early Single Target": "Đơn mục tiêu đầu game",
+ "Early Vaal Guard": "Vaal Guard đầu game",
+ "Either or": "Chọn một trong hai",
+ "Empowered Furious Slam": "Furious Slam được cường hóa",
+ "Entangle for Critical Weakness": "Dùng Entangle gây Critical Weakness",
+ "Essence Drain": "Essence Drain",
+ "Explode": "Kích nổ",
+ "Explosive Grenades": "Lựu đạn nổ",
+ "Explosive Spam": "Liên tục kích nổ",
+ "Falling Thunder": "Falling Thunder",
+ "Ferocious Roar generates Rage, and when charged activates the Ancestors buff.": "Ferocious Roar tạo Nộ và kích hoạt cường hóa Ancestors khi đã tích đủ.",
+ "Filler": "Dùng xen kẽ",
+ "Finish off enemies": "Kết liễu kẻ địch",
+ "Fire LA into Rods": "Bắn Lightning Arrow vào các cọc",
+ "Fist of War if possible": "Dùng Fist of War nếu có thể",
+ "Flash": "Chớp sáng",
+ "Flash Grenade": "Lựu đạn choáng",
+ "Freeze Boss": "Đóng băng boss",
+ "Freeze Enemies": "Đóng băng kẻ địch",
+ "Frost Bomb": "Frost Bomb",
+ "Frost Wall": "Frost Wall",
+ "Frostbolt": "Frostbolt",
+ "Frostbolt Clearing": "Dọn quái bằng Frostbolt",
+ "Frostbomb": "Frost Bomb",
+ "Frozen Locus": "Frozen Locus",
+ "Fury until Dead": "Dùng Fury đến khi địch chết",
+ "Fury x3": "Fury 3 lần",
+ "Generate Rage": "Tạo Nộ",
+ "Get Buffs": "Nhận cường hóa",
+ "Glacial Cascade": "Glacial Cascade",
+ "Glacial Lance": "Glacial Lance",
+ "Glory & Ancestors": "Glory và Ancestors",
+ "Group of Enemies": "Nhóm địch",
+ "Hammertime": "Dùng búa",
+ "Hell Yeah": "Tung đòn",
+ "Hit Locus": "Đánh vào Locus",
+ "Infusions Generator": "Tạo Infusion",
+ "Infusions Spender": "Tiêu Infusion",
+ "Keep Buff Up": "Duy trì cường hóa",
+ "Keep casting": "Tiếp tục thi triển",
+ "Kelari's Brutality": "Kelari’s Brutality",
+ "L22+ Clear": "Dọn quái từ cấp 22",
+ "L22+ Single Target": "Đơn mục tiêu từ cấp 22",
+ "Late": "Cuối giai đoạn",
+ "Late & Min-Max": "Cuối game và tối ưu",
+ "Late Clear": "Dọn quái cuối game",
+ "Late Reavers & Vaal Guard": "Reavers và Vaal Guard cuối game",
+ "Later Single Target": "Đơn mục tiêu về sau",
+ "Leap on Boss or Mace Strike": "Nhảy vào boss hoặc dùng Mace Strike",
+ "Level 14 Single Target": "Đơn mục tiêu cấp 14",
+ "Main clearing skills": "Kỹ năng dọn quái chính",
+ "Maintain": "Duy trì",
+ "Mapping": "Chạy bản đồ",
+ "Mark": "Đánh dấu",
+ "Mark Until Stun, Then Remark": "Đánh dấu đến khi choáng rồi đánh dấu lại",
+ "Maul / Fury of the Mountain for Rage": "Maul hoặc Fury of the Mountain để tích Nộ",
+ "Maul x2 / Slam Repeat": "Maul 2 lần → Slam rồi lặp lại",
+ "Max Wither": "Tích tối đa Wither",
+ "Mid": "Giữa giai đoạn",
+ "Mid Reavers & Vaal Guard": "Reavers và Vaal Guard giữa game",
+ "Mid Wasps": "Wasps giữa game",
+ "Min-Max": "Tối ưu chỉ số",
+ "Minion setup": "Thiết lập lính triệu hồi",
+ "More Raging Spirits": "Gọi thêm Raging Spirits",
+ "More Spears": "Thêm giáo",
+ "More raging spirits": "Gọi thêm Raging Spirits",
+ "On Many Fissures / On Boss Stun": "Khi có nhiều khe nứt hoặc boss bị choáng",
+ "On Primed": "Khi mục tiêu sắp choáng",
+ "On Spawn": "Khi xuất hiện",
+ "On Target": "Nhắm vào mục tiêu",
+ "On cooldown": "Dùng ngay khi hồi xong",
+ "On tanky rares": "Khi gặp quái hiếm trâu máu",
+ "Once Every 1 Min": "Mỗi phút một lần",
+ "POISONBURST UNTIL 100% PLAGUEBEARER": "Dùng Poisonburst đến khi Plague Bearer đạt 100%",
+ "Parry smaller attacks": "Đỡ các đòn nhẹ bằng Parry",
+ "Pew Pew Pew": "Bắn liên tục",
+ "Place Mortar": "Đặt Mortar",
+ "Pop Spikes": "Kích nổ gai",
+ "Pounce": "Pounce",
+ "Pounce on Rares": "Dùng Pounce lên quái hiếm",
+ "Pounce to Mark": "Dùng Pounce để đánh dấu",
+ "Power Charges": "Điểm Power Charge",
+ "Pre-Cast": "Thi triển trước",
+ "Pre-Stack & Maintain": "Tích trước và duy trì",
+ "Pre-buff before boss fight": "Cường hóa trước trận boss",
+ "Pre-cast": "Thi triển trước",
+ "Pre-cast before fight": "Thi triển trước giao tranh",
+ "Pre-cast before fight & Keep up at all times": "Thi triển trước và duy trì suốt trận",
+ "Pre-cast before fight starts": "Thi triển trước khi vào trận",
+ "Pre-emptive": "Chủ động dùng trước",
+ "Pre-stack": "Tích trước",
+ "Pre-use": "Dùng trước",
+ "Preplace": "Đặt sẵn",
+ "Preplace to lower Res and Shock": "Đặt sẵn để giảm kháng và gây sốc",
+ "Prime": "Đưa địch đến ngưỡng kích hoạt",
+ "Proc Bhatair's every second Calamity Cast": "Kích hoạt Bhatair sau mỗi hai lần dùng Calamity",
+ "Quarterstaff": "Côn",
+ "Quick Single Target": "Đơn mục tiêu nhanh",
+ "Quickly Stack Rods": "Nhanh chóng đặt nhiều cọc",
+ "Raging Spirits": "Raging Spirits",
+ "Rake": "Rake",
+ "Rake Spam": "Dùng Rake liên tục",
+ "Rake for Big Bleed": "Dùng Rake gây chảy máu mạnh",
+ "Rampage on tanky mobs": "Dùng Rampage lên quái nhiều máu",
+ "Rampage!": "Rampage",
+ "Rare Monster Packs": "Đàn quái hiếm",
+ "Rares": "Quái hiếm",
+ "Rares & Bosses": "Quái hiếm và boss",
+ "Reapply Bleed after 4s": "Gây lại chảy máu sau 4 giây",
+ "Refresh": "Làm mới",
+ "Reload": "Nạp đạn",
+ "Repeat": "Lặp lại",
+ "Repeat Until Stunned": "Lặp đến khi choáng",
+ "Repeatedly": "Dùng liên tiếp",
+ "Rest of Map": "Phần còn lại của bản đồ",
+ "Roll To Spawn": "Lăn để triệu hồi",
+ "Roll to Spawn": "Lăn để triệu hồi",
+ "Run around Boss": "Chạy quanh boss",
+ "Ruzhan attack": "Đòn đánh của Ruzhan",
+ "SINGLE TARGET": "Đơn mục tiêu",
+ "Shater Frozen Enemies": "Phá tan địch bị đóng băng",
+ "Shock": "Gây sốc",
+ "Shoot Frozen Mob": "Bắn quái đóng băng",
+ "Shoot Gun": "Bắn súng",
+ "Shoot More Gun": "Tiếp tục bắn",
+ "Shoot until Frozen": "Bắn đến khi đóng băng",
+ "Single Target": "Đơn mục tiêu",
+ "Single Target Forge Hammer": "Đơn mục tiêu với Forge Hammer",
+ "Single Target Late": "Đơn mục tiêu cuối game",
+ "Single Target Perfect Strike": "Đơn mục tiêu với Perfect Strike",
+ "Single Target Very Early": "Đơn mục tiêu đầu game",
+ "Single TargetFrostbolt Single target": "Đơn mục tiêu với Frostbolt",
+ "Skill Rotation": "Chuỗi kỹ năng",
+ "Skills to cast during fight": "Kỹ năng dùng trong giao tranh",
+ "Slam": "Đập mạnh",
+ "Spam": "Dùng liên tục",
+ "Spam LA into LR/TS": "Bắn liên tục Lightning Arrow vào LR/TS",
+ "Spam cast for Raging Spirits": "Thi triển liên tục để gọi Raging Spirits",
+ "Spam cast to summon Raging Spirits": "Thi triển liên tục để triệu hồi Raging Spirits",
+ "Spawn Mirage Archer": "Triệu hồi Mirage Archer",
+ "Spear Twister": "Spear Twister",
+ "Spearfield Spam": "Dùng Spearfield liên tục",
+ "Spears": "Giáo",
+ "Spend": "Tiêu điểm",
+ "Spend Infusions": "Tiêu Infusion",
+ "Stack 20": "Tích 20 cộng dồn",
+ "Stack Max Rods": "Đặt tối đa số cọc",
+ "Start of Map": "Khi vào bản đồ",
+ "Storm Wave": "Storm Wave",
+ "Stun": "Gây choáng",
+ "Supplement": "Hỗ trợ thêm",
+ "Supplement for Difficult Packs or Rares": "Dùng thêm cho nhóm khó hoặc quái hiếm",
+ "Supplemental Clear": "Hỗ trợ dọn quái",
+ "Tempest Bell": "Tempest Bell",
+ "To Stun": "Để gây choáng",
+ "Totem": "Vật tổ",
+ "Trigger Hammer": "Kích hoạt búa",
+ "USE ACTIVE AT 100%": "Dùng kỹ năng chủ động khi đạt 100%",
+ "Until 30 Rage": "Đến khi có 30 Nộ",
+ "Until Primed": "Đến khi sắp choáng",
+ "Use": "Sử dụng",
+ "Use Blood of the Warrior": "Dùng Blood of the Warrior",
+ "Use GS to Spawn": "Dùng GS để triệu hồi",
+ "Use Only on Frozen Boss": "Chỉ dùng khi boss đóng băng",
+ "Use any of these if needed": "Chọn kỹ năng cần thiết",
+ "Use for mobility": "Dùng để di chuyển",
+ "Use on cooldown": "Dùng ngay khi hồi xong",
+ "Use on cooldown to give minions onslaught": "Dùng khi hồi xong để cấp Onslaught cho lính",
+ "Use on larger packs": "Dùng với đàn lớn",
+ "Use until Boss is frozen": "Dùng đến khi boss đóng băng",
+ "Use when charged up together for bosses, or alternating for clearing.": "Đánh boss thì tích đủ rồi dùng cùng lúc. Dọn quái thì dùng luân phiên.",
+ "Volcano & Flamewall": "Volcano và Flame Wall",
+ "WILD PROTECTOR & MINIONS": "Wild Protector và lính triệu hồi",
+ "Walking Calamity": "Walking Calamity",
+ "When Off CD": "Khi hồi xong",
+ "Whenever Perfect Strike is unsafe": "Khi không an toàn để dùng Perfect Strike",
+ "Whenever Possible (Always on Stun)": "Dùng bất cứ khi nào có thể, luôn dùng khi địch choáng",
+ "Whispering Ice Thunderstorm Swap Bossing": "Đánh boss bằng cách đổi giữa Whispering Ice và Thunderstorm",
+ "You won't believe this": "Bất ngờ đấy",
+ "repeat": "Lặp lại",
+ "x2": "2 lần",
+ "x3": "3 lần",
+ "x4": "4 lần"
+}
+ function rotations102(panel,p,active){
+  const entries=p?.rotations
+  if(!entries?.length)return
+  const section=box('rotations102'),bar=box('stages44'),content=box('steps102')
+  const translate=s=>t(notes102[s]||s,s)
+  const portraits={'Kelari / Sand Explode Teleport':'Kelari, the Tainted Sands','Navira / Ground Burst':'Navira, the Last Mirage','Ruzhan / Flame Runes':'Ruzhan, the Blazing Sword'}
+  const render=index=>{
+   content.replaceChildren()
+   Array.from(bar.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
+   entries[index][1].forEach(([note,skills],i)=>{
+    const item=box('cast102',el('strong',t('Bước ','Step ')+(i+1)))
+    const row=box('combo88')
+    for(const skill of skills){
+     const roll=skill==='Dodge Roll'
+     const name=roll?t('Lăn né','Dodge Roll'):skill
+     const chip=box('chip88',roll?el('span','↻','roll102'):icon(portraits[skill]||skill),el('b',name))
+     if(portraits[skill])chip.append(el('small',t('Ảnh Djinn','Djinn portrait')))
+     if(!roll&&!active.has(skill))chip.append(el('small',t('Ngoài nhóm chính đang xem','Outside current main groups')))
+     row.append(chip)
+    }
+    item.append(row)
+    if(note)item.append(lang(notes102[note]||note,note))
+    content.append(item)
+   })
+  }
+  entries.forEach(([title],i)=>bar.append(btn(translate(title),()=>render(i))))
+  section.append(el('strong',t('Chuỗi kỹ năng của tác giả','Author skill rotations')+' · Maxroll · '+phaseName(p.name)),bar,el('small',t('Chuỗi áp dụng cho hồ sơ này. Đối chiếu mốc cấp độ và kỹ năng từ trang bị. Các biểu tượng cùng bước được tác giả xếp chung.','These rotations belong to this profile. Check level requirements and skills granted by equipment. Icons in one step follow the author’s grouping.')),content)
+  render(0)
+  panel.append(section)
+ }
+ const tactics104={
+ "charged-slash-eviscerate-knight-build-guide": [
+  "Bloodied Blade,Charged Slash",
+  "Dùng Bloodied Blade để vào Ready Stance rồi tung ngay Charged Slash giữa nhóm quái. Đạn sét sẽ nảy giữa các mục tiêu.",
+  "Enter Ready Stance with Bloodied Blade, then fire Charged Slash in a pack so the lightning projectiles can chain."
+ ],
+ "cyclone-invoker-build-guide": [
+  "Cyclone,Elemental Expression,Blood Rage",
+  "Khi đã có Hinekora’s Sight, xoay Cyclone xuyên nhóm quái để kích hoạt Elemental Expression. Giữ đường xoay sát mục tiêu còn sống.",
+  "With Hinekora’s Sight equipped, spin through packs with Cyclone to trigger Elemental Expression. Keep your path close to survivors."
+ ],
+ "earthquake-titan-twink-leveling-guide": [
+  "Earthquake",
+  "Đặt Earthquake ở nơi quái tụ đông. Tận dụng vùng chấn động rộng để vừa dọn đường vừa di chuyển qua các khu vực cốt truyện.",
+  "Place Earthquake under clustered enemies. Use the wide impact area to clear a path as you move through the campaign."
+ ],
+ "earthshatter-titan-build-guide": [
+  "Earthshatter,Sunder",
+  "Đánh Earthshatter quanh cùng mục tiêu để các vùng dư chấn chồng lên nhau. Xen kẽ Sunder để phá giáp.",
+  "Aim successive Earthshatter spikes around one target for overlapping aftershocks. Weave in Sunder to break armour."
+ ],
+ "eclipse-blade-of-night-assassin": [
+  "Eclipse,Blade of Night,Shadow Assault",
+  "Tích Bóng tối để kéo dài thời gian duy trì Eclipse. Dùng Blade of Night khi dọn quái và chuyển sang Shadow Assault khi đánh trùm.",
+  "Build Darkness to sustain Eclipse. Clear with Blade of Night and switch to Shadow Assault against bosses."
+ ],
+ "eviscerate-master-at-arms-build-guide": [
+  "Engage,Eviscerate",
+  "Cầm Greentusk ở tay chính, dùng Engage để lấy điểm Frenzy. Dùng Eviscerate tiêu điểm để lướt chém, rồi quay lại Engage khi hết điểm.",
+  "Equip Greentusk in the main hand and gain Frenzy charges with Engage. Spend them on Eviscerate and repeat Engage when empty."
+ ],
+ "freezing-trap-infiltrator": [
+  "Shroud,Freezing Trap",
+  "Lướt tới mép nhóm quái bằng Shroud, rải Freezing Trap trên đường chúng tiến tới rồi lướt ra khỏi tầm đánh.",
+  "Use Shroud to reach the edge of a pack, scatter Freezing Traps in its path and dash back out of reach."
+ ],
+ "ice-shot-acolyte-of-chayula-build-guide": [
+  "Ice Shot,Snipe",
+  "Khi lên cấp, bắn Ice Shot vào nhóm quái. Khi mục tiêu khỏe bị đóng băng, tận dụng thời gian đó để ngắm Snipe.",
+  "While levelling, use Ice Shot on packs. Aim Snipe during the freeze window on tougher targets."
+ ],
+ "lundaras-manastacker-infernalist": [
+  "Tornado,Demon Form,Archmage",
+  "Khi có Lundara’s Gale, dùng Tornado tạo thêm lốc nhỏ và di chuyển trong Demon Form. Chú ý năng lượng vì build dùng nguồn này cho cả sát thương lẫn phòng thủ.",
+  "With Lundara’s Gale, cast Tornado for extra twisters and reposition in Demon Form. Watch mana because this setup uses it for both damage and defence."
+ ],
+ "rain-of-arrows-master-at-arms": [
+  "Rain of Arrows,Herald of Blood",
+  "Đặt Rain of Arrows trên đường quái di chuyển để giữ chúng trong vùng tên. Herald of Blood giúp dọn nhóm đông. Theo dõi máu khi dùng Blood Price.",
+  "Lead packs with Rain of Arrows to keep them in the impact zone. Herald of Blood helps clear dense groups. Watch life when using Blood Price."
+ ],
+ "sandstorm-knight-build-guide": [
+  "Sandblast,Summon Squire",
+  "Dùng Summon Squire và trang bị Doryani’s Prototype cho tùy tùng theo cấu hình tác giả. Di chuyển sát nhóm quái để vùng Sandblast đi qua chúng.",
+  "Give the summoned squire Doryani’s Prototype in the author’s setup. Move close to enemies so the travelling Sandblast storm passes over them."
+ ],
+ "shrapnel-and-dart-trap-infiltrator-build-guide": [
+  "Shrapnel Trap,Dart Traps",
+  "Dùng Dart Traps với Target: Maligaro’s Workshop để gây độc. Đặt Shrapnel Trap tại cùng vị trí để tận dụng sát thương hỗn mang cộng thêm cho Impale.",
+  "Use Dart Traps with Target: Maligaro’s Workshop to poison enemies. Place Shrapnel Trap in the same area to benefit from added chaos damage on Impales."
+ ],
+ "spellcaster-twink-leveling-build-guide": [
+  "Firebolt,Ember Fusillade,Spirits of Solerai",
+  "Khi dùng The Dusk Vigil, lấy Firebolt để dọn đường và Ember Fusillade để dồn sát thương lên trùm. Để Spirits of Solerai xử lý quái sót.",
+  "With The Dusk Vigil, rely on Firebolt for packs and Ember Fusillade for boss damage. Spirits of Solerai finish stragglers."
+ ],
+ "the-dagger-shadow-leveling-guide": [
+  "Shroud,Viper Strike,Blade of Night",
+  "Dùng Shroud tiếp cận trong trạng thái ẩn thân rồi chọn Viper Strike hoặc Blade of Night để tấn công. Dùng lại Shroud để đổi vị trí.",
+  "Approach in stealth with Shroud, then strike with Viper Strike or Blade of Night. Use Shroud again to reposition."
+ ],
+ "thorns-ritualist": [
+  "Thorns",
+  "Build phản sát thương khi bị đánh. Ưu tiên giữ khả năng sống sót khi tiếp cận nhóm quái. Cơ chế này không đòi hỏi chuỗi bấm kỹ năng cố định.",
+  "Thorns retaliates when you are hit. Prioritize surviving incoming hits as you approach a pack. This mechanic needs no fixed button sequence."
+ ]
+}
  function rotation86(body,x,p,web,groups,variant){
   const name=p?.step?.name||web?.name||p?.name||variant?.label
   const active=new Set(groups.map(g=>g[0]))
   const has=(...names)=>names.every(n=>active.has(n))
   const panel=box('rotation86')
-  const head=el('h3',t('Cách ra đòn và ghi chú','Skill rotation and notes')+(name?' · '+phaseName(name):''))
+  const head=el('h3',t('Tổng quan · Cách dùng kỹ năng','Overview · Using your skills')+(name?' · '+phaseName(name):''))
   body.append(head,panel)
+  rotations102(panel,p,active)
+  const tactic=x.planner&&!p?.rotations?.length&&tactics104[x.url.split('?')[0].split('/').pop()]
+  if(tactic){
+   const [keys,vi,en]=tactic
+   const card=box('tip103 tactic104',el('b',t('Cách chơi chính · Tóm tắt từ Maxroll','Core gameplay · Maxroll summary')),lang(vi,en))
+   const matches=keys.split(',').filter(k=>active.has(k))
+   if(matches.length){
+    const icons=box('combo88')
+    for(const k of matches)icons.append(box('chip88',icon(k),el('span',k)))
+    card.append(icons)
+   }
+   card.append(el('small',t('Hướng dẫn chung cho build. Xem danh sách bên dưới để biết kỹ năng đã có tại mốc này.','Build-wide advice. Check the list below for skills available at this stage.')))
+   panel.append(card)
+  }
+  if(active.size){
+   const strip=box('combo88 shortcuts97')
+   for(const skill of active){
+    const chip=btn('',()=>{const card=panel.querySelectorAll('.skill88')[Array.from(active).indexOf(skill)];card?.focus();card?.scrollIntoView({block:'center'})},'chip88')
+    chip.append(icon(skill),el('span',skill.replace(': {0}','')))
+    strip.append(chip)
+   }
+   panel.append(el('strong',t('Chọn kỹ năng để xem công dụng','Select a skill to see its effect')),strip)
+  }
   const guide=x.facts?.notes||[]
   const stage=web?.notes||x.webStages?.[p?.name]?.notes
   if(stage)panel.append(el('strong',t('Ghi chú của mốc này','Stage notes')),lang(...stage))
@@ -267,6 +738,39 @@
    rows.push(box('notes35',line,lang(vi,en)))
   }
   const clear=t('Dọn quái','Clear'),boss=t('Đánh boss','Boss'),setup=t('Chuẩn bị','Setup'),trigger=t('Kích hoạt','Trigger')
+  const slug=x.url.split('/').pop()
+  if(slug==='ruetoo-whirling-assault-squire-knight'){
+   if(has('Summon Squire','Holyflame Link'))step(setup,'Summon Squire → Holyflame Link','Đầu bản đồ, gọi Squire và nối Holyflame Link với lính. Di chuyển cùng lính để nó đánh bằng Whirling Assault nếu đã gắn kỹ năng này cho Squire.','Summon your Squire and link it with Holyflame Link at map entry. Move with the Squire while it attacks using Whirling Assault if socketed.')
+   if(has('Engage','Freezing Mark'))step(boss,'Engage → Freezing Mark','Với hai Greentusk ở bộ 1, dùng Engage để đặt hiệu ứng Parried lên mục tiêu mạnh. Gán Freezing Mark cho bộ 2 và dùng ngay sau đó để trở về bộ chính.','With two Greentusks in set one, use Engage to apply Parried to a tough target. Assign Freezing Mark to set two and cast it next to switch back.')
+  }
+  if(slug==='deadrabbit-doom-toads-bloodmage'){
+   if(has('Elemental Weakness'))step(trigger,'Elemental Weakness','Khi đã gắn Doedre’s Undoing và Imminent Doom, liên tục đặt Elemental Weakness lên cụm địch. Lời nguyền kích hoạt cả hai hiệu ứng sát thương. Theo dõi máu vì Blood Mage dùng máu để thi triển.','With Doedre’s Undoing and Imminent Doom linked, repeatedly curse clustered enemies with Elemental Weakness to trigger both damage effects. Watch your life as Blood Mage spends it to cast.')
+   if(has('Mana Remnants','Archmage'))step(setup,'Mana Remnants → Archmage','Dành 30 Spirit cho Mana Remnants và 90 cho Archmage trước khi tính giảm chi phí duy trì. Nhặt tàn dư để hồi năng lượng cho lớp phòng thủ Mind Over Matter.','Budget 30 Spirit for Mana Remnants and 90 for Archmage before reservation modifiers. Collect remnants to replenish the mana used by Mind Over Matter.')
+  }
+  if(slug==='whirling-blades-assassin-endgame-build'&&has('Whirling Blades','Remnants of Kalguur','Explosive Transmutation','Eclipse')){
+   step(clear,'Whirling Blades → Remnants of Kalguur → Explosive Transmutation','Lướt qua đàn quái để hạ hoặc bất động chúng. Di chuyển qua tàn dư Runic Ward rơi ra để kích nổ tự động. Hai hiệu ứng sau không cần bấm mỗi lần.','Dash through packs to kill or immobilise enemies. Move over dropped Runic Ward remnants to trigger explosions automatically. The last two effects require no repeated casts.')
+   step(trigger,'Eclipse','Với dao có dòng kích hoạt Engulf in Darkness khi kỹ năng Chaos đánh trúng, nhặt tiếp tàn dư Darkness để duy trì Eclipse. Ưu tiên đường lướt đi qua tàn dư.','With a dagger that triggers Engulf in Darkness on Chaos skill hits, keep collecting Darkness remnants to sustain Eclipse. Route each dash through nearby drops.')
+  }
+  if(slug==='screamhearts-shadow-daggers-build-guide'&&has('Whirling Blades','Viper Strike'))step(boss,'Whirling Blades → Viper Strike','Lướt qua mục tiêu mạnh nhiều lần bằng Whirling Blades để tích Impale. Sau đó dùng Viper Strike rút các cộng dồn cùng lúc, dồn sát thương vào đòn gây độc.','Pass through a tough target repeatedly with Whirling Blades to stack Impales. Use Viper Strike to extract the stacks together for a stronger poison hit.')
+  if(slug==='fgkorbyn21-eviscerate-duelist'&&has('Engage','Eviscerate')){
+   step(boss,has('Whispers of the Damned')?'Engage → Whispers of the Damned → Eviscerate':'Engage → Eviscerate','Nếu dùng Greentusk ở bộ 3, giới hạn Engage ở bộ đó. Nhắm vào địch và dùng Engage lấy Frenzy Charge, sau đó tung Eviscerate. Nếu có Whispers of the Damned, bật ngay trước đòn kết thúc.','With Greentusk in set three, restrict Engage to that set. Target an enemy with Engage to gain Frenzy Charges, then spend them on Eviscerate. If available, activate Whispers of the Damned just before the finisher.')
+   if(has('Tear Through Reality'))step(t('Di chuyển','Movement'),'Tear Through Reality','Sau khi dọn xong, nhảy sang nhóm tiếp theo bằng kỹ năng từ Benevolence.','After clearing a pack, use the movement skill granted by Benevolence to jump to the next one.')
+  }
+  if(slug==='edc-blackflame-infernalist-league-starter-to-endgame'){
+   if(has('Essence Drain','Orb of Storms','Ember Fusillade'))step(boss,'Essence Drain → Orb of Storms → Ember Fusillade'+(has('Living Bomb')?' → Living Bomb':''),'Đặt hiệu ứng sát thương theo thời gian, thả cầu tại vị trí boss rồi bắn Ember Fusillade. Khi đã có Living Bomb, dùng ở cuối chuỗi trước khi lặp lại.','Apply the damage over time effect, drop the orb on the boss, then fire Ember Fusillade. Once Living Bomb is available, add it at the end before repeating.')
+   if(has('Dark Effigy','Contagion','Essence Drain'))step(trigger,'Dark Effigy','Đặt vật tổ cạnh nhóm đã trúng Contagion và Essence Drain để nó bắn vào các mục tiêu chịu sát thương hỗn mang theo thời gian.','Place the effigy near enemies affected by Contagion and Essence Drain so it can target foes taking chaos damage over time.')
+  }
+  if(slug==='cyclone-duelist-build-leveling-starter'){
+   if(has('Bloodied Blade','Charged Slash'))step(clear,'Bloodied Blade → Charged Slash','Mở giao tranh bằng Bloodied Blade rồi dùng Charged Slash xuyên qua đội hình địch. Tiếp tục dùng bộ này nếu chưa có trang bị cho Cyclone.','Open with Bloodied Blade and direct Charged Slash through the pack. Keep this setup until your Cyclone gear is ready.')
+   if(has('Cyclone','Herald of Blood'))step(clear,'Herald of Blood → Cyclone','Bật Herald of Blood. Nếu giày chưa có Bat Idol, dùng Sevira’s Devotion thay Brutality II cho Herald. Xoáy qua vũng máu do quái phát nổ để nhận Blood Stance.','Enable Herald of Blood. Without Bat Idol in your boots, link Sevira’s Devotion instead of Brutality II to the Herald. Spin through blood pools from exploding enemies to gain Blood Stance.')
+   if(has('Blade Conduit','Cyclone'))step(boss,'Blade Conduit → Cyclone','Tạo vùng đất gây sốc dưới chân boss rồi dùng Cyclone trong vùng đó.','Lay shocked ground under the boss and follow with Cyclone inside it.')
+  }
+  if(x.url.endsWith('/gloomswarm-ritualist')&&has("Queen's Procession")){
+   step(setup,'Ritual Sacrifice',"Chỉ dùng ở cuối game. Hoàn tất chuỗi nhiệm vụ Ritual và hạ Bodach bản nhiệm vụ. Lấy Mysterious Rites trên cây Atlas Ritual, dùng Ritual Tablet để tìm Queen’s Ritual. Hạ Queen of the Mists ở bàn tế rồi dùng Ritual Sacrifice lên xác để mở Devotion to the King.","Endgame only. Finish the Ritual quest chain and defeat quest Bodach. Allocate Mysterious Rites on the Ritual Atlas tree and run maps with Ritual Tablets until a Queen’s Ritual appears. Kill the Queen of the Mists at the altar and cast Ritual Sacrifice on her corpse to unlock Devotion to the King.")
+   step(clear,"Queen's Procession","Lấy Devotion to the King rồi giữ Sprint chạy sát đàn quái. Queen’s Procession tự đánh liên tục trong vùng quanh bạn. Khi đang chạy, đòn đánh của quái không ngắt Sprint và không gây choáng nặng.","Allocate Devotion to the King and sprint close to packs. Queen’s Procession repeatedly hits nearby targets. During Sprint, monster hits cannot interrupt your run or inflict Heavy Stun.")
+   if(has("Siren's Scales"))step(t('Chống tự gây choáng','Stun prevention'),"Siren's Scales","Queen’s Procession cũng đánh trúng chính bạn. Kết hợp giáp với Siren’s Scales từ Nightscale để giảm sát thương tự nhận. Nếu thanh choáng vẫn tăng, ngừng chạy đủ 4 giây để thanh này có thể về lại mức ban đầu.","Queen’s Procession also hits you. Combine Armour with Nightscale’s Siren’s Scales to mitigate those hits. If stun still builds up, stop sprinting for four seconds to allow it to clear.")
+   if(has('Rend'))step(t('Tăng sát thương sét','Lightning buff'),"Queen's Procession → Rend","Đeo Fellflight và chạy để tích Power Charge. Dùng Rend ở bộ vũ khí thứ hai để tiêu điểm và nhận thêm sát thương sét. Arvil’s Wheel giúp kéo dài hiệu ứng này.","Sprint with Fellflight equipped to build Power Charges. Spend them with Rend on weapon set two for extra lightning damage. Arvil’s Wheel extends the buff.")
+  }
   if(has('Rolling Slam','Boneshatter'))step(clear,'Rolling Slam → Boneshatter','Lao vào rìa nhóm quái bằng Rolling Slam. Khi thấy dấu sắp choáng trên mục tiêu, dùng Boneshatter để tạo sóng đánh lan.','Roll into the edge of a pack. Use Boneshatter on an enemy marked as primed for stun to hit the surrounding pack.')
   else if(has('Leap Slam','Boneshatter'))step(clear,'Leap Slam → Boneshatter','Nhảy vào nhóm quái. Chọn mục tiêu có dấu sắp choáng rồi đánh Boneshatter.','Leap into the pack and use Boneshatter on a target primed for stun.')
   if(has('Infernal Cry','Perfect Strike'))step(boss,'Infernal Cry → Perfect Strike','Chờ boss đánh xong, dùng Infernal Cry rồi giữ Perfect Strike. Thả phím đúng lúc vũ khí lóe sáng.','Wait for an opening, use Infernal Cry, then hold Perfect Strike and release as the weapon flashes.')
@@ -292,14 +796,47 @@
    for(const skill of active){
     const data=skillInfo88(skill)
     const card=box('skill88',box('chip88',icon(skill),el('b',skill.replace(': {0}',''))))
+    card.tabIndex=-1
+    card.style.scrollMarginTop='150px'
+    const linked=groups.filter(g=>g[0]===skill&&g.length>1)
     if(ongoing.includes(skill))card.append(el('small',t('Duy trì · Kiểm tra Spirit','Persistent · Check Spirit')))
     if(data?.vi&&data?.en)card.append(lang(data.vi,data.en))
     else card.append(el('small',t('Chưa có mô tả đã xác minh cho kỹ năng này.','Verified skill description unavailable.')))
+    for(const g of linked){
+     const details=el('details')
+     details.append(el('summary',t('Ngọc gắn kèm','Linked gems')+' · '+(g.length-1)))
+     for(const gem of g.slice(1)){
+      details.append(box('chip88',icon(gem),el('b',gem)))
+      const info=skillInfo88(gem),pair=effects31[gem]
+      if(pair)details.append(lang(...pair))
+      else if(info?.vi&&info?.en)details.append(lang(info.vi,info.en))
+     }
+     card.append(details)
+    }
     list.append(card)
    }
    panel.append(el('strong',t('Công dụng từng kỹ năng','What each skill does')),list)
   }
-  if(!rows.length&&!stage)panel.append(el('small',t('Chưa xác minh thứ tự dùng kỹ năng riêng cho mốc này.','No verified rotation for this stage yet.')))
+  const equipped=new Set(groups.flat())
+  const mentions=[...new Set(x.facts?.overview||[])].filter(n=>!equipped.has(n))
+  if(mentions.length){
+   const refs=el('details')
+   refs.append(el('summary',t('Tác giả còn nhắc đến','Also mentioned by the author')+' · '+mentions.length),el('p',t('Các mục này có thể thuộc mốc khác của bài gốc.','These references may belong to another stage of the guide.'),'sub'))
+   const cards=box('skills88')
+   for(const n of mentions){
+    const data=skillInfo88(n),pair=effects31[n],header=box('chip88',el('b',n))
+    const glyph=icon(n)
+    if(glyph.style.backgroundImage)header.prepend(glyph)
+    else gearPic43(header,n)
+    const entry=box('reference97',header)
+    if(pair)entry.append(lang(...pair))
+    else if(data?.vi&&data?.en)entry.append(lang(data.vi,data.en))
+    cards.append(entry)
+   }
+   refs.append(cards)
+   panel.append(refs)
+  }
+  if(!rows.length&&!stage&&!p?.rotations?.length)panel.append(el('small',t('Chưa xác minh thứ tự dùng kỹ năng riêng cho mốc này.','No verified rotation for this stage yet.')))
   panel.append(link(web?.url||x.url,t('Đối chiếu bài gốc','Check original guide')))
  }
 
@@ -485,6 +1022,12 @@
    const data={...blank(),class:a.class||x.class,branch:a.branch||x.branch,level:a.level||1,skills:Object.fromEntries(groups.slice(0,SKILLS.length).map((v,i)=>[String(i+1),v.slice(0,300)])),gear:a.gear||{},nodes:a.nodes||[],weaponNodes:a.weaponNodes||{},note:note.slice(0,10000),link:x.url}
    return {...pack16(phaseName(a.name).slice(0,60),structuredClone(data)),kind:'custom'}
   })
+  if(x.planner)phases.forEach((phase,i)=>{
+   const jewels=arr[i]?.tree?.jewels
+   if(jewels&&Object.keys(jewels).length)try{
+    localStorage.setItem('atlas-jewels-'+phase.id,JSON.stringify({url:x.url,jewels,gear:Object.fromEntries(Object.entries(arr[i].gear).filter(([k])=>k.startsWith('Jewel #')))}))
+   }catch{say(t('Không lưu được chi tiết ngọc trên trình duyệt này.','Could not store jewel details in this browser.'))}
+  })
   prev=structuredClone(gather())
   const active=phases[preview?.steps48?arr.findIndex(a=>a.active48):x.planner?(selectedPhase.get(x.url)??0):web?arr.indexOf(web):sample?preview.act-1:chosen?x.phases.indexOf(chosen):0]
   switchBuild({...blank(),...structuredClone(active.data),title:((active.data.branch||x.branch)+' · '+x.title).slice(0,100),phases,activePhase:active.id})
@@ -668,6 +1211,7 @@
     bar.append(b)
    }
    body.append(bar)
+   if(x.phases?.length>1)body.append(compare105(x,bar))
   }
   const more=Object.entries(x.webStages||{}).filter(([k,v])=>v.unassigned||x.phases)
   if(more.length){
@@ -688,6 +1232,778 @@
   const suggestion=!p&&lenek&&act&&!x.webStages?.[label]
   if(suggestion)body.append(box('tip44',el('b',t('Gợi ý Atlas · Hồi '+act,'Atlas suggestion · Act '+act)),lang(...tips44[act-1])))
   return {act,suggestion,options,index,label,extra}
+ }
+ window.atlasJewel100=async(parent,id,b,allocated)=>{
+  const slot='Jewel #'+id,holder=box('personal100')
+  parent.append(holder)
+  const missing=()=>holder.append(el('p',t('Ô này dành cho ngọc trên cây passive. Hiệu ứng phụ thuộc vào viên đã gắn. Chưa có chỉ số của viên này trong bản lưu.','This socket takes a passive tree jewel. Its effect depends on the inserted jewel. No matching stats are saved for this socket.')))
+  try{
+   const source=JSON.parse(localStorage.getItem('atlas-jewels-'+b.activePhase)||'null')
+   if(!source?.jewels?.[id]||source.url!==b.link||!b.gear?.[slot]||source.gear[slot]!==b.gear[slot])return missing()
+   if(!Object.keys(skillMap).length||!art43.imgs.length){
+    const [skills,art]=await Promise.all(['/skills26.json','/buildArt43.json'].map(u=>fetch(u).then(r=>r.json())))
+    skillMap=Object.fromEntries(skills.map(v=>[v.name,v]));art43=art
+   }
+   const groups=Object.values(b.skills||{}).filter(Boolean).map(line=>line.split(' + '))
+   holder.append(el('small',t('Ngọc từ bản nhập Maxroll · lưu trên trình duyệt này','Imported Maxroll jewel · saved in this browser')))
+   gearPic43(holder,b.gear[slot])
+   jewel100(holder,b,{...b,groups,tree:{jewels:source.jewels}},id,allocated)
+  }catch{missing()}
+ }
+ // StatLookups.lua uses 1-based stat values. Thresholds checked against PoE2DB Pale Sovereign's Demand.
+ const jewelSkills101=[null, "Cast on Critical", "Cast on Dodge", "Blink", "Dread Banner", "Attrition", "Elemental Conflux", "Charge Regulation", "Alchemist's Boon", "Reaper's Invocation", "Sacrifice", "Archmage", "Berserk", "Flicker Strike", "Temporal Chains", "Flameblast", "Skeletal Brute", "Skeletal Cleric", "Eye of Winter", "Lightning Conduit", "Spiral Volley", "Ancestral Warrior Totem", "Soul Offering", "Hammer of the Gods", "Siege Cascade", "Plasma Blast", "Cluster Grenade", "Magnetic Salvo", "Gathering Storm", "Firestorm", "Ball Lightning", "Bone Offering", "Skeletal Storm Mage", "Seismic Cry", "Hexblast", "Whirling Assault", "Supercharged Slam", "Comet", "Shattering Palm", "Stampede", "Hailstorm Rounds", "Galvanic Rounds", "Shockchain Arrow", "Emergency Reload", "Tornado Shot", "Frost Wall", "Despair", "Lightning Warp", "Rain of Arrows", "Sunder", "Skeletal Reaver", "Siege Ballista", "Volcanic Fissure", "Mana Tempest", "Oil Grenade", "Charged Staff", "Detonating Arrow", "Fireball", "Dark Effigy", "Stormblast Bolts", "Mantra of Destruction", "Ice Shot", "Hand of Chayula", "Blasphemy", "Cast on Shock", "Cast on Freeze", "Cast on Ignite", "Barrier Invocation", "Lingering Illusion", "Cast on Minion Death", "Defiance Banner", "Time of Need", "Elemental Invocation", "Shard Scavenger", "Overwhelming Presence", "Herald of Plague", "Combat Frenzy", "Leap Slam", "Detonate Dead", "Sniper's Mark", "Flammability", "Hypothermia", "Conductivity", "Vulnerability", "Earthshatter", "Wave of Frost", "Artillery Ballista", "Voltaic Grenade", "Siphoning Strike", "Gas Arrow", "Profane Ritual", "Shield Wall", "Explosive Shot", "Glacial Bolt", "Storm Wave", "Freezing Mark", "Voltaic Mark", "Raise Zombie", "Arc", "Incinerate", "Barrage", "Skeletal Frost Mage", "Wind Blast", "Ice Strike", "Gas Grenade", "Pain Offering", "Tempest Flurry", "Bonestorm", "Toxic Growth", "Solar Orb", "Electrocuting Arrow", "Snap", "Perfect Strike", "Resonating Shield", "Molten Blast", "Rapid Shot", "Ice Shards", "Shockburst Shards", "Freezing Salvo", "Arctic Armour", "Herald of Ash", "Herald of Ice", "Herald of Thunder", "Plague Bearer", "Ghost Dance", "Mana Remnants", "Magma Barrier", "Raging Spirits", "Wind Dancer", "Grim Feast", "Scavenged Plating", "War Banner", "Withering Presence", "Shield Charge", "Enfeeble", "Armour Breaker", "Shockwave Totem", "Infernal Cry", "Orb of Storms", "Essence Drain", "Frostbolt", "Skeletal Arsonist", "Flash Grenade", "Staggering Palm", "Tempest Bell", "Bone Cage", "Stormcaller Arrow", "Snipe", "Vine Arrow", "Ember Fusillade", "High Velocity Rounds", "Incendiary Shot", "Vaulting Impact", "Ice Nova", "Spark", "Falling Thunder", "Lightning Arrow", "Frost Bomb", "Earthquake", "Contagion", "Skeletal Sniper", "Skeletal Sniper", "Flame Wall", "Boneshatter", "Rolling Slam", "Escape Shot", "Glacial Cascade", "Killing Palm", "Explosive Grenade", "Frozen Locus", "Unearth", "Poisonburst Arrow", "Lightning Rod", "Fragmentation Rounds", "Armour Piercing Rounds", "Permafrost Bolts", "Rapid Assault", "Disengage", "Blood Hunt", "Whirling Slash", "Spearfield", "Lightning Spear", "Glacial Lance", "Twister", "Explosive Spear", "Thunderous Leap", "Herald of Blood", "Whirlwind Lance", "Primal Strikes", "Fangs of Frost", "Wind Serpent's Fury", "Rake", "Bloodhound's Mark", "Companion", "Spear of Solaris", "Storm Lance", "Elemental Sundering", "Trinity", "Trail of Caltrops", "Herald of Blood", "Spectre", "Companion", "Convalescence", "Cull The Weak", "Ravenous Swarm", "Iron Ward", "Fortifying Cry", "Forge Hammer", "Ancestral Cry", "Toxic Domain", "Ice-Tipped Arrows", "Frost Darts", "Mortar Cannon", "Projected Mirage", "Siphon Elements", "Cast on Elemental Ailment", "Elemental Weakness", "Rolling Magma", "Tornado", "Volcano", "Wolf Pack", "Pounce", "Rampage", "Thunderstorm", "Furious Slam", "Ferocious Roar", "Spell Totem", "Wing Blast", "Oil Barrage", "Flame Breath", "Entangle", "Fury of the Mountain", "Cross Slash", "Lunar Assault", "Devour", "Thrashing Vines", "Lunar Blessing", "Arctic Howl", "Briarpatch", "Eternal Rage", "Savage Fury", "Walking Calamity", "Barkskin", "Feral Invocation", "Living Bomb", "Soul Extraction", "Viper Strike", "Earthrend", "Blade Plunge", "Arcane Parry", "Bloodied Blade", "Sand Scour", "Cyclone", "Engage", "Rending Dash", "Perforate", "Charged Slash", "Haemorrhage", "Echoing Strikes", "Worldcutter", "Slicing Winds", "Eviscerate", "Rain of Steel", "Intimidate", "Seething Metal", "Blade Conduit", "Shroud", "Poison Trap", "Fire Trap", "Concussive Trap", "Freezing Trap", "Electrocution Trap", "Blood Rage", "Detonate", "Ethereal Knives", "Pestilent Volley", "Blade of Night", "Shadow Assault", "Shadow Extraction", "Whirling Blades", "Null Trap", "Cluster Trap", "Whispers of the Damned", "Contingency Plan", "Blade Vortex", "Viper's Bite", "Cobra Lash", "Scrap Collector", "Grim Bargain", "Cloak of Darkness", "Eclipse", "Jagged Edge", "Nightmare", "Duplicity", "Gladiator's Prowess", "Skewer", "Shock and Awe", "Sandblast", "Spirits of Solerai", "Rhoa Mount", "Molten Forge", "Weaver's Trap"]
+ const affinities101={
+ "lesser3": [
+  "Lesser Fulmination Affinity",
+  "Lightning",
+  [
+   [
+    "10% sát thương sét",
+    "Lightning damage +10%"
+   ],
+   [
+    "+12% kháng sét",
+    "Lightning resist +12%"
+   ],
+   [
+    "+1% kháng sét tối đa",
+    "Lightning resist cap +1%"
+   ]
+  ]
+ ],
+ "lesser5": [
+  "Lesser Impact Affinity",
+  "Physical",
+  [
+   [
+    "12% sát thương vật lý",
+    "Physical damage +12%"
+   ],
+   [
+    "20% tích lũy choáng",
+    "Stun buildup +20%"
+   ],
+   [
+    "Đòn mở đầu gây Crush",
+    "Crush on opening blows"
+   ]
+  ]
+ ],
+ "lesser8": [
+  "Lesser Anima Affinity",
+  "Mana",
+  [
+   [
+    "+30 năng lượng tối đa",
+    "Maximum mana +30"
+   ],
+   [
+    "Hồi dần 8% sát thương nhận vào thành năng lượng",
+    "Mana recoup 8%"
+   ],
+   [
+    "20% tốc độ tái tạo năng lượng",
+    "Mana regeneration rate +20%"
+   ]
+  ]
+ ],
+ "lesser10": [
+  "Lesser Elusion Affinity",
+  "Evasion",
+  [
+   [
+    "12% né tránh",
+    "Evasion +12%"
+   ],
+   [
+    "+100 né tránh",
+    "Evasion +100"
+   ],
+   [
+    "Nhận Deflection bằng 12% né tránh",
+    "12% of evasion added as deflection"
+   ]
+  ]
+ ],
+ "lesser11": [
+  "Lesser Aegis Affinity",
+  "Energy Shield",
+  [
+   [
+    "12% khiên năng lượng tối đa",
+    "Maximum ES +12%"
+   ],
+   [
+    "+50 khiên năng lượng tối đa",
+    "Maximum ES +50"
+   ],
+   [
+    "Bắt đầu nạp lại khiên nhanh hơn 8%",
+    "ES recharge starts 8% faster"
+   ]
+  ]
+ ],
+ "lesser13": [
+  "Lesser Agility Affinity",
+  "Speed",
+  [
+   [
+    "4% tốc độ dùng kỹ năng",
+    "Skill speed +4%"
+   ],
+   [
+    "2% tốc độ di chuyển",
+    "Move speed +2%"
+   ],
+   [
+    "8% tốc độ hồi chiêu",
+    "Cooldown recovery +8%"
+   ]
+  ]
+ ],
+ "lesser15": [
+  "Lesser Assault Affinity",
+  "Attack",
+  [
+   [
+    "8% sát thương tấn công",
+    "Attack damage +8%"
+   ],
+   [
+    "2% tốc độ đánh",
+    "Attack speed +2%"
+   ],
+   [
+    "8% hiệu suất chi phí đòn đánh",
+    "Attack cost efficiency +8%"
+   ]
+  ]
+ ],
+ "lesser17": [
+  "Lesser Defiance Affinity",
+  "Resistance",
+  [
+   [
+    "+8% mọi kháng nguyên tố",
+    "All elemental resists +8%"
+   ],
+   [
+    "14% ngưỡng chịu trạng thái nguyên tố",
+    "Elemental ailment threshold +14%"
+   ],
+   [
+    "+11% kháng hỗn mang",
+    "Chaos resist +11%"
+   ]
+  ]
+ ],
+ "medium12": [
+  "Moderate Lancing Affinity",
+  "Physical",
+  [
+   [
+    "Gây Maim 4 giây khi rút Impale",
+    "Impale extraction inflicts Maim for 4s"
+   ],
+   [
+    "12% sát thương vật lý",
+    "Physical damage +12%"
+   ],
+   [
+    "12% hiệu lực Impale",
+    "Impale magnitude +12%"
+   ],
+   [
+    "+3 giới hạn Impale trên mục tiêu",
+    "Impale cap +3"
+   ],
+   [
+    "50% cơ hội vượt ngưỡng rút thêm một Impale",
+    "50% surpassing chance of one extra extraction"
+   ]
+  ]
+ ],
+ "medium17": [
+  "Moderate Leadership Affinity",
+  "Minion",
+  [
+   [
+    "Lính tăng 12% máu tối đa",
+    "Minion life +12%"
+   ],
+   [
+    "Lính giảm thêm 15% sát thương vật lý nhận vào",
+    "Minions gain 15% additional physical damage reduction"
+   ],
+   [
+    "Lính hồi 1% máu tối đa mỗi giây",
+    "Minion life regeneration 1% per second"
+   ],
+   [
+    "Lính có +11% kháng hỗn mang",
+    "Minion chaos resist +11%"
+   ],
+   [
+    "12% hiệu suất giữ chỗ cho kỹ năng triệu hồi",
+    "Minion reservation efficiency +12%"
+   ]
+  ]
+ ],
+ "medium19": [
+  "Moderate Bond Affinity",
+  "Minion",
+  [
+   [
+    "Bạn đồng hành tăng 5% tốc chạy",
+    "Companion speed +5% (movement)"
+   ],
+   [
+    "Bạn đồng hành có +22% mọi kháng nguyên tố",
+    "Companion elemental resists +22%"
+   ],
+   [
+    "Bạn đồng hành tăng 30% máu tối đa",
+    "Companion life +30%"
+   ],
+   [
+    "18% hiệu suất giữ chỗ cho kỹ năng bạn đồng hành",
+    "Companion reservation efficiency +18%"
+   ],
+   [
+    "Khi bạn đồng hành hồi sinh, bạn hồi 15% máu tối đa trong 4 giây",
+    "Companion revival restores 15% of your life over 4s"
+   ]
+  ]
+ ],
+ "medium20": [
+  "Moderate Adjuration Affinity",
+  "Minion",
+  [
+   [
+    "Lính tăng 20% sát thương khi dùng kỹ năng ra lệnh",
+    "Minion command damage +20%"
+   ],
+   [
+    "Mỗi cộng dồn Puppet Master kéo dài thêm 20%",
+    "Puppet Master duration +20%"
+   ],
+   [
+    "35% cơ hội vượt ngưỡng nhận một cộng dồn Puppet Master khi ra lệnh",
+    "Commands have 35% surpassing chance to add a Puppet Master stack"
+   ],
+   [
+    "Lính tăng 12% sát thương kỹ năng ra lệnh",
+    "Minion command damage +12%"
+   ],
+   [
+    "+1 giới hạn cộng dồn Puppet Master",
+    "Puppet Master stack cap +1"
+   ]
+  ]
+ ],
+ "medium23": [
+  "Moderate Hunger Affinity",
+  "Life",
+  [
+   [
+    "33% lượng máu hút",
+    "Life leech amount +33%"
+   ],
+   [
+    "4% máu tối đa",
+    "Maximum life +4%"
+   ],
+   [
+    "Hồi 2% máu tối đa khi hạ địch",
+    "Restore 2% life per kill"
+   ],
+   [
+    "30% sát thương khi đang hút máu",
+    "Damage +30% during life leech"
+   ],
+   [
+    "Hút máu nhanh hơn 12%",
+    "Life leech is 12% faster"
+   ]
+  ]
+ ],
+ "medium25": [
+  "Moderate Anima Affinity",
+  "Mana",
+  [
+   [
+    "12% hiệu suất tiêu hao năng lượng",
+    "Mana cost efficiency +12%"
+   ],
+   [
+    "4% năng lượng tối đa",
+    "Maximum mana +4%"
+   ],
+   [
+    "8% sát thương trừ vào năng lượng trước máu",
+    "8% of damage hits mana first"
+   ],
+   [
+    "8% tốc độ hồi năng lượng",
+    "Mana recovery rate +8%"
+   ],
+   [
+    "Khi năng lượng thấp vẫn được tính là đầy năng lượng",
+    "Low mana also counts as full"
+   ]
+  ]
+ ],
+ "medium29": [
+  "Moderate Elusion Affinity",
+  "Evasion",
+  [
+   [
+    "Nhận Deflection bằng 16% né tránh",
+    "16% of evasion added as deflection"
+   ],
+   [
+    "16% né tránh",
+    "Evasion +16%"
+   ],
+   [
+    "Chặn thêm 1% sát thương của đòn được Deflect",
+    "Deflected hits lose another 1% damage"
+   ],
+   [
+    "30% né tránh từ giáp thân",
+    "Body armour evasion +30%"
+   ],
+   [
+    "Khi Deflect, hồi máu bằng 2% tổng né tránh của trang bị trong 4 giây",
+    "Deflection restores life equal to 2% of equipped evasion over 4s"
+   ]
+  ]
+ ],
+ "medium47": [
+  "Moderate Siege Affinity",
+  "Caster",
+  [
+   [
+    "12% diện tích phép",
+    "Spell area +12%"
+   ],
+   [
+    "4% tốc độ thi triển",
+    "Cast speed +4%"
+   ],
+   [
+    "Kỹ năng diện rộng có 20% cơ hội đẩy lùi khi trúng",
+    "Area hits have 20% knockback chance"
+   ],
+   [
+    "12% sát thương phép diện rộng",
+    "Area spell damage +12%"
+   ],
+   [
+    "30% diện tích phép nếu gần đây chưa thi triển phép",
+    "Spell area +30% without recent spell casts"
+   ]
+  ]
+ ],
+ "medium59": [
+  "Moderate Liturgy Affinity",
+  "Curse",
+  [
+   [
+    "12% hiệu suất tiêu hao năng lượng cho lời nguyền",
+    "Curse mana cost efficiency +12%"
+   ],
+   [
+    "12% diện tích lời nguyền",
+    "Curse area +12%"
+   ],
+   [
+    "+1 giới hạn lời nguyền",
+    "Curse limit +1"
+   ],
+   [
+    "12% hiệu lực lời nguyền",
+    "Curse strength +12%"
+   ],
+   [
+    "Có Arcane Surge khi đứng trên đất bị nguyền",
+    "Cursed ground grants Arcane Surge"
+   ]
+  ]
+ ],
+ "greater4": [
+  "Greater Entropy Affinity",
+  "Chaos",
+  [
+   [
+    "11% hiệu lực Withered",
+    "Withered effect +11%"
+   ],
+   [
+    "+17% kháng hỗn mang",
+    "Chaos resist +17%"
+   ],
+   [
+    "+1% kháng hỗn mang tối đa",
+    "Chaos resist cap +1%"
+   ],
+   [
+    "Nhận thêm 11% sát thương dưới dạng hỗn mang",
+    "11% extra damage as chaos"
+   ],
+   [
+    "37% hiệu lực Decay gây ra",
+    "Decay inflicted +37%"
+   ],
+   [
+    "Kháng hỗn mang của địch trong vùng hiện diện bằng 0",
+    "Enemies in your presence have zero chaos resistance"
+   ],
+   [
+    "+1 cấp mọi kỹ năng hỗn mang",
+    "Chaos skill levels +1"
+   ]
+  ]
+ ],
+ "greater6": [
+  "Greater Leadership Affinity",
+  "Minion",
+  [
+   [
+    "Lính có +20% mọi kháng nguyên tố",
+    "Minion elemental resists +20%"
+   ],
+   [
+    "Lính tăng 16% máu tối đa",
+    "Minion life +16%"
+   ],
+   [
+    "Lính tăng 18% sát thương",
+    "Minion damage +18%"
+   ],
+   [
+    "Lính hồi sinh nhanh hơn 12%",
+    "Minion revival speed +12%"
+   ],
+   [
+    "Lính sống thêm 4 giây sau khi máu về 0",
+    "Minions survive for 4s at zero life"
+   ],
+   [
+    "6% hiệu suất giữ chỗ kỹ năng triệu hồi",
+    "Minion reservation efficiency +6%"
+   ],
+   [
+    "Lính có trạng thái Gigantic",
+    "Minions gain Gigantic"
+   ]
+  ]
+ ],
+ "greater8": [
+  "Greater Anima Affinity",
+  "Mana",
+  [
+   [
+    "+60 năng lượng tối đa",
+    "Maximum mana +60"
+   ],
+   [
+    "Hồi dần 20% sát thương nhận vào thành năng lượng",
+    "Mana recoup 20%"
+   ],
+   [
+    "12% sát thương trừ vào năng lượng trước máu",
+    "12% of damage hits mana first"
+   ],
+   [
+    "3% tốc độ tái tạo năng lượng mỗi 10% năng lượng thiếu",
+    "Mana regeneration rate +3% per 10% unfilled mana"
+   ],
+   [
+    "6% năng lượng tối đa",
+    "Maximum mana +6%"
+   ],
+   [
+    "20% tốc độ hồi năng lượng",
+    "Mana recovery rate +20%"
+   ],
+   [
+    "Nhận Arcane Surge 8 giây sau khi tiêu tổng cộng 100% năng lượng tối đa",
+    "8s Arcane Surge per full mana pool spent"
+   ]
+  ]
+ ],
+ "greater15": [
+  "Greater Assault Affinity",
+  "Attack",
+  [
+   [
+    "16% sát thương tấn công",
+    "Attack damage +16%"
+   ],
+   [
+    "16% hiệu suất chi phí đòn đánh",
+    "Attack cost efficiency +16%"
+   ],
+   [
+    "20% chính xác",
+    "Accuracy +20%"
+   ],
+   [
+    "12% diện tích đòn đánh",
+    "Attack area +12%"
+   ],
+   [
+    "Tăng 1% tốc đánh cho mỗi đòn đã dùng gần đây, tối đa 12%",
+    "Recent attacks add 1% attack speed each, capped at 12%"
+   ],
+   [
+    "Miễn choáng nhẹ trong khi tấn công",
+    "Light stun immunity during attacks"
+   ],
+   [
+    "+1 cấp mọi kỹ năng tấn công",
+    "Attack skill levels +1"
+   ]
+  ]
+ ]
+}
+ function jewel100(info,x,p,id,allocated){
+  const slot='Jewel #'+id,j=p.tree.jewels[id]
+  const panel=box('jewel100')
+  info.append(panel)
+  panel.append(el('b',[p.class||x.class,p.branch||x.branch,p.step?.name||p.name].filter(Boolean).join(' · ')))
+  panel.append(el('strong',(p.gear[slot]||j.base)+' · '+(allocated?t('Đã phân điểm','Allocated'):t('Chưa phân điểm · Chỉ xem trước','Unallocated · Preview only'))))
+  const skills=[...new Set(p.groups.map(g=>g[0]))].map(name=>({name,tags:skillMap[skillName47(name)]?.tags||[]}))
+  const match=tags=>skills.filter(s=>tags.every(k=>s.tags.includes(k))&&(!s.tags.includes('Minion')||tags.includes('Minion')||tags.includes('Companion')))
+  const rules={
+   debuff_time_passed:['Hiệu ứng bất lợi trên bạn hết hạn nhanh hơn','Faster expiry of debuffs on you'],
+   shade_maximum_life:['Máu tối đa của Shade','Shade maximum life'],
+   'surpassing_chance_%_to_extract_up_to_an_additional_impale_stack':['Cơ hội vượt ngưỡng rút thêm một Impale','Surpassing chance for an extra Impale extraction'],
+   ambushing_skill_damage:['Sát thương kỹ năng Ambushing','Ambushing skill damage','Ambushing'],
+   empowered_attack_damage:['Sát thương đòn đánh được cường hóa','Damage with empowered attacks','Attack'],
+   hit_damage_freeze_multiplier:['Tích lũy đóng băng','Freeze buildup'],
+   projectile_chance_to_chain_1_extra_time_from_terrain:['Cơ hội đạn nảy thêm một lần từ địa hình','Chance of one extra projectile chain from terrain','Projectile'],
+   'ailment_threshold_+_from_%_maximum_energy_shield':['Phần khiên năng lượng tối đa cộng vào ngưỡng chịu trạng thái','Maximum energy shield added to ailment threshold'],
+   recoup_speed:['Tốc độ hồi phục dần từ sát thương nhận vào','Recoup speed'],
+   damage_taken_goes_to_life_over_4_seconds:['Sát thương nhận vào được hồi dần thành máu','Damage recouped as life'],
+   'leech_%_is_instant':['Phần hút được nhận ngay','Instant portion of leech'],
+   'damaging_ailments_deal_damage_+%_faster':['Trạng thái gây sát thương tác động nhanh hơn','Faster damage from damaging ailments'],
+   'glory_generation_+%_for_banners':['Tốc độ tạo Glory cho chiến kỳ','Glory generation for banners','Banner'],
+   skill_cost_life_instead_of_mana:['Chi phí năng lượng kỹ năng chuyển sang máu','Skill mana cost converted to life'],
+   hit_damage_pin_multiplier:['Tích lũy ghim chân','Pin buildup'],
+   local_historic_abyss_jewel_conquered_attribute_passives_grant_all_attributes:['Mỗi nút thuộc tính bị chinh phục cộng thêm mọi thuộc tính','All attributes per conquered attribute node'],
+   local_historic_abyss_jewel_conquered_small_passives_grant_physical_damage:['Sát thương vật lý trên mỗi nút nhỏ bị chinh phục','Physical damage per conquered small passive'],
+   sand_disk_area_of_effect:['Diện tích hiệu ứng của đĩa cát','Sand Disk area of effect'],
+   reduce_enemy_cold_resistance:['Xuyên kháng lạnh của địch','Cold resistance penetration'],
+   sword_damage:['Sát thương khi dùng kiếm','Sword damage','Sword'],
+   dagger_damage:['Sát thương khi dùng dao găm','Dagger damage','Dagger'],
+   trap_damage:['Sát thương bẫy','Trap damage','Trap'],
+   body_armour_evasion_rating:['Né tránh từ giáp thân','Body armour evasion'],
+   mana_cost_efficiency:['Hiệu suất tiêu hao năng lượng','Mana cost efficiency'],
+   spell_critical_strike_chance:['Tỉ lệ chí mạng của phép','Spell critical chance','Spell'],
+   spear_critical_strike_multiplier:['Sát thương chí mạng của giáo','Spear critical damage bonus','Spear'],
+   ignite_effect:['Hiệu lực thiêu đốt','Ignite magnitude'],
+   poison_duration:['Thời gian nhiễm độc','Poison duration'],
+   quarterstaff_attack_speed:['Tốc độ đánh với côn','Quarterstaff attack speed','Quarterstaff'],
+   energy_shield_recharge_rate:['Tốc độ nạp lại khiên năng lượng','Energy shield recharge rate'],
+   shock_duration:['Thời gian sốc','Shock duration'],
+   ailment_chance:['Cơ hội gây trạng thái bất lợi','Ailment chance'],
+   maximum_chaos_damage_resistance:['Kháng hỗn mang tối đa','Maximum chaos resistance'],
+   damage_removed_from_mana_before_life:['Sát thương trừ vào năng lượng trước máu','Damage taken from mana before life'],
+   additional_strength:['Sức mạnh cộng thêm','Additional strength'],
+   additional_intelligence:['Trí tuệ cộng thêm','Additional intelligence'],
+   crossbow_attack_speed:['Tốc độ đánh với nỏ','Crossbow attack speed','Crossbow'],
+   reload_speed:['Tốc độ nạp đạn','Reload speed'],
+   charm_duration:['Thời gian hiệu lực bùa','Charm duration'],
+   shock_chance:['Cơ hội gây sốc','Shock chance'],
+   totem_damage:['Sát thương vật tổ','Totem damage','Totem'],
+   warcry_speed:['Tốc độ hô chiến','Warcry speed','Warcry'],
+   armour_break_amount:['Lượng giáp phá được','Armour break amount'],
+   blind_effect:['Hiệu lực làm mù','Blind effect'],
+   placing_traps_cooldown_recovery:['Tốc độ hồi chiêu đặt bẫy','Trap placement cooldown recovery','Trap'],
+   triggered_spell_spell_damage:['Sát thương phép được kích hoạt','Triggered spell damage','Spell','Trigger'],
+   minion_resummon_speed:['Tốc độ triệu hồi lại lính','Minion resummon speed','Minion'],
+   maximum_energy_shield_from_body_armour:['Khiên năng lượng từ giáp thân','Energy shield from body armour'],
+   local_non_unique_item_explicit_prefix_mod_magnitudes:['Hiệu lực tiền tố trên chính viên ngọc','Prefix magnitude on this non-unique jewel'],
+   local_non_unique_item_explicit_suffix_mod_magnitudes:['Hiệu lực hậu tố trên chính viên ngọc','Suffix magnitude on this non-unique jewel'],
+   local_jewel_small_passive_in_radius_effect:['Hiệu lực nút nhỏ trong bán kính','Effect of small passives in radius'],
+   local_jewel_notable_passive_in_radius_effect:['Hiệu lực nút lớn trong bán kính','Effect of notables in radius'],
+   body_armour_permyriad_to_gain_as_physical_thorns_damage:['Giáp trên áo chuyển thành sát thương gai vật lý cộng thêm','Body armour rating gained as physical thorns damage'],
+   minion_life_regeneration_rate_per_minute:['Máu tối đa lính hồi mỗi giây','Minion maximum life regenerated per second','Minion'],
+   'damage_+%_while_shapeshifted':['Sát thương khi biến hình','Damage while shapeshifted'],
+   'damage_+%_while_using_charm':['Sát thương trong thời gian dùng bùa','Damage during charm effect'],
+   'damage_+%_while_in_presence_of_companion':['Sát thương khi trong vùng hiện diện của bạn đồng hành','Damage in companion presence'],
+   'skill_speed_+%_while_shapeshifted':['Tốc độ dùng kỹ năng khi biến hình','Skill speed while shapeshifted'],
+   'damage_+%_against_enemies_with_fully_broken_armour':['Sát thương lên địch bị phá giáp hoàn toàn','Damage against enemies with fully broken armour'],
+   companion_damage:['Sát thương của bạn đồng hành','Companion damage','Companion'],
+   attack_critical_strike_chance:['Tỉ lệ chí mạng khi tấn công','Attack critical hit chance','Attack'],
+   crossbow_damage:['Sát thương khi dùng nỏ','Crossbow damage','Crossbow'],
+   hazard_damage:['Sát thương vùng nguy hiểm','Hazard damage','Hazard'],
+   block_chance:['Tỉ lệ đỡ đòn','Block chance'],
+   shock_effect:['Hiệu lực sốc','Shock magnitude'],
+   energy_generated:['Năng lượng tích cho kỹ năng kích hoạt','Energy generated for trigger skills'],
+   ailment_threshold:['Ngưỡng chịu trạng thái bất lợi','Ailment threshold'],
+   'damage_+%_to_rare_and_unique_enemies':['Sát thương lên kẻ địch hiếm và độc nhất','Damage against rare and unique enemies'],
+   chance_to_fork_extra_projectile:['Cơ hội tạo thêm đạn khi phân nhánh','Chance for an extra projectile when forking','Projectile'],
+   local_jewel_can_allocate_passives_from_int_start:['Cho phép phân điểm từ vị trí xuất phát Trí tuệ','Allows allocation from the Intelligence starting point'],
+   local_jewel_can_allocate_passives_from_dex_start:['Cho phép phân điểm từ vị trí xuất phát Khéo léo','Allows allocation from the Dexterity starting point'],
+   elemental_damage:['Sát thương nguyên tố','Elemental damage'],
+   skill_effect_duration:['Thời gian hiệu lực kỹ năng','Skill effect duration','Duration'],
+   critical_hit_damaging_ailment_effect:['Hiệu lực trạng thái gây sát thương từ đòn chí mạng','Magnitude of damaging ailments from critical hits'],
+   unique_jewel_grants_x_voices_jewel_sockets:['Số ô ngọc bổ sung','Additional jewel sockets'],
+   thorns_critical_strike_chance:['Tỉ lệ chí mạng cơ bản của sát thương gai','Base thorns critical hit chance'],
+   'add_%_maximum_energy_shield_to_stun_threshold':['Phần khiên năng lượng tối đa cộng vào ngưỡng choáng','Maximum energy shield added to stun threshold'],
+   maximum_rage:['Nộ tối đa','Maximum rage'],
+   slow_potency:['Hiệu lực làm chậm','Slow magnitude'],
+   spirit:['Tinh thần','Spirit'],
+   skill_speed:['Tốc độ sử dụng kỹ năng','Skill speed'],
+   cooldown_speed:['Tốc độ hồi chiêu','Cooldown recovery rate'],
+   attack_critical_strike_multiplier:['Sát thương chí mạng của đòn tấn công','Attack critical damage bonus','Attack'],
+   resist_all_elements:['Kháng mọi nguyên tố','All elemental resistances'],
+   global_armour_evasion_energy_shield:['Giáp, né tránh và khiên năng lượng','Armour, evasion and energy shield'],
+   life_leech_amount:['Lượng máu hút được','Life leech amount'],
+   bow_damage:['Sát thương khi dùng cung','Bow damage','Bow'],
+   local_unique_jewel_nearby_disconnected_passives_can_be_allocated:['Cho phép lấy điểm trong phạm vi mà không cần đường nối','Allows allocating nearby passives without connecting them'],
+   local_jewel_can_allocate_passives_from_str_start:['Có thể phân điểm từ vị trí xuất phát Sức mạnh','Allows allocation from the Strength starting point'],
+   attack_damage:['Sát thương đòn tấn công','Attack damage','Attack'],
+   attack_speed:['Tốc độ đánh','Attack speed','Attack'],
+   spell_damage:['Sát thương phép','Spell damage','Spell'],
+   cast_speed:['Tốc độ thi triển','Cast speed','Spell'],
+   minion_damage:['Sát thương của lính triệu hồi','Minion damage','Minion'],
+   minion_attack_and_cast_speed:['Tốc độ đánh và thi triển của lính','Minion attack and cast speed','Minion'],
+   minion_elemental_resistance:['Kháng nguyên tố của lính','Minion elemental resistance','Minion'],
+   minion_critical_strike_multiplier:['Sát thương chí mạng của lính','Minion critical damage bonus','Minion'],
+   minion_critical_strike_chance:['Tỉ lệ chí mạng của lính','Minion critical hit chance','Minion'],
+   spell_critical_strike_multiplier:['Sát thương chí mạng của phép','Spell critical damage bonus','Spell'],
+   critical_strike_multiplier:['Sát thương khi đánh chí mạng','Critical damage bonus'],
+   critical_strike_chance:['Tỉ lệ chí mạng','Critical hit chance'],
+   maximum_energy_shield:['Khiên năng lượng tối đa','Maximum energy shield'],
+   maximum_mana:['Năng lượng tối đa','Maximum mana'],
+   maximum_life:['Máu tối đa','Maximum life'],
+   evasion_rating:['Chỉ số né tránh','Evasion rating'],
+   physical_damage_reduction_rating:['Giáp','Armour'],
+   movement_velocity:['Tốc độ di chuyển','Movement speed'],
+   mana_regeneration_rate:['Tốc độ hồi năng lượng','Mana regeneration rate'],
+   presence_area:['Diện tích vùng hiện diện','Presence area'],
+   skill_area_of_effect:['Diện tích hiệu ứng kỹ năng','Skill area of effect','AoE'],
+   projectile_speed:['Tốc độ bay của đạn','Projectile speed','Projectile'],
+   projectile_damage:['Sát thương đạn đạo','Projectile damage','Projectile'],
+   melee_damage:['Sát thương cận chiến','Melee damage','Melee'],
+   spear_damage:['Sát thương khi dùng giáo','Damage with spears','Spear'],
+   energy_shield_delay:['Giảm thời gian chờ nạp lại khiên năng lượng','Reduced energy shield recharge delay'],
+   ailment_effect:['Hiệu lực trạng thái bất lợi','Ailment effect'],
+   poison_effect:['Hiệu lực độc','Poison magnitude'],
+   thorns_damage:['Sát thương phản đòn gai','Thorns damage'],
+   impale_magnitude:['Hiệu lực xuyên xiên (Impale)','Impale magnitude'],
+   energy_shield_from_focus:['Khiên năng lượng từ Focus đang trang bị','Energy shield from equipped Focus'],
+   gain_x_rage_on_melee_hit:['Nộ nhận khi đánh trúng cận chiến','Rage gained on melee hit','Melee','Attack'],
+   'maximum_mana_%_gained_on_kill':['Hồi năng lượng tối đa khi hạ địch','Maximum mana recovered on kill'],
+   'recover_%_maximum_life_on_kill':['Hồi máu tối đa khi hạ địch','Maximum life recovered on kill'],
+   'melee_damage_+%_if_youve_dealt_projectile_attack_hit_recently':['Tăng sát thương cận chiến khi gần đây đã đánh trúng bằng đòn tấn công đạn đạo','Increased melee damage after hitting with a projectile attack recently','Melee']
+  }
+  for(const [key,vi] of Object.entries({fire:'lửa',cold:'lạnh',lightning:'sét',physical:'vật lý',chaos:'hỗn mang'})){
+   rules[key+'_damage']=['Sát thương '+vi,key+' damage',key[0].toUpperCase()+key.slice(1)]
+   rules['non_skill_base_all_damage_%_to_gain_as_'+key]=['Nhận thêm sát thương dưới dạng '+vi,'Gain damage as extra '+key+' damage']
+  }
+  function showTags(parent,tags,heading){
+   const list=box('combo88')
+   parent.append(el('small',heading+' · '+tags.join(' + ')),list)
+   for(const s of match(tags))list.append(box('chip88',icon(s.name),el('span',s.name)))
+   if(!list.childElementCount)list.append(el('small',t('Chưa tìm thấy kỹ năng có đủ thẻ ở mốc này.','No matching skill tags found at this stage.')))
+  }
+  const raw=el('details')
+  raw.append(el('summary',t('Chỉ số gốc của ngọc','Raw jewel stats')))
+  let known=0
+  for(const [group,stats] of Object.entries(j.stats||{}))for(const [key,value] of Object.entries(stats)){
+   raw.append(el('div',key+' · '+value))
+   const stem=key.replace(/^base_/,'').replace(/_[+%_-]+$/,'')
+   const rule=rules[stem]
+   if(key==='unique_jewel_specific_skill_level_+_level'){
+    const code=stats['unique_jewel_specific_skill_level_+_skill'],name=jewelSkills101[code]
+    if(name){
+     known+=2
+     const hits=skills.filter(s=>skillName47(s.name)===skillName47(name))
+     const card=box('effect100 prism101',box('chip88',icon(name),el('b','+'+value+' '+t('cấp','levels')+' · '+name)))
+     card.append(el('small',hits.length?t('Khớp kỹ năng chính trong mốc này','Matches a main skill at this stage'):t('Không thấy kỹ năng chính trùng tên ở mốc này. Kiểm tra kỹ năng do trang bị cấp.','No matching main skill in this stage. Check skills granted by gear.')))
+     for(const hit of hits)card.append(el('span',hit.name))
+     panel.append(card)
+    }else panel.append(el('small',t('Chưa xác định kỹ năng được cộng cấp','Unknown skill receiving levels')+' · #'+code))
+   }
+   const selection=key.match(/^unique_jewel_conquerors_demand_(lesser|medium|greater)_affinity_selection$/)
+   if(selection){
+    const a=affinities101[selection[1]+value]
+    if(a){
+     known++
+     const [name,tag,steps]=a
+     const vi={Lightning:'Sét',Physical:'Vật lý',Mana:'Năng lượng',Evasion:'Né tránh','Energy Shield':'Khiên năng lượng',Speed:'Tốc độ',Attack:'Tấn công',Resistance:'Kháng',Minion:'Lính triệu hồi',Life:'Máu',Caster:'Thi triển phép',Curse:'Lời nguyền',Chaos:'Hỗn mang'}
+     const card=box('effect100 affinity101',el('b',name),el('small',t('Thẻ trên trang bị · '+vi[tag],'Equipment tag · '+tag)))
+     steps.forEach(([v,e],i)=>card.append(box('tier101',el('strong',t((i+1)+' món',(i+1)+(i?' items':' item'))),lang(v,e))))
+     panel.append(card)
+    }
+   }
+   if(key.startsWith('unique_jewel_grants_notable_hash_')&&!nodeBy.has(+value)){
+    panel.append(box('missing103',el('b',t('Nút lớn chưa xác định','Unmatched notable')+' #'+value),lang('Cây hiện tại không có mã này. Khi mua Megalomaniac, kiểm tra cả tên các nút trên ngọc và phiên bản cây của tác giả.','This ID is absent from the current tree. Check the notable names on Megalomaniac and the author’s tree version before trading.')))
+   }
+   if(key.startsWith('unique_jewel_grants_notable_hash_')&&nodeBy.has(+value)){
+    const node=nodeBy.get(+value)
+    panel.append(box('effect100',el('b',t('Cấp nút lớn','Grants notable')+' · '+node[1]),passiveInfo25(node)))
+    known++
+   }
+   if(key.includes('conquerors_demand_lesser_affinity_selection')){
+    panel.append(box('effect100',el('b',"Pale Sovereign’s Demand · Affinity"),lang('Đếm số món đang mặc có ít nhất một dòng đúng thẻ yêu cầu. Một món có nhiều dòng cùng thẻ vẫn chỉ tính một lần cho mỗi Affinity. Kiểm tra thẻ trên ngọc trong game trước khi đổi trang bị. Các số bên dưới là mã lựa chọn.','Count equipped items with at least one modifier matching the required tag. Multiple matching modifiers on one item count once per affinity. Check the jewel tags in game before swapping gear. The numbers below are option IDs.'),link('https://poe2db.tw/us/Pale_Sovereigns_Demand','PoE2DB · Affinity')))
+   }
+   if(key.endsWith('around_keystone_hash')){
+    const keyNode=nodeBy.get(+value)
+    if(keyNode?.[3]!=='Keystone')panel.append(box('missing103',lang('Bản xuất thiếu mã nút trung tâm hợp lệ. Kiểm tra tên Keystone trên From Nothing trước khi mua để mở đúng cụm nút.','The export lacks a valid keystone ID. Check the keystone name on From Nothing before buying it to access the intended cluster.')))
+    if(keyNode?.[3]==='Keystone')known++
+    panel.append(box('effect100',el('b','From Nothing · '+(keyNode?.[3]==='Keystone'?keyNode[1]:t('Chưa rõ nút trung tâm','Unknown keystone'))),lang('Có thể dùng điểm để lấy các nút trong phạm vi quanh nút then chốt chỉ định mà không cần đường nối. Không thể dùng hiệu ứng này để lấy chính nút trung tâm.','Spend points on passives around the designated keystone without a connecting path. The keystone itself is excluded.'),link('https://poe2db.tw/us/From_Nothing','PoE2DB · From Nothing')))
+   }
+   if(key==='local_unique_jewel_alternate_tree_seed'){
+    panel.append(box('missing103',lang('Khi đối chiếu ngọc, kiểm tra cả mã seed và biến thể Keystone. Các số dưới đây là mã của bản xuất, không phải điểm cộng.','Check both seed and keystone variant. The following numbers are export IDs, not bonuses.'),el('small',t('Phiên bản cây','Tree version')+' · '+(stats.local_unique_jewel_alternate_tree_version??'—')+' / Keystone · '+(stats.local_unique_jewel_alternate_tree_keystone??'—'))))
+   }
+   if(key==='local_unique_jewel_alternate_tree_seed')panel.append(box('effect100',el('b','Timeless Jewel · Seed '+value),lang('Ngọc thay đổi các nút trong bán kính theo mã seed. Kiểm tra từng nút trong game trước khi chọn.','Passives in range change with the seed. Check the transformed nodes in game before allocating.')))
+   if(key==='local_jewel_effect_base_radius'){
+    known++
+    if(group!=='explicit'||!j.stats.implicit?.local_jewel_effect_base_radius)panel.append(el('small',t('Bán kính gốc trên cây','Original tree radius')+' · '+value))
+   }
+   if(key==='local_jewel_display_radius_change'||key==='local_jewel_variable_ring_radius_value'){
+    const ring=key.includes('ring_radius')
+    const size=(ring?[null,['rất nhỏ','very small'],['nhỏ','small'],['trung bình nhỏ','medium-small'],['trung bình','medium'],['trung bình lớn','medium-large'],['lớn','large'],['rất lớn','very large'],['khổng lồ','massive']]:[null,['trung bình','medium'],['lớn','large'],['rất lớn','very large']])[value]
+    if(size){
+     known++
+     panel.append(box('effect100',el('b',ring?t('Chỉ áp dụng cho nút trên vành '+size[0],'Only passives on the '+size[1]+' ring'):t('Bán kính sau nâng cấp · '+size[0],'Upgraded radius · '+size[1]))))
+    }
+   }
+   if(value===1&&['apply_blind_on_hit_while_ruby_sapphire_socketed','apply_debilitate_on_hit_while_emerald_sapphire_socketed'].includes(key)){
+    known++
+    const blind=key.includes('blind')
+    panel.append(box('effect100',el('b',blind?t('Gây mù khi đánh trúng','Blind on hit'):t('Gây suy yếu khi đánh trúng','Debilitate on hit')),lang('Cần gắn cả '+(blind?'Ruby':'Emerald')+' và Sapphire trên cây. Xác nhận hai ô đã phân điểm trước khi tính hiệu ứng.','Requires both '+(blind?'Ruby':'Emerald')+' and Sapphire on the tree. Check both sockets are allocated.')))
+   }
+   if(!rule)continue
+   known++
+   const [vi,en,...tags]=rule
+   const line=box('effect100',el('b',(key.includes('permyriad')?value/100+'%':key.includes('per_minute')?value/60+'%':String(value)+(key.includes('%')?'%':''))+' · '+t(vi,en)))
+   if(group==='notablePassives'||group==='smallPassives')line.prepend(el('small',group==='notablePassives'?t('Trên từng nút lớn trong phạm vi · Cần phân điểm','Per allocated notable in radius'):t('Trên từng nút nhỏ trong phạm vi · Cần phân điểm','Per allocated small passive in radius')))
+   if(tags.length)showTags(line,tags,t('Kỹ năng có thẻ phù hợp','Matching skill tags'))
+   if(stem.includes('projectile_attack_hit_recently'))showTags(line,['Projectile','Attack'],t('Đòn cần đánh trúng trước','Hit first with'))
+   panel.append(line)
+  }
+  if(raw.childElementCount===1){
+   if(j.base==='Emerald'&&j.rarity==='rare'&&match(['Attack']).length){
+    const tip=box('tip103',el('b',t('Atlas gợi ý · Tác giả chưa ghi chỉ số','Atlas suggestion · No author stats')),lang('Có thể tìm Emerald tăng tốc độ đánh để ra đòn nhanh hơn hoặc tăng sát thương đòn tấn công để đánh mạnh hơn. So sánh trên kỹ năng chính trước khi đổi.','Look for attack speed for faster attacks or attack damage for stronger hits. Compare your main skill before swapping.'))
+    showTags(tip,['Attack'],t('Đối chiếu kỹ năng','Compare skills'))
+    panel.append(tip)
+    return
+   }
+   panel.append(el('p',t('Bản xuất không ghi chỉ số của viên ngọc này.','The export contains no stats for this jewel.')))
+   return
+  }
+  if(known<raw.childElementCount-1||!known){
+   raw.open=true
+   panel.append(el('small',t('Có chỉ số chưa giải mã. Xem dữ liệu gốc bên dưới.','Some effects are unresolved. See the original data below.')))
+  }
+  panel.append(raw,el('small',t('Đối chiếu theo thẻ kỹ năng chính của mốc này. Kiểm tra vũ khí, điều kiện kích hoạt và chuyển đổi sát thương trước khi tính DPS.','Matches use main skill tags for this stage. Check weapons, trigger conditions and damage conversion before estimating DPS.')))
  }
  function tree44(body,x,p,stage){
   const start=dbtree.classes[p?.class||x.class]?.[0]
@@ -831,7 +2147,7 @@
     if(activeSlot&&img){img.loading='eager';img.addEventListener('load',refresh,{once:true});jewels51.set(id,img)}
     row.append(b)
    }
-   panel.append(el('b',t('Ngọc trên cây · Chọn để xem vị trí','Tree jewels · Select to locate')),row)
+   panel.append(el('b',t('Ngọc trên cây · Chọn để xem tác dụng và vị trí','Tree jewels · Select to locate')),row)
   }
   function draw(){
    shown=renderer.render(cx,cy,z,focus,fresh)
@@ -862,11 +2178,7 @@
     else socket88(info,ids.has(focus))
     if(!sockets59[focus]?.base&&!p?.gear?.['Jewel #'+focus])info.append(el('small',t('Nguồn chỉ ghi vị trí ô, chưa xác định viên ngọc.','Only the socket location is known.')))
    }
-   if(p?.tree?.jewels?.[focus]){
-    const slot='Jewel #'+focus
-    info.append(el('b',p.gear[slot]+' · '+(ids.has(focus)?t('Đã phân điểm','Allocated'):t('Chưa phân điểm','Unallocated'))))
-    for(const line of p.details[slot][0].split('\n').slice(1))info.append(el('div',line))
-   }
+   if(p?.tree?.jewels?.[focus])jewel100(info,x,p,focus,ids.has(focus))
    draw()
   }
   function center(n){[cx,cy]=renderer.positions([n])[0];z=.42;inspect(n)}
@@ -1134,9 +2446,6 @@
    if(web.capacity)body.append(el('p',t('Sức chứa ngọc hỗ trợ','Support gem capacity')+' · '+web.capacity))
   }
   const facts=p||other44?null:x.facts
-  if(facts?.overview?.length){
-   body.append(el('h3',t('Tổng quan','Overview')),el('p',t('Các tên được tác giả nhắc trong phần giới thiệu','Names mentioned in the author’s introduction'),'sub'),el('p',facts.overview.join(' · ')))
-  }
   if(groups.length||p){
    const importBtn=btn(web?t('Nhập các mốc đã xác minh','Import verified stages'):p?t('Mở các mốc trong Build của tôi','Open stages in My build'):t('Mở bản nháp kỹ năng','Open skill draft'),()=>draft(x,web?{web}:null),'primary')
    body.append(importBtn,el('p',web?t('Nhập ngọc và trang bị từng mốc, chưa có điểm cây.','Imports gems and gear by stage without passive allocations.'):p?t('Nhập cây, đồ và ngọc từ tệp.','Imports exported tree, gear and gems.'):t('Chỉ điền lớp, chuyên chức và ngọc đang hiển thị. Không tự thêm đồ hoặc điểm passive.','Imports the displayed class, ascendancy and gems only. No guessed gear or passives.'),'sub'))
@@ -1335,10 +2644,7 @@
    for(const g of preview.slice(0,5)){const glyph=icon(g[0]);glyph.title=g[0];icons.append(glyph)}
    b.append(icons)
    b.append(el('small',x.class+' · '+(x.branch||'—')+' · '+version65(x)),lang(x.vi||x.title,x.title),el('small',x.author+' · '+(x.date||x.exported)),el('span',x.phases?x.phases.length+' '+t('giai đoạn','stages'):level(x)+' · '+x.skills.length+' '+t('nhóm','groups'),'level28'))
-   if(x.phases&&!x.planner){
-    const count=fn=>x.phases.filter(fn).length+'/'+x.phases.length
-    b.append(el('small',t('Cây','Tree')+' '+count(hasPoints51)+' · '+t('Đồ','Gear')+' '+count(p=>Object.keys(p.gear||{}).length)+' · '+t('Ngọc','Gems')+' '+count(p=>p.groups.length),'level28'))
-   }
+   if(x.phases?.length)b.append(el('small',summary105(x),'level28'))
    if(x.webStages)b.append(el('small',Object.keys(x.webStages).length+' '+t('bảng ngọc đã đối chiếu','verified gem setups'),'level28'))
    if(x.facts?.notes?.length)b.append(el('small',t('Có hướng dẫn cách chơi','Gameplay notes'),'level28'))
    if(feed.archives?.[x.url])b.append(el('small',t('Bản lưu PoB','PoB archive')+' · '+feed.archives[x.url].length))

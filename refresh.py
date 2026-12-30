@@ -40,6 +40,22 @@ slots=info['slots']
 def item(i):
  base=names.get(i['base'],i['base'].split('/')[-1])
  return dict(base=base,unique=i.get('unique'),ilvl=i.get('ilvl'),quality=i.get('quality'),rarity=i.get('rarity'),sockets=[names.get(s,str(s).split('/')[-1]) for s in i.get('sockets',[]) if s],stats={k:v for k,v in i.get('stats',{}).items() if v})
+def rotations102(p):
+ out=[]
+ for r in p.get('skillRotations') or []:
+  groups=[]
+  for part in r.get('groups') or []:
+   gems=[]
+   for g in part.get('gems') or []:
+    if not g or not g.get('id'):continue
+    key=g['id'].split('/')[-1]
+    name={'SkillGemDodgeRoll':'Dodge Roll','UniqueSkillGemHeraldOfIce':'Herald of Ice','SkillGemAscendancyCommandSandExplodeTeleport':'Kelari / Sand Explode Teleport','SkillGemAscendancyCommandFireDjinnFlameRunes':'Ruzhan / Flame Runes','SkillGemAscendancyCommandWaterDjinnGroundBurst':'Navira / Ground Burst'}.get(key) or gem(g)
+    gems.append(name)
+   text=(part.get('text') or '').strip()
+   if gems or text:groups.append([text,gems])
+  if groups:out.append([(r.get('name') or 'Skill Rotation').strip(),groups])
+ return out
+
 def profile(p,items):
  cls,asc=('Monk','') if p['class']=='DexIntFourb' and not p.get('ascendancy') else info['classes'][p['ascendancy']]
  sets=[]
@@ -50,7 +66,7 @@ def profile(p,items):
   groups=[[g for g in a.get('gems',[]) if g and g.get('id')] for a in v['skills']]
   groups=[a for a in groups if a]
   steps.append(dict(name=v.get('name',''),groups=[[gem(g) for g in a] for a in groups],levels=[[g.get('level') for g in a] for a in groups],quality=[[g.get('quality') for g in a] for a in groups]))
- return {'name':p['name'],'class':cls,'branch':asc,'level':p.get('level',1),'version':p['version'],'trees':[passive(v,items) for v in p['passives']['variants']],'sets':sets,'steps':steps}
+ return {'rotations':rotations102(p),'name':p['name'],'class':cls,'branch':asc,'level':p.get('level',1),'version':p['version'],'trees':[passive(v,items) for v in p['passives']['variants']],'sets':sets,'steps':steps}
 def guide(path,x=None):
  x=x or read(path);d=x['data']
  items={k:item(v) for k,v in d['items'].items()}
@@ -63,6 +79,15 @@ def read_remote(session,path):
  res=session.get(BASE+path,timeout=20,allow_redirects=False)
  if res.status_code!=200:raise ValueError('HTTP '+str(res.status_code))
  return res.content.decode('utf8')
+def author_filters(html):
+ from bs4 import BeautifulSoup
+ links={}
+ for a in BeautifulSoup(html,'html.parser').select('a[href]'):
+  url=a['href']
+  if re.match(r'https://www\.(filterblade\.xyz/\?|pathofexile\.com/(item-filter/|account/view-profile/[^/]+/item-filters))',url):
+   links.setdefault(url,a.get_text(' ',strip=True)[:75])
+ return links
+
 def published(text,session):
  from bs4 import BeautifulSoup
  soup=BeautifulSoup(text,'html.parser')
@@ -119,9 +144,11 @@ def maxroll(session,small):
  for link in links[:2 if small else 150]:
   time.sleep(1)
   try:
-   data=published(read_remote(session,link),session)
+   page=read_remote(session,link)
+   data=published(page,session)
    if not re.fullmatch('[a-z0-9]+',data['id']):continue
    row=guide(Path(link),data)
+   row['authorFilters']=author_filters(page)
    if not row['phases'] or any(not phase[k] for phase in row['phases'] for k in ('steps','sets','trees')):continue
    old=entries.get(row['url'])
    if old and old['date']>row['date']:continue

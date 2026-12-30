@@ -59,6 +59,11 @@ def merge_guides(base, incoming):
         if old and (not old.get('planner') or old['date']>g['date'] or old==g):continue
         if not g.get('phases') or not all(p.get('steps') and p.get('trees') and p.get('sets') for p in g['phases']):continue
         if not any(t.get('nodes') for p in g['phases'] for t in p['trees']):continue
+        if old and any('rotations' in phase for phase in old.get('phases',[])) and not all('rotations' in phase for phase in g['phases']):
+            continue
+        if old and 'authorFilters' in old and 'authorFilters' not in g:
+            g=dict(g,authorFilters=old['authorFilters'])
+            if old==g:continue
         index[g['url']]=g
         count+=1
     if count:

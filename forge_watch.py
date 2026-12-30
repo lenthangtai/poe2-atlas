@@ -5,6 +5,32 @@ import time
 
 PAGES = ('Stackable_Currency','Rune','Soul_Core','Idol','Abyssal_Eye','Expedition','Essence','Currency')
 ORIGIN = 'https://poe2db.tw/us/'
+def identity(doc,expected):
+    def normal(value):
+        return ' '.join(value.casefold().replace("'",'').replace('?','').split())
+    tag=doc.select_one('meta[property="og:title"]')
+    name=tag.get('content','') if tag else ''
+    if not name and doc.title:
+        name=re.split(r'\s+[-|?]\s+PoE2?DB',doc.title.get_text(strip=True),flags=re.I)[0]
+    if not name:
+        raise ValueError('missing-title')
+    if normal(name)!=normal(expected):
+        raise ValueError('wrong-item')
+
+def get_page(session,page):
+    from urllib.parse import urljoin,urlsplit,unquote
+    address=ORIGIN+page
+    for _ in range(3):
+        response=session.get(address,timeout=(5,12),allow_redirects=False)
+        if response.status_code not in (301,302,303,307,308):
+            return response
+        address=urljoin(address,response.headers.get('Location',''))
+        target=urlsplit(address)
+        if (target.scheme!='https' or target.netloc!='poe2db.tw' or
+            unquote(target.path).rstrip('/')!='/us/'+unquote(page)):
+            raise ValueError('unexpected-redirect')
+    raise ValueError('redirect-loop')
+
 def extract(html,items):
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(html,'html.parser')
@@ -34,7 +60,7 @@ def scan(session,items,prior=None,pages=PAGES,delay=1):
     for page in (*pages,*fragments,*extras):
         if delay: time.sleep(delay)
         try:
-            response = session.get(ORIGIN+page,timeout=(5,12),allow_redirects=False)
+            response = get_page(session,page)
             if response.status_code in (403,429):
                 errors[page] = str(response.status_code)
                 break
@@ -43,8 +69,7 @@ def scan(session,items,prior=None,pages=PAGES,delay=1):
                 from bs4 import BeautifulSoup
                 doc = BeautifulSoup(response.content,'html.parser')
                 title = extras[page].removesuffix(' Runic Fork')
-                if not doc.title or doc.title.text.split(' - PoE2DB')[0] != title:
-                    raise ValueError('Unexpected title')
+                identity(doc,title)
                 box = doc.select_one('.newItemPopup')
                 parts = box.select('.keyword-body,.Stats .implicitMod,.Stats .explicitMod') if box else []
                 lines = [' '.join(node.get_text(' ',strip=True).split()) for node in parts]
@@ -53,9 +78,9 @@ def scan(session,items,prior=None,pages=PAGES,delay=1):
             elif page in fragments:
                 from bs4 import BeautifulSoup
                 doc = BeautifulSoup(response.content,'html.parser')
-                node = doc.select_one('.default.fst-italic')
-                if not node or not doc.title or fragments[page].casefold().replace("'","") != doc.title.text.split(' - PoE2DB')[0].casefold().replace("'",""):
-                    raise ValueError('No matching item')
+                identity(doc,fragments[page])
+                node = doc.select_one('.newItemPopup .default.fst-italic') or doc.select_one('.default.fst-italic')
+                if not node: raise ValueError('missing-instruction')
                 text = ' '.join(node.get_text(' ',strip=True).split())
                 if not 3<=len(text)<=500: raise ValueError('Empty instruction')
                 parsed = {fragments[page]:[text]}
@@ -72,7 +97,10 @@ def scan(session,items,prior=None,pages=PAGES,delay=1):
                     entry.update(before=old['lines'],changed=checked)
                 rows[name] = entry
         except Exception as exc:
-            errors[page] = type(exc).__name__
+            errors[page] = str(exc) if type(exc) is ValueError and str(exc) in {
+                'missing-title','wrong-item','missing-instruction','unexpected-redirect',
+                'redirect-loop','No item descriptions','Missing description','Empty instruction'
+            } else type(exc).__name__
     return dict(attempt=checked,rows=rows,seen=len(seen),total=len(items),errors=errors)
 
 def run(session):
