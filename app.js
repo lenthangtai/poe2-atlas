@@ -453,8 +453,32 @@ async function refreshStatus(league){
  });
  $('refreshStatus').replaceChildren(make('p','Máy tự cập nhật từng nhóm khi server còn chạy. Giờ UTC.','sub'),...rows)
 }
+function published117(status){
+ const t=(vi,en)=>window.AtlasI18n?.text(vi,en)??vi
+ const base='https://github.com/lenthangtai/poe2-atlas/'
+ const sha=/^[a-f0-9]{8,40}$/i.test(status.commit||'')?status.commit:''
+ const stamp=Date.parse(status.attempt)
+ let panel=$('published117')
+ if(!panel){
+  panel=make('section',null,'panel')
+  panel.id='published117'
+  const news=$('newsStatus')
+  const root=news.closest('article,section')||news.parentElement
+  root.before(panel)
+ }
+ const title=make('h2',t('Phiên bản đang xem','Version on this page'))
+ const current=sha?link('GitHub · '+sha.slice(0,8)+' ↗',base+'commit/'+sha):make('span',t('Chưa có mã phiên bản','Version ID unavailable'))
+ const history=link(t('Lịch sử triển khai','Deployment history')+' ↗',base+'actions/workflows/atlas.yml')
+ panel.replaceChildren(title,append(make('div',null,'actions'),current,history))
+ if(Number.isFinite(stamp)){
+  const local=new Intl.DateTimeFormat(t('vi','en')==='en'?'en-GB':'vi-VN',{timeZone:'Asia/Ho_Chi_Minh',dateStyle:'short',timeStyle:'medium'}).format(stamp)
+  panel.append(make('p',t('Lần tạo dữ liệu','Snapshot generated')+' · '+local+' (UTC+7)','sub'))
+ }
+ panel.append(make('small',t('Lịch cập nhật dữ liệu dự kiến lúc 09:17 và 21:17 giờ Việt Nam. Dữ liệu có thể đổi dù mã phiên bản giữ nguyên.','Scheduled data refreshes at 09:17 and 21:17 Vietnam time. Data may change without a new commit.')))
+}
 async function news(){
  const j=await get('news');
+ published117(j.status)
  set('newsStatus',j.status.captured?'Tin Steam chính thức · cập nhật '+j.status.captured+(j.status.error?' · '+j.status.error:''):(j.status.error||'Đang chờ đồng bộ tin lần đầu. Bạn có thể mở thẳng trang bản vá chính thức.'));
  $('newsList').replaceChildren(...j.items.slice(0,8).map(a=>append(make('div',null,'line'),link(a.title,a.url),make('small',' · '+a.date.slice(0,10)))));
 }
