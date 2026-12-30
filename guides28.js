@@ -2944,6 +2944,43 @@
   heads.forEach(h=>root.watch75.observe(h))
   refresh75()
  }
+ function mapping116(video){
+  const panel=box('mapping116',el('h4',t('Trước khi mở bản đồ','Before opening a map')))
+  panel.append(lang('Đặt Waystone vào Map Device, xem số lượt hồi sinh, ô Tablet và cảnh báo điểm Atlas bị vô hiệu. Chọn số dòng trên đá để tra các mốc tham khảo. Nếu khác, dùng số trong game.','Insert the Waystone in your Map Device. Check revives, Tablet slots and any disabled Atlas bonuses. Pick a modifier count below for reference. The in-game preview takes priority.'))
+  const choices=box('actions'),readout=box('risk116')
+  readout.setAttribute('aria-live','polite')
+  const limits=[[0,5,0],[2,4,1],[4,2,2],[5,1,2],[6,0,3]]
+  for(const [mods,lives,slots] of limits){
+   const b=btn(t(mods+' dòng',mods+' mods'),()=>{
+    for(const child of choices.children)child.setAttribute('aria-pressed',String(child===b))
+    readout.replaceChildren(el('strong',t('Hồi sinh dự kiến','Expected revives')+' · '+lives),el('strong',t('Ô Tablet','Tablet slots')+' · '+slots))
+    readout.append(lives===0?lang('Chết một lần là hết lượt theo bảng này. Đổi đá nếu đang làm nhiệm vụ quan trọng hoặc chưa quen trùm.','This setup allows no deaths. Switch stones for important quests or unfamiliar bosses.'):lives<3?lang('Ít lượt thử lại. Kiểm tra các dòng tăng sát thương, tốc độ quái và giảm hồi phục trước khi thêm Tablet.','Limited retries. Check enemy damage, speed and recovery penalties before adding a Tablet.'):lang('Phù hợp để học đường đi. Các bản đồ đặc biệt có thể giới hạn lượt riêng.','Useful for learning a route. Special maps may have separate restrictions.'))
+   })
+   choices.append(b)
+  }
+  choices.firstChild.click()
+  panel.append(choices,readout,el('small',t('Với đá 1 hoặc 3 dòng, xem trực tiếp trên Map Device. Bản đồ đặc biệt có thể ghi đè các mốc trên.','For 1 or 3 modifiers, check the Map Device directly. Special maps can override these benchmarks.')),link('https://mgn.gg/poe2/endgame','MGN · Atlas 1.0'))
+  function note(vi,en,rows,sec){
+   const d=el('details')
+   d.append(el('summary',t(vi,en)))
+   for(const [label,a,b] of rows)d.append(el('h5',label),lang(a,b))
+   d.append(video(sec));panel.append(d)
+  }
+  note('Thiếu đá, săn mảnh hoặc chuẩn bị đánh trùm','Waystone shortage, fragments and bosses',[
+   [t('Sắp hết đá','Low on stones'),'Giữ một viên dự phòng ở bậc bạn chạy ổn. Kiểm tra Doryani trước khi ghép ba viên cùng bậc ở Forgemaster’s Bench. Nếu chỉ còn ba viên, cân nhắc chạy từng viên để tìm thêm đá thay vì đổi lấy một lần thử duy nhất.','Keep a spare at a tier you can clear. Check Doryani before combining three equal tiers at the Forgemaster’s Bench. With only three left, running them separately gives you more attempts to rebuild your supply.'],
+   ['Crisis Fragment · Origin Cradle · Origin Spark','Khi săn mảnh, xem dòng tăng rơi Waystone trên chính viên đá. Theo video 1.0, không cộng dòng cùng tên trên Tablet vào cơ hội rơi mảnh. Trước khi đi, kiểm tra phần thưởng của nút trên Atlas.','For fragments, inspect Waystone drops on the stone itself. The 1.0 video excludes the equivalent Tablet bonus from fragment chances. Check the Atlas node reward before committing.'],
+   ['Burning Monolith → Origin Tower','Đánh Arbiter of Ash ở Burning Monolith trước. Với Arbiter of Divinity, kiểm tra nhiệm vụ ở Origin Tower sau khi hoàn thành hai Halls. Chọn đá ít dòng nguy hiểm và luyện kỹ năng né trên trùm thường trước.','Face the Arbiter of Ash at the Burning Monolith first. After both Halls, check the Origin Tower quest for the Arbiter of Divinity. Choose manageable modifiers and practice dodging on regular bosses.']
+  ],185)
+  note('Chọn cơ chế theo điểm mạnh của build','Match mechanics to your build',[
+   ['Ritual','Nếu trụ được trong vòng nhỏ, hạ địch gần bàn thờ rồi kích hoạt để đánh lại và kiếm Tribute. Xem hết phần thưởng trước khi tiêu. Cân nhắc hoãn mua món đắt nếu có lựa chọn Defer.','If you can survive in tight spaces, kill nearby enemies and activate the altar to fight them again for Tribute. Review rewards before spending and consider deferring expensive offers.'],
+   ['Breach','Hợp với kỹ năng diện rộng. Dọn chỗ đứng và đường rút trước khi mở. Di chuyển theo mép vùng mở rộng, ưu tiên nhóm đông. Quay vào trong nếu bị ép sát tường.','Best with area damage. Clear an escape route before opening. Follow the expanding edge toward dense packs and move inward if trapped against terrain.'],
+   ['Expedition','Đọc từng Remnant trước khi chốt dây nổ. Bỏ qua miễn nhiễm loại sát thương chính của bạn. Chọn đường nổ đi qua phần thưởng hữu ích trước rồi đến các nhóm quái cần đào.','Read each Remnant before detonating. Skip immunity to your main damage type. Route explosives through helpful rewards before the packs you want to unearth.'],
+   ['Delirium','Phù hợp khi vừa chạy vừa dọn quái. Định hướng trước khi qua gương, bám theo sương và tránh quay lại nhặt đồ lẻ giữa lượt. Nếu thường xuyên tụt lại, thử bậc thấp hơn.','Plan a route before passing through the mirror. Clear while moving with the fog and avoid doubling back for minor drops mid-run. Drop a tier if you regularly fall behind.'],
+   ['Abyss','Dọn khu vực rồi bám theo vết nứt. Khi vết nứt dừng, tập trung sát thương vào nhóm quái xuất hiện. Giữ kỹ năng di chuyển để thoát vòng vây.','Clear nearby enemies and follow the fissure. When it stops, focus the emerging pack. Save a movement skill to escape if surrounded.']
+  ],441)
+  panel.append(link('https://mobalytics.gg/poe-2/guides/endgame-overview',t('Mobalytics · Cơ chế bản đồ','Mobalytics · Map mechanics')),link('https://pathofexile2.com/community/patch-notes',t('GGG · Kiểm tra thay đổi phiên bản','GGG · Check patch changes')))
+  return panel
+ }
  function atlas115(guide){
   const route=[
    [256,'Mở Atlas','Reveal the Atlas','Từ điểm xuất phát, nối đường đến Tower gần nhất để tìm pháo đài. Khi vào trong, rê chuột lên các bản đồ có biểu tượng xem phần thưởng điểm. Ghé những ô tiện đường trước.','Connect to the nearest Tower to reveal the fortress. Inside, inspect marked maps for passive rewards and take short detours first.'],
@@ -2985,7 +3022,7 @@
   warn.append(list,video(157))
   const points=el('details')
   points.append(el('summary',t('Ưu tiên điểm Atlas','Atlas point priorities')),lang('Tách riêng điểm cây chính, điểm từng cơ chế và điểm Master. Khi thiếu Waystone, xem Eons of Domination, Eons of Contamination và Eons of Escalation trước. Sau đó cân nhắc Shrine, Essence hoặc Strongbox. Chỉ tăng độ khó khi đã dọn ổn định.','Track main tree, mechanic and Master points separately. For Waystone sustain, review Eons of Domination, Eons of Contamination and Eons of Escalation first. Then consider Shrines, Essences or Strongboxes. Raise difficulty once clears are consistent.'),video(595))
-  section.append(progress,nav,body,status,warn,points)
+  section.append(progress,nav,body,status,warn,points,mapping116(video))
   return section
  }
  function cards(){

@@ -345,3 +345,5 @@ body:has(#guides:not([hidden])) nav{background:#171329;border-color:#36304d}
 .atlas115 input[type=checkbox]{width:20px;height:20px;accent-color:#e5bb73}
 .atlas115 details{border-top:1px solid #52442d;padding-top:10px}
 .atlas115 summary{cursor:pointer;color:#f3cd88}
+
+.mapping116,.risk116{display:grid;gap:10px;min-width:0}.mapping116 h4,.mapping116 h5{font-size:1rem;color:#f1cd8b;margin:14px 0 6px}.risk116{border-left:3px solid #e5bb73;padding:12px;background:#15160f}.mapping116 details a{display:inline-block;margin-top:12px}
