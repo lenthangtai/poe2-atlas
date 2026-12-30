@@ -341,14 +341,157 @@
   body.append(panel)
  }
 
+ // Match legacy grantedEffectId via the shared PoB gameId. Family artwork never changes gem mechanics.
+ const legacy113={
+  "Oisins Oath": [
+    "Oisin's Oath",
+    ""
+  ],
+  "AncestralCallThree": [
+    "Ancestral Call III",
+    ""
+  ],
+  "PersistenceThree": [
+    "Prolonged Duration III",
+    ""
+  ],
+  "Morrigans Insight": [
+    "Morrigan's Insight",
+    ""
+  ],
+  "Supportfasterattackplayer": [
+    "Rapid Attacks I",
+    "Martial Tempo"
+  ],
+  "Supportconcentratedeffectplayer": [
+    "Concentrated Area",
+    "Concentrated Effect"
+  ],
+  "Supportweaponelementaldamageplayer": [
+    "Elemental Armament I",
+    "Primal Armament"
+  ],
+  "Supportincreasedareaofeffectplayer": [
+    "Magnified Area I",
+    "Magnified Effect"
+  ],
+  "Supportslowerprojectilesplayer": [
+    "Heavy Projectiles I",
+    "Deceleration"
+  ],
+  "Supportmultipleprojectilesplayer": [
+    "Multishot I",
+    "Scattershot"
+  ],
+  "Supportimpetusplayer": [
+    "Boundless Energy I",
+    "Impetus"
+  ],
+  "Supportglaciationplayer": [
+    "Freeze",
+    "Glaciation"
+  ],
+  "Moredurationsupportplayer": [
+    "Prolonged Duration I",
+    "Persistence"
+  ],
+  "Supportinhibitorplayer": [
+    "Charge Inhibitor",
+    "Inhibitor"
+  ],
+  "Supportstripawayplayer": [
+    "Potent Exposure",
+    "Strip Away"
+  ],
+  "Supportchancetoshockplayer": [
+    "Shock",
+    "Conduction"
+  ],
+  "Supportcooldownreductionplayer": [
+    "Cooldown Recovery I",
+    "Ingenuity"
+  ],
+  "Supportmultiplechargesplayer": [
+    "Charge Profusion I",
+    "Profusion"
+  ],
+  "Lessdurationsupportplayer": [
+    "Compressed Duration I",
+    "Fast Forward"
+  ],
+  "Prolongeddurationsupportplayertwo": [
+    "Prolonged Duration II",
+    ""
+  ],
+  "Compresseddurationsupportplayertwo": [
+    "Compressed Duration II",
+    ""
+  ],
+  "Supportchancetobleedplayer": [
+    "Bleed I",
+    "Lacerate"
+  ],
+  "Supportoverpowerplayer": [
+    "Stun I",
+    "Overpower"
+  ]
+}
+ const family113={
+  "Projectile Acceleration I": "Projectile Acceleration",
+  "Remnant Potency I": "Remnant Potency",
+  "Ancestral Call III": "Ancestral Call I",
+  "Unleash 2": "Unleash",
+  "Living Lightning": "Living Lightning I",
+  "Remnant Potency II": "Remnant Potency",
+  "Prolonged Duration III": "Prolonged Duration I",
+  "Elemental Armament III": "Elemental Armament I",
+  "Projectile Acceleration III": "Projectile Acceleration",
+  "Accelerated Growth II": "Accelerated Growth",
+  "Nova Projectiles I": "Nova Projectiles",
+  "Rapid Attacks III": "Rapid Attacks I",
+  "Bidding III": "Bidding I",
+  "Durability": "Durability I",
+  "Jagged Ground I": "Jagged Ground",
+  "Fresh Clip II": "Fresh Clip",
+  "Upheaval I": "Upheaval",
+  "Pin I": "Pin",
+  "Thrill Of The Kill": "Thrill of the Kill I",
+  "Mark For Death": "Mark for Death I",
+  "Stun III": "Stun I",
+  "Brutality III": "Brutality I",
+  "Armour Break I": "Armour Break",
+  "Mark of Siphoning": "Mark of Siphoning I",
+  "Mark Of Siphoning": "Mark of Siphoning I",
+  "Ambrosia": "Ambrosia I",
+  "Rapid Casting III": "Rapid Casting I",
+  "Profanity I": "Profanity"
+}
+ function cleanGroups113(result){
+  function clean(groups){
+   for(const group of groups||[]){
+    while(group.length>1&&/^preview\d+-gem-x\s+\S+$/.test(group.at(-1)))group.pop()
+   }
+  }
+  for(const guide of result.items){
+   clean(guide.skills)
+   for(const phase of guide.phases||[]){
+    clean(phase.groups)
+    for(const step of phase.steps||[])clean(step.groups)
+   }
+   for(const stage of Object.values(guide.webStages||{}))clean(stage.groups)
+  }
+  return result
+ }
+ function support113(n){return legacy113[n]?.[0]||n}
  function skillName47(name){
   return /^Spectre(:|$)/.test(name)?'Bind Spectre':/^Companion(:|$)/.test(name)?'Tame Beast':name
  }
  function icon(name){
-  name=skillName47(name)
+  name=skillName47(support113(name))
   const a={...skillMap[name],art:skillMap[name]?.art??art43.art[name]},span=el('span',null,'gem28')
   span.title=name
-  const family={'AncestralCallThree':'Ancestral Call II','Remnant Potency I':'Remnant Potency','Remnant Potency II':'Remnant Potency','Unleash 2':'Unleash'}[name]
+  const family=family113[name]
+  if(family&&art43.ids[name]==null)span.title=name+' · '+t('Ảnh cùng nhóm','Family icon')+' · '+family
   const src=art43.imgs[art43.ids[name]??art43.ids[family]]
   if(src)span.style.backgroundImage='url('+src+')'
   else if(a?.image)span.style.backgroundImage='url('+a.image+')'
@@ -891,7 +1034,7 @@
     for(const g of linked){
      const details=el('details')
      details.append(el('summary',t('Ngọc gắn kèm','Linked gems')+' · '+(g.length-1)))
-     for(const gem of g.slice(1)){
+     for(const gem of g.slice(1).map(support113)){
       details.append(box('chip88',icon(gem),el('b',gem)))
       const info=skillInfo88(gem),pair=effects31[gem]
       if(pair)details.append(lang(...pair))
@@ -937,12 +1080,14 @@
   if(g.length>1){
    const links=el('details',null,'links31')
    const summary=el('summary',null,'sup28')
-   g.slice(1).forEach((name,j)=>summary.append(append(el('span',null,'support43'),icon(name),el('span',name+(range56(ranges?.[j+1])?' · '+range56(ranges[j+1]):'')+(levels?.[j+1]?' · Lv '+levels[j+1]:'')+(quality?.[j+1]?' · '+quality[j+1]+'%':'')))))
+   g.slice(1).map(support113).forEach((name,j)=>summary.append(append(el('span',null,'support43'),icon(name),el('span',name+(range56(ranges?.[j+1])?' · '+range56(ranges[j+1]):'')+(levels?.[j+1]?' · Lv '+levels[j+1]:'')+(quality?.[j+1]?' · '+quality[j+1]+'%':'')))))
    links.append(summary)
-   for(const name of g.slice(1)){
+   for(const raw of g.slice(1)){
+    const name=support113(raw),previous=legacy113[raw]?.[1]
     const active=skillMap[name],effect=effects31[name]
     const kind=effect?t('Ngọc hỗ trợ','Support gem'):active?t('Kỹ năng gắn kèm','Linked skill'):t('Ngọc gắn kèm','Linked gem')
     const row=box('linked31',icon(name),el('small',kind),el('b',name))
+    if(previous)row.append(el('small',t('Tên cũ','Former name')+' · '+previous+' · '+t('Hiệu ứng và giá theo tên hiện tại','Effect and price use the current name')))
     row.append(priceTag49(name))
     if(effect)row.append(lang(...effect))
     else if(active)row.append(lang(active.vi,active.en))
@@ -1100,10 +1245,10 @@
   const web=preview?.web
   const arr=preview?.steps48?steps48(x):x.planner?x.phases.map((_,i)=>maxPhase46(x,i)):web?Object.values(x.webStages):sample?paths44.map((_,i)=>({name:'Atlas · '+t('Hồi ','Act ')+(i+1),groups:i===0?x.skills:[],nodes:paths44.slice(0,i+1).flat()})):chosen?x.phases:[{name:t('Bảng ngọc công khai','Public gems'),groups:x.skills}]
   const phases=arr.map(a=>{
-   const groups=a.groups.map(g=>g.join(' + '))
+   const groups=a.groups.map(g=>g.map(support113).join(' + '))
    const note=[(x.provider||'Mobalytics')+' · '+x.author+' · '+(chosen?x.exported:x.date),x.title,x.url,
     web?[a.url,...a.groups.map((g,i)=>g[0]+(a.levels[i]?' · '+a.levels[i]:'')+(a.weapons?.[i]?' · Set '+a.weapons[i]:''))].join('\n'):sample?t('Điểm mẫu Atlas, không phải điểm tác giả. Chỉ Hồi 1 có bảng ngọc đã xác minh.','Atlas example, not the author allocation. Only Act 1 has verified gems.'):chosen?t('Dữ liệu từ tệp xuất, kiểm tra giới hạn cấp và lựa chọn trang bị.','Export snapshot. Verify level ranges and gear options.'):t('Chỉ có nhóm kỹ năng công khai. Chưa nhập trang bị và cây passive.','Public skill groups only. No gear or passive tree imported.'),
-    ...(x.planner?[x.planner,t('Bộ đồ','Gear')+' · '+(a.set?.name||'—'),t('Cây','Tree')+' · '+(a.tree?.name||'—'),...a.groups.map((g,j)=>g.map((name,k)=>name+' '+(a.levels[j]?.[k]||'')+(a.quality[j]?.[k]?' / '+a.quality[j][k]+'%':'')).join(' + '))]:[]),
+    ...(x.planner?[x.planner,t('Bộ đồ','Gear')+' · '+(a.set?.name||'—'),t('Cây','Tree')+' · '+(a.tree?.name||'—'),...a.groups.map((g,j)=>g.map((name,k)=>support113(name)+' '+(a.levels[j]?.[k]||'')+(a.quality[j]?.[k]?' / '+a.quality[j][k]+'%':'')).join(' + '))]:[]),
     ...(chosen&&!x.planner&&a.level===1&&!/^lvl\s*1\b/i.test(a.name)?[t('Tác giả chưa ghi cấp nhân vật. Hãy điều chỉnh cấp 1 mặc định theo nhân vật của bạn.','Character level unspecified. Replace the level 1 default with your current level.')]:[]),
     ...groups.slice(SKILLS.length).map(v=>'+ '+v),...Object.entries(a.details||{}).map(([k,v])=>k+'\n'+v.join('\n'))].join('\n')
    const data={...blank(),class:a.class||x.class,branch:a.branch||x.branch,level:a.level||1,skills:Object.fromEntries(groups.slice(0,SKILLS.length).map((v,i)=>[String(i+1),v.slice(0,300)])),gear:a.gear||{},nodes:a.nodes||[],weaponNodes:a.weaponNodes||{},note:note.slice(0,10000),link:x.url}
@@ -2245,7 +2390,7 @@
       }
       delta.append(section)
      }
-     const groups=a=>a.groups.map(g=>g.join(' + '))
+     const groups=a=>a.groups.map(g=>g.map(support113).join(' + '))
      for(const [label,a,b] of [[t('Nhóm ngọc mới','New gem links'),p,prior],[t('Nhóm ngọc cũ','Previous gem links'),prior,p]]){
       const other=new Set(groups(b)),lines=groups(a).filter(g=>!other.has(g))
       if(lines.length)delta.append(el('b',label),...lines.map(g=>el('div',g)))
@@ -2576,7 +2721,7 @@
      const res=await fetch('/api/guide-export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:x.url,data:btoa(chunks.join('')),zip:/[.]zip$/i.test(file.name)})})
      if(!res.ok)throw Error()
      const result=await res.json()
-     feed=await get('guides28')
+     feed=cleanGroups113(await get('guides28'))
      const guide=feed.items.find(g=>g.url===x.url)
      selectedPhase.set(x.url,guide.phases.findIndex(a=>a.name===result.first))
      paint()
@@ -2846,7 +2991,7 @@
   try{
    const result=await get('guides28',force?{reload:1}:{})
    if(!feed){const [res,art]=await Promise.all([fetch('/skills26.json'),fetch('/buildArt43.json').then(r=>r.json()).catch(()=>null)]);if(art)art43=art;skillMap=Object.fromEntries((await res.json()).map(x=>[x.name,x]))}
-   if(force||feed?.revision!==result.revision){feed=result;paint()}
+   if(force||feed?.revision!==result.revision){feed=cleanGroups113(result);paint()}
   }catch(e){say(e.message);if(!feed)root.replaceChildren(btn(t('Tải lại','Retry'),()=>load(true)))}
   finally{loading=false}
  }
@@ -3804,5 +3949,17 @@ const effects31={
  "Projectile Acceleration": [
   "Tăng tốc độ bay của đạn do kỹ năng phóng ra.",
   "Supports Projectile Skills, making those Projectiles travel faster."
+ ],
+ "Heavy Projectiles I": [
+  "Đạn bay chậm hơn nhưng gây nhiều sát thương hơn.",
+  "Supports Projectile Skills, making those Projectiles travel more slowly but deal more damage."
+ ],
+ "Bleed I": [
+  "Đòn đánh trúng có cơ hội khiến mục tiêu chảy máu.",
+  "Supports any Skill that Hits, giving it a chance to inflict Bleeding."
+ ],
+ "Charge Inhibitor": [
+  "Khi bạn có điểm tích lũy (Charge), kỹ năng do bạn dùng hoặc kích hoạt gây thêm sát thương và không thể tiêu điểm. Không dùng với kỹ năng bắt buộc phải có điểm để thi triển.",
+  "Supports any Skill you use or Trigger yourself, causing it to deal more Damage if you have a Charge but prevents it from consuming Charges. Cannot Support Skills which require Charges to be used."
  ]
 }
