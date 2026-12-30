@@ -2923,6 +2923,7 @@
    }
    article.append(section)
   }
+  article.append(atlas115(x))
   jumps.className='toc75'
   jumps.append(el('strong',t('Mục lục','Table of contents')))
   const heads=[...article.querySelectorAll('h3')]
@@ -2942,6 +2943,50 @@
   root.watch75=new IntersectionObserver(refresh75,{rootMargin:'0px 0px -66% 0px'})
   heads.forEach(h=>root.watch75.observe(h))
   refresh75()
+ }
+ function atlas115(guide){
+  const route=[
+   [256,'Mở Atlas','Reveal the Atlas','Từ điểm xuất phát, nối đường đến Tower gần nhất để tìm pháo đài. Khi vào trong, rê chuột lên các bản đồ có biểu tượng xem phần thưởng điểm. Ghé những ô tiện đường trước.','Connect to the nearest Tower to reveal the fortress. Inside, inspect marked maps for passive rewards and take short detours first.'],
+   [268,'Waystone','Waystones','Dùng đá bậc thấp để nối đường. Giữ viên bậc cao cho bản đồ có trùm mạnh mà bạn đủ sức hạ. Nếu thiếu đá, kiểm tra cửa hàng Doryani hoặc ghép ba viên cùng bậc tại bàn tái rèn. Đọc các dòng gây bất lợi trước khi mở bản đồ.','Use low tiers for travel. Reserve higher tiers for powerful bosses you can reliably defeat. Check Doryani’s stock or reforge three stones of the same tier when running low. Review dangerous modifiers before opening.'],
+   [331,'Arbiter of Ash','Arbiter of Ash','Nhận nhiệm vụ tại Burning Monolith ở giữa pháo đài. Đi qua hai cổng phía Đông và Tây, lấy mảnh trong từng Enigma Chamber rồi quay lại Monolith. Kiểm tra yêu cầu bậc đá ở từng cổng.','Start at the central Burning Monolith. Take the east and west gateways, collect a fragment in each Enigma Chamber and return to the Monolith. Check each gateway’s tier requirement.'],
+   [384,'Arbiter of Divinity','Arbiter of Divinity','Vào khu trung tâm, hoàn thành The Patriarch Halls và The Matriarch Halls rồi đánh Arbiter of Divinity. Trước khi vào hai Halls, kiểm tra kháng, bình hồi phục và thử sát thương đơn mục tiêu ở bản đồ thường.','Clear The Patriarch Halls and The Matriarch Halls in the central area before fighting the Arbiter of Divinity. Check resistances, flasks and single-target damage on a regular map first.'],
+   [410,'Chinh phục','Conquerors','Đến The Last Bastion, chọn phe, chiếm ba pháo đài rồi hạ trùm. Kiểm tra thưởng độ hiếm trên giao diện phe. Có thể dựng căn cứ sớm để tích quân nhu trong lúc tiếp tục tuyến chính.','Choose a faction at The Last Bastion, capture three fortresses and defeat the boss. Inspect the faction’s rarity bonus. You can establish a base early to stockpile supplies during the main route.'],
+   [441,'Chọn cách farm','Farming','Thử một hoặc hai cơ chế. Nếu dọn quái chậm, thử Abyss hoặc Ritual ở bậc an toàn. Khi đã xử lý được đám đông, thử Breach rồi Delirium. Với Expedition, đọc từng dòng miễn nhiễm trước khi đặt thuốc nổ. So sánh số lần chết, thời gian và đồ thu được sau vài lượt.','Start with one or two mechanics. Try Abyss or Ritual at a safe tier if clear speed is low. Test Breach and then Delirium once you can handle crowds. In Expedition, check immunities before placing explosives. Compare deaths, time and loot over several runs.'],
+   [492,'Bậc thầy Atlas','Atlas Masters','Tìm trại phía Tây Nam để nhận mục tiêu của Hilda. Với Doryani, tìm Corrupted Nexus. Với Jado, kiểm tra nhiệm vụ bản đồ dị thường. Chọn Doryani khi mở rộng Atlas, Jado khi săn bản đồ dị thường hoặc Hilda khi phối nhiều loại Tablet.','Check the southwestern camp for Hilda’s objectives, Corrupted Nexus for Doryani and unique map objectives for Jado. Try Doryani for exploration, Jado for unique maps or Hilda for mixed Tablets.']
+  ]
+  const video=(sec)=>link('https://www.youtube.com/watch?v=H7oIDPyNSmw&t='+sec+'s','ThienDi Gaming · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'))
+  const section=box('atlas115',el('h3',t('Bản đồ cuối game','Endgame maps')),el('small',t('Atlas 1.0 · Lộ trình tham khảo chung, lưu theo build trên trình duyệt này','Atlas 1.0 · General route saved per build in this browser')),video(142))
+  const key='atlas-route-1:'+guide.url
+  let done=Array(7).fill(false)
+  try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved)&&saved.length===7)done=saved.map(v=>v===true)}catch{}
+  const nav=box('actions'),body=box('route115'),progress=el('strong'),status=el('small')
+  status.setAttribute('role','status')
+  function refresh(){
+   progress.textContent=done.filter(Boolean).length+' / 7'
+   Array.from(nav.children).forEach((b,i)=>b.textContent=(done[i]?'✓ ':'')+(i+1)+'. '+t(route[i][1],route[i][2]))
+  }
+  function show(i){
+   const [sec,vi,en,a,b]=route[i]
+   Array.from(nav.children).forEach((tab,k)=>tab.setAttribute('aria-pressed',String(k===i)))
+   const check=el('input');check.type='checkbox';check.checked=done[i]
+   check.onchange=()=>{
+    done[i]=check.checked;refresh()
+    try{localStorage.setItem(key,JSON.stringify(done));status.textContent=''}catch{status.textContent=t('Không lưu được trên máy','Local save failed')}
+   }
+   const label=el('label');label.append(check,document.createTextNode(t(' Đã hoàn thành',' Completed')))
+   body.replaceChildren(el('h4',t(vi,en)),lang(a,b),video(sec),label)
+  }
+  route.forEach((_,i)=>nav.append(btn('',()=>show(i))))
+  refresh();show(Math.max(0,done.indexOf(false)))
+  const warn=el('details')
+  warn.append(el('summary',t('6 bản đồ cần chuẩn bị trước khi vào','6 maps to prepare for')),lang('Theo video, nếu chết bạn có thể mất lượt ở các bản đồ sau. Kiểm tra cảnh báo trên giao diện trước khi mở.','The guide warns that dying can cost the attempt on these maps. Check the in-game warning before opening.'))
+  const list=el('ul')
+  for(const n of ['The Patriarch Halls','The Matriarch Halls','The Jade Isles','Sacred Reservoir','Derelict Mansion','Sealed Vault'])list.append(el('li',n))
+  warn.append(list,video(157))
+  const points=el('details')
+  points.append(el('summary',t('Ưu tiên điểm Atlas','Atlas point priorities')),lang('Tách riêng điểm cây chính, điểm từng cơ chế và điểm Master. Khi thiếu Waystone, xem Eons of Domination, Eons of Contamination và Eons of Escalation trước. Sau đó cân nhắc Shrine, Essence hoặc Strongbox. Chỉ tăng độ khó khi đã dọn ổn định.','Track main tree, mechanic and Master points separately. For Waystone sustain, review Eons of Domination, Eons of Contamination and Eons of Escalation first. Then consider Shrines, Essences or Strongboxes. Raise difficulty once clears are consistent.'),video(595))
+  section.append(progress,nav,body,status,warn,points)
+  return section
  }
  function cards(){
   const target=byId('results28'),rows=feed.items.filter(x=>(!filter||x.class===filter)&&(!branch||x.branch===branch||x.phases?.some(p=>p.branch===branch))&&(!mode||({noTree:!allocated51(x),moTree:!x.planner&&allocated51(x),allocated:allocated51(x),maxroll:x.planner,moba:!x.planner,linked:x.webStages,start:x.starter,end:x.endgame,export:x.phases,guide:x.facts?.notes?.length,gear:x.phases||x.facts?.slots?.length,quests:x.quests36?.length,archive:feed.archives?.[x.url],covered65:complete65(x),patch:/^1[.]0(?:[. ]|$)/.test(patch65(x))})[mode])&&match(q,[x.title,x.vi,x.class,x.branch,x.author,patch65(x),x.provider||"Mobalytics",...Object.values(x.webStages||{}).flatMap(v=>[...v.groups.flat(),...Object.values(v.gear||{})]),x.planner?x.phases.flatMap(p=>[p.name,...p.steps.flatMap(v=>[v.name,...v.groups.flat()])]).join(" "):"",...x.variants.flatMap(v=>[v,phaseVi38(v)]),...x.skills.flat(),...(x.planner?[]:(x.phases||[]).flatMap(a=>[a.name,...a.groups.flat(),...Object.values(a.gear||{})])),...x.skills.map(g=>skillMap[g[0]]?.vi||''),...(x.facts?.notes||[]).flat(),...(x.gear||[])].join(' ')))

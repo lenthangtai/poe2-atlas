@@ -335,3 +335,13 @@ body:has(#guides:not([hidden])) nav{background:#171329;border-color:#36304d}
 .craft109 .material109{display:flex;align-items:center;gap:.6rem;background:#10150f;padding:.55rem;border-radius:5px}
 .material109 img{flex:none;object-fit:contain}
 .craft109 .material109 b{color:#debb7e}
+
+.atlas115{display:grid;gap:12px;margin-block:24px;min-width:0;overflow-wrap:anywhere}
+.atlas115 .actions{display:flex;gap:6px;flex-wrap:wrap}
+.atlas115 button[aria-pressed=true]{background:#e5bb73;color:#17150f}
+.atlas115 .route115{display:grid;gap:12px;background:#15160f;border:1px solid #655036;padding:16px;border-radius:8px;min-width:0}
+.atlas115 .route115 h4{margin:0;color:#f3cd88}
+.atlas115 label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.atlas115 input[type=checkbox]{width:20px;height:20px;accent-color:#e5bb73}
+.atlas115 details{border-top:1px solid #52442d;padding-top:10px}
+.atlas115 summary{cursor:pointer;color:#f3cd88}
