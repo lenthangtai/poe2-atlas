@@ -436,6 +436,7 @@
     "Overpower"
   ]
 }
+ const oldArt114={"Blind II": "Blinding Potency", "Inexorable Critical II": "Avowed Inexorable Critical", "Overcharge": "Overamplification", "Blind I": "Surprise Attack", "Cold Penetration": "Elemental Penetration", "Ambush": "Find Weakness", "Inexorable Critical I": "Inexorable Critical", "Lightning Penetration": "Elemental Penetration", "Rupture": "Compound Fracture"}
  const family113={
   "Projectile Acceleration I": "Projectile Acceleration",
   "Remnant Potency I": "Remnant Potency",
@@ -490,7 +491,7 @@
   name=skillName47(support113(name))
   const a={...skillMap[name],art:skillMap[name]?.art??art43.art[name]},span=el('span',null,'gem28')
   span.title=name
-  const family=family113[name]
+  const family=family113[name]||oldArt114[name]
   if(family&&art43.ids[name]==null)span.title=name+' · '+t('Ảnh cùng nhóm','Family icon')+' · '+family
   const src=art43.imgs[art43.ids[name]??art43.ids[family]]
   if(src)span.style.backgroundImage='url('+src+')'
@@ -1085,8 +1086,9 @@
    for(const raw of g.slice(1)){
     const name=support113(raw),previous=legacy113[raw]?.[1]
     const active=skillMap[name],effect=effects31[name]
-    const kind=effect?t('Ngọc hỗ trợ','Support gem'):active?t('Kỹ năng gắn kèm','Linked skill'):t('Ngọc gắn kèm','Linked gem')
+    const kind=name==='Hypothermia'?t('Kỹ năng gắn kèm','Linked skill'):effect?t('Ngọc hỗ trợ','Support gem'):active?t('Kỹ năng gắn kèm','Linked skill'):t('Ngọc gắn kèm','Linked gem')
     const row=box('linked31',icon(name),el('small',kind),el('b',name))
+    if(oldArt114[name])row.append(el('small',t('Hiệu ứng bản cũ · Ảnh cùng mã ở bản mới','Legacy effect · Current icon for the same ID')+' · '+oldArt114[name]))
     if(previous)row.append(el('small',t('Tên cũ','Former name')+' · '+previous+' · '+t('Hiệu ứng và giá theo tên hiện tại','Effect and price use the current name')))
     row.append(priceTag49(name))
     if(effect)row.append(lang(...effect))
@@ -3961,5 +3963,61 @@ const effects31={
  "Charge Inhibitor": [
   "Khi bạn có điểm tích lũy (Charge), kỹ năng do bạn dùng hoặc kích hoạt gây thêm sát thương và không thể tiêu điểm. Không dùng với kỹ năng bắt buộc phải có điểm để thi triển.",
   "Supports any Skill you use or Trigger yourself, causing it to deal more Damage if you have a Charge but prevents it from consuming Charges. Cannot Support Skills which require Charges to be used."
+ ],
+ "Oisin's Oath": [
+  "Hút năng lượng dựa trên sát thương nguyên tố của đòn đánh trúng thay cho sát thương vật lý.",
+  "Supports any Skill that Hits, causing it to Leech Mana based on Elemental damage instead of Physical damage."
+ ],
+ "Blind II": [
+  "Đòn đánh trúng gây mù với hiệu lực cao hơn.",
+  "Supports any skill that Hits enemies, causing them to Blind on Hit with increased effect."
+ ],
+ "Inexorable Critical II": [
+  "Kỹ năng do bạn tự dùng tích dần xác suất chí mạng theo thời gian, nhưng phần sát thương cộng thêm khi chí mạng cũng giảm dần.",
+  "Supports any skill you use yourself that Hits enemies, causing it to accumulate Critical Hit chance over time, but also reduce your Critical Damage Bonus."
+ ],
+ "Overcharge": [
+  "Tăng hiệu lực của sốc do kỹ năng gây ra. Bạn cũng bị phản lại hiệu ứng sốc đó.",
+  "Supports any skill that Hits enemies, making its Shocks more effective but reflecting them back to you as well."
+ ],
+ "Morrigan's Insight": [
+  "Đánh trúng địch đang đóng băng để tiêu thụ trạng thái này, gây thêm 50% sát thương và kích hoạt Nature’s Exchange. Dùng kỹ năng khác để tích đóng băng. Không gắn vào kỹ năng vốn đã tiêu thụ đóng băng.",
+  "Consume Freeze on hit for 50% more damage and trigger Nature’s Exchange. Use another skill to build Freeze. Excludes skills that already consume Freeze."
+ ],
+ "Blind I": [
+  "Đòn đánh trúng khiến mục tiêu bị mù.",
+  "Supports any skill that Hits enemies, causing them to Blind on Hit."
+ ],
+ "Fire Penetration II": [
+  "Đòn đánh trúng bỏ qua kháng lửa của mục tiêu.",
+  "Supports any skill that Hits enemies, making those Hits ignore enemy Fire resistance."
+ ],
+ "Cold Penetration": [
+  "Đòn đánh trúng xuyên một phần kháng lạnh của mục tiêu.",
+  "Supports any skill that Hits enemies, making those Hits Penetrate enemy Cold resistance."
+ ],
+ "Ambush": [
+  "Tăng xác suất chí mạng khi đánh trúng mục tiêu còn đầy máu. Tận dụng ở đòn mở đầu.",
+  "Supports any skill that Hits enemies, making it more likely to Critically Hit enemies on full life."
+ ],
+ "Font Of Rage": [
+  "Cột vật tổ tạo vùng Font of Rage, giúp đồng minh đứng bên trong nhận Nộ.",
+  "Totems create a Font of Rage that grants Rage to allies standing inside it."
+ ],
+ "Hypothermia": [
+  "Sau một khoảng trễ, lời nguyền làm giảm kháng lạnh của các mục tiêu trong vùng. Dùng trước khi gây sát thương lạnh.",
+  "After a delay, curse enemies in the area to reduce Cold Resistance. Apply before dealing cold damage."
+ ],
+ "Inexorable Critical I": [
+  "Kỹ năng đánh trúng do bạn tự dùng tích dần xác suất chí mạng theo thời gian.",
+  "Supports any skill you use yourself that Hits enemies, causing it to accumulate Critical Hit chance over time."
+ ],
+ "Lightning Penetration": [
+  "Đòn đánh trúng xuyên một phần kháng sét của mục tiêu.",
+  "Supports any skill that Hits enemies, making those Hits Penetrate enemy Lightning resistance."
+ ],
+ "Rupture": [
+  "Đánh trúng mục tiêu đang bị choáng nặng để làm trầm trọng thêm tình trạng chảy máu.",
+  "Supports skills that Hit Enemies. Supported skills Aggravate Bleeding on Hitting Heavily Stunned Enemies."
  ]
 }
