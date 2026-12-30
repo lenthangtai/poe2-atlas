@@ -3608,5 +3608,201 @@ const effects31={
  "Second Wind I": [
   "Kỹ năng không tức thời do bạn tự dùng có thêm lượt sử dụng trước khi phải chờ hồi chiêu.",
   "Adds stored uses to non-instant cooldown skills you use yourself."
+ ],
+ "Ricochet II": [
+  "Đạn có cơ hội nảy sang mục tiêu khi va vào địa hình. Bắn gần tường để tận dụng hiệu ứng.",
+  "Supports any Skill which creates Projectiles, giving those Projectiles a chance to Chain when impacting terrain."
+ ],
+ "Ricochet I": [
+  "Đạn có cơ hội nảy sang mục tiêu khi va vào địa hình. Bắn gần tường để tận dụng hiệu ứng.",
+  "Supports any Skill which creates Projectiles, giving those Projectiles a chance to Chain when impacting terrain."
+ ],
+ "Slow Potency": [
+  "Tăng mức làm chậm mà kỹ năng gây ra.",
+  "Supports any Skill, causing Slows it inflicts to be more powerful."
+ ],
+ "Tecrod's Revenge": [
+  "Khi chịu sát thương chí tử, lính có khả năng hồi sinh nhận Soul Eater và tăng tốc đột ngột. Chúng tiếp tục chiến đấu thêm một lúc rồi mới chết.",
+  "Supports Skills that create Reviving Minions, causing those Minions to fight on when they are fatally wounded, gaining Soul Eater and a burst of speed then dying after a short delay."
+ ],
+ "Mark of Siphoning I": [
+  "Đánh dấu địch trước, sau đó dùng đòn tấn công đánh trúng mục tiêu để hút năng lượng về cho bạn.",
+  "Supports Mark Skills, causing targets they Mark to Leech Mana to you when you Hit them with Attacks."
+ ],
+ "Retreat I": [
+  "Trong 8 giây sau khi bạn đánh trúng và gây sát thương cận chiến, đạn của kỹ năng này gây thêm sát thương. Bản thân kỹ năng này không thể gây sát thương cận chiến.",
+  "Supports Skills which create Projectiles. Supported Skills deal more damage with Projectiles if you have struck with a damaging Melee Hit in the last eight seconds, but cannot themselves deal Melee damage."
+ ],
+ "Retreat II": [
+  "Trong 8 giây sau khi bạn đánh trúng và gây sát thương cận chiến, đạn của kỹ năng này gây thêm sát thương. Bản thân kỹ năng này không thể gây sát thương cận chiến.",
+  "Supports Skills which create Projectiles. Supported Skills deal more damage with Projectiles if you have struck with a damaging Melee Hit in the last eight seconds, but cannot themselves deal Melee damage."
+ ],
+ "Sacrificial Offering": [
+  "Kỹ năng hiến tế (Offering) tiêu hao một phần máu của bạn để tăng mạnh sát thương và hiệu lực của các hiệu ứng có lợi.",
+  "Supports Offering Skills, causing them to Sacrifice a portion of your life, but deal much more damage and grant more powerful Buffs."
+ ],
+ "Armour Explosion": [
+  "Đòn tấn công hoặc tiếng hét đánh trúng sẽ kích hoạt vụ nổ lửa khi phá hoàn toàn giáp của địch.",
+  "Supports Attacks and Warcries that Hit, causing them to Trigger a Fiery Explosion when they Fully Break an enemy's Armour."
+ ],
+ "Vampirism": [
+  "Cứ vài giây, đòn đánh trực tiếp (Strike) do bạn tự dùng nhận hiệu ứng Vampiric Boost mạnh. Không áp dụng cho lính.",
+  "Supports Strikes you use yourself, providing a powerful Vampiric Boost every few seconds. Cannot Support Skills used by Minions."
+ ],
+ "Corrosion": [
+  "Độc do kỹ năng đánh trúng gây ra cũng phá giáp mục tiêu. Không dùng với kỹ năng tiêu thụ trạng thái giáp bị phá hoàn toàn.",
+  "Supports any Skill that Hits, causing Poison it applies to also Break target Armour. Cannot Support Skills that Consume Fully Broken Armour."
+ ],
+ "Pin": [
+  "Sát thương vật lý từ đòn đánh trúng có thể ghim chân địch (Pin). Kỹ năng mất khả năng gây choáng.",
+  "Supports any Skill that Hits, allowing its Physical damage to Pin targets but making it unable to Stun."
+ ],
+ "Frantic Rapid Attacks": [
+  "Tăng tốc độ tấn công, đổi lại sát thương mỗi đòn giảm.",
+  "Supports Attacks, causing them to Attack faster at the cost of damage."
+ ],
+ "Dialla's Desire": [
+  "Tăng cấp và chất lượng kỹ năng, đồng thời giảm chi phí sử dụng và lượng tài nguyên phải giữ chỗ. Chỉ dùng cho kỹ năng có cấp độ.",
+  "Supports any Skill which has levels, increasing the level and Quality, while reducing the cost and Reservation."
+ ],
+ "Holy Descent": [
+  "Khi bạn tự dùng kỹ năng nhảy lên không, điểm tiếp đất sẽ tạo vùng đất thánh (Consecrated Ground).",
+  "Supports Skills you use yourself that leap into the air, causing them to create Consecrated Ground when you land."
+ ],
+ "Wildshards II": [
+  "Phép bắn đạn có cơ hội phóng thêm nhiều viên đạn theo vòng tròn.",
+  "Supports Projectile Spells. Supported Spells have a chance to fire many additional Projectiles in a circle."
+ ],
+ "Wildshards I": [
+  "Phép bắn đạn có cơ hội phóng thêm nhiều viên đạn theo vòng tròn.",
+  "Supports Projectile Spells. Supported Spells have a chance to fire many additional Projectiles in a circle."
+ ],
+ "Rakiata's Flow": [
+  "Khi tính sát thương của đòn đánh trúng, kỹ năng đảo dấu kháng nguyên tố của địch. Ví dụ, 30% kháng được tính thành −30% và ngược lại.",
+  "Supports Skills that Hit, causing those Hits to treat target Elemental Resistances as inverted."
+ ],
+ "Culmination II": [
+  "Dùng các đòn cận chiến khác đánh trúng để tích Combo. Khi bạn tự dùng kỹ năng cận chiến này, Combo trở về 0 và càng nhiều điểm trước đó thì sát thương càng cao. Không dùng cho kỹ năng vốn đã tích Combo.",
+  "Supports Melee Attack Skills you use yourself that Hit. Supported Skills gain Combo when you successfully Strike targets with other Melee Attacks. Supported Skills reset their Combo on use, dealing more damage the higher Combo you had on use. Cannot Support Skills which already gain Combo."
+ ],
+ "Culmination I": [
+  "Dùng các đòn cận chiến khác đánh trúng để tích Combo. Khi bạn tự dùng kỹ năng cận chiến này, Combo trở về 0 và càng nhiều điểm trước đó thì sát thương càng cao. Không dùng cho kỹ năng vốn đã tích Combo.",
+  "Supports Melee Attack Skills you use yourself that Hit. Supported Skills gain Combo when you successfully Strike targets with other Melee Attacks. Supported Skills reset their Combo on use, dealing more damage the higher Combo you had on use. Cannot Support Skills which already gain Combo."
+ ],
+ "Withering Touch": [
+  "Mỗi lần đánh trúng có cơ hội gây hiệu ứng Wither lên mục tiêu.",
+  "Supports any Skill that Hits, giving it a chance to Wither targets on Hit."
+ ],
+ "Reprieve": [
+  "Khi bạn tự dùng kỹ năng, các mục tiêu gần đó bị làm chậm trong chốc lát.",
+  "Supports Skills you use yourself, causing nearby targets to be briefly Slowed on Skill use."
+ ],
+ "Beguiling Shades": [
+  "Khi bạn sắp bị phát hiện trong lúc ẩn thân, kỹ năng hy sinh bóng (Shade) gần nhất để bạn tiếp tục ẩn mình trong chốc lát. Có thể lặp lại nhiều lần.",
+  "Supports Skills which can put you into Stealth, causing them to sacrifice your nearest Shade when you are about to be detected to avoid detection for a short time. This can occur multiple times."
+ ],
+ "Blindside": [
+  "Tăng cả xác suất lẫn sát thương chí mạng khi đánh trúng địch bị mù. Kỹ năng này không thể gây mù nên hãy dùng nguồn khác để gây mù trước.",
+  "Supports any Skill that Hits. Supported Skills are more likely to Critically Hit Blinded targets, and deal more damage with Critical Hits against Blinded targets, but cannot themselves inflict Blind."
+ ],
+ "Short Fuse II": [
+  "Kỹ năng có độ trễ trước khi phát nổ sẽ nổ sớm hơn nhiều, đổi lại sát thương giảm.",
+  "Supports Skills which Detonate after a delay, massively shortening the time before Detonation at the cost of damage."
+ ],
+ "Persistent Ground II": [
+  "Vùng hiệu ứng trên mặt đất tồn tại lâu hơn nhiều và chỉ biến mất khi hết thời hạn.",
+  "Supports Skills which create Ground Surfaces, causing created Surfaces to last much longer and only end when their duration expires."
+ ],
+ "Eroding Sands": [
+  "Đĩa cát (Sand Disk) do kỹ năng tạo ra sẽ phá giáp mỗi khi đánh trúng.",
+  "Supports Skills which create Sand Disks, causing those Sand Disks to Break Armour on Hit."
+ ],
+ "Chain III": [
+  "Tăng số lần nảy sang mục tiêu khác cho kỹ năng bắn đạn hoặc kỹ năng có cơ chế nảy (Chain).",
+  "Supports Projectile Skills and any other Skills that Chain, causing them to Chain additional times."
+ ],
+ "Chain II": [
+  "Tăng số lần nảy sang mục tiêu khác cho kỹ năng bắn đạn hoặc kỹ năng có cơ chế nảy (Chain).",
+  "Supports Projectile Skills and any other Skills that Chain, causing them to Chain additional times."
+ ],
+ "Chain I": [
+  "Tăng số lần nảy sang mục tiêu khác cho kỹ năng bắn đạn hoặc kỹ năng có cơ chế nảy (Chain).",
+  "Supports Projectile Skills and any other Skills that Chain, causing them to Chain additional times."
+ ],
+ "Execute II": [
+  "Đòn đánh trúng gây thêm sát thương lên mục tiêu đang ở trạng thái ít máu (Low Life).",
+  "Supports any Skill that Hits, causing it to deal more damage against targets on Low Life."
+ ],
+ "Execute I": [
+  "Đòn đánh trúng gây thêm sát thương lên mục tiêu đang ở trạng thái ít máu (Low Life).",
+  "Supports any Skill that Hits, causing it to deal more damage against targets on Low Life."
+ ],
+ "Minion Splash II": [
+  "Tăng vùng tác dụng của lính dùng đòn Strike. Đòn đánh của chúng gây sát thương lan sang các mục tiêu xung quanh.",
+  "Supports Skills which create Minions which Strike, increasing their Area of Effect and causing those Minions' Strikes to have Melee Splash."
+ ],
+ "Energy Retention": [
+  "Mỗi khi kỹ năng Meta kích hoạt kỹ năng khác, có cơ hội hoàn lại một phần điểm tích lũy (Energy) vừa tiêu hao.",
+  "Supports Meta Skills. Supported Skills gain a chance to refund a portion of Energy used when Triggering other Skills."
+ ],
+ "Crescendo II": [
+  "Với chuỗi đòn Strike có đòn kết thúc, bạn có thể dùng đòn cuối hai lần liên tiếp. Các đòn trước đó cũng đánh nhanh hơn.",
+  "Supports Strikes that perform a Final Strike at the end of a combination of attacks, allowing you to use the Final Strike twice in succession, and causing Non-Final Strike Attacks to be faster."
+ ],
+ "Steadfast II": [
+  "Trong lúc bạn tự vận kỹ năng, ngưỡng chịu choáng và ngưỡng chịu trạng thái bất lợi đều tăng.",
+  "Supports Channelling Skills you use yourself, granting you higher Stun Threshold and Ailment Threshold while Channelling them."
+ ],
+ "Bhatair's Vengeance": [
+  "Khi đòn tấn công hoặc tiếng hét do bạn dùng hoặc kích hoạt đánh trúng và đóng băng địch, bạn cùng đồng minh được truyền sức mạnh băng trong thời gian ngắn.",
+  "Supports Attacks and Warcries you use or Trigger yourself that Hit. Freezing a target with Supported Skills infuses you and your allies with Cold for a short time."
+ ],
+ "Khatal's Rejuvenation": [
+  "Nhặt tàn dư (Remnant) do kỹ năng tạo ra để nhận hiệu ứng Khatal’s Rejuvenation.",
+  "Supports Skills that generate Remnants. Picking up Remnants from Supported Skills grants Khatal's Rejuvenation."
+ ],
+ "Mark for Death II": [
+  "Đánh dấu mục tiêu trước để tăng hiệu quả phá giáp lên mục tiêu đó trong thời gian dấu ấn còn hiệu lực.",
+  "Supports Mark Skills. Armour Break applied to targets affected by Supported Marks is more effective."
+ ],
+ "Mark for Death I": [
+  "Đánh dấu mục tiêu trước để tăng hiệu quả phá giáp lên mục tiêu đó trong thời gian dấu ấn còn hiệu lực.",
+  "Supports Mark Skills. Armour Break applied to targets affected by Supported Marks is more effective."
+ ],
+ "Minion Splash I": [
+  "Đòn Strike của lính do kỹ năng tạo ra gây sát thương lan sang các mục tiêu xung quanh.",
+  "Supports Skills which create Minions which Strike, causing those Minions' Strikes to have Melee Splash."
+ ],
+ "Retreat III": [
+  "Đạn gây thêm sát thương nếu gần đây bạn đã đánh trúng và gây sát thương cận chiến. Bản thân kỹ năng này không thể gây sát thương cận chiến.",
+  "Supports Skills which create Projectiles. Supported Skills deal more damage with Projectiles if you have struck with a damaging Melee Hit Recently, but cannot themselves deal Melee damage."
+ ],
+ "Supercritical": [
+  "Tăng sát thương chí mạng nhưng giảm xác suất chí mạng của kỹ năng đánh trúng.",
+  "Supports any Skill that Hits, causing it to deal more damage with Critical Hits but have less Critical Hit chance."
+ ],
+ "Uul-Netol's Embrace": [
+  "Kỹ năng đánh trúng nhận thêm sát thương hỗn mang. Sát thương hỗn mang của kỹ năng cũng phá giáp địch.",
+  "Supports Skills that Hit, granting extra Chaos damage and causing Chaos damage to Break Armour."
+ ],
+ "Excision": [
+  "Mỗi đòn tấn công trúng mục tiêu gỡ thêm một cộng dồn xuyên xiên (Impale).",
+  "Supports Attacks that Hit, causing them to remove an additional Impale on Hit."
+ ],
+ "Compressed Duration II": [
+  "Rút ngắn thời gian hiệu lực của kỹ năng có thời hạn.",
+  "Supports any Skill with a duration, making that duration shorter."
+ ],
+ "Compressed Duration I": [
+  "Rút ngắn thời gian hiệu lực của kỹ năng có thời hạn.",
+  "Supports any Skill with a duration, making that duration shorter."
+ ],
+ "Rigwald's Ferocity": [
+  "Tùy bộ vũ khí đang dùng, đòn tấn công sẽ tăng tốc nhưng giảm sát thương hoặc tăng sát thương nhưng giảm tốc. Không áp dụng cho lính.",
+  "Supports Attacks, granting them Attack speed at the cost of damage or damage at the cost of Attack speed depending on the Weapon Set they are used in. Cannot Support Skills used by Minions."
+ ],
+ "Projectile Acceleration": [
+  "Tăng tốc độ bay của đạn do kỹ năng phóng ra.",
+  "Supports Projectile Skills, making those Projectiles travel faster."
  ]
 }
