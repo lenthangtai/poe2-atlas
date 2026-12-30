@@ -1444,7 +1444,32 @@
  ['Tăng diện tích đòn đánh. So sánh sát thương mỗi đòn khi đổi chùy.','Increase attack area. Compare damage per hit when replacing the mace.'],
  ['Tăng hiệu quả giáp thân và diện tích đánh. Kiểm tra giáp thân trước khi lấy Sturdy Metal.','Improve body armour and attack area. Check chest armour before taking Sturdy Metal.'],
  ['Tăng ngưỡng choáng và hồi máu. Kiểm tra máu và kháng trên giáp, nhẫn và thắt lưng trước khi chạy bản đồ.','Improve stun threshold and regeneration. Check life and resistances on armour, rings and belt before mapping.']]
+ function squire121(body,x,p){
+  if(!x.url.endsWith('/mattjestic-squire-knight-build')||!p?.name.startsWith('Squire: ')||Object.keys(p.gear||{}).length)return
+  const panel=box('author120 squire121',el('h4',p.name),box('chip88',icon('Summon Squire'),el('b','Summon Squire')))
+  panel.append(lang('Mở bảng kỹ năng, chọn Summon Squire rồi trang bị riêng cho tùy tùng. Chỉ dùng vũ khí võ thuật cận chiến, trừ Talisman. Gắn đòn cận chiến, tiếng hét hoặc dấu ấn. Tùy tùng không dùng được kỹ năng do trang bị cấp.','Open Summon Squire in the Skills panel to equip the companion separately. Use melee martial weapons excluding Talismans. Socket melee attacks, warcries or marks. Equipment-granted skills are unavailable to the Squire.'))
+  panel.append(lang('Kiểm tra yêu cầu thuộc tính của từng ngọc. Mỗi ngọc cho tùy tùng 25 điểm ở từng thuộc tính mà ngọc yêu cầu, tăng lên 50 nếu chỉ yêu cầu một thuộc tính.','Check each socketed gem’s requirements. The Squire gains 25 in each required attribute, or 50 if the gem requires only one attribute.'))
+  panel.append(link('https://poe2db.tw/us/Summon_Squire','PoE2DB · Summon Squire'))
+  const weapon={'Squire: 2x Brutus':["Brutus' Lead Sprinkler",'Morning Star','Brutus_Lead_Sprinkler'],'Squire: Caged God':['Pillar of the Caged God','Long Quarterstaff','Pillar_of_the_Caged_God']}[p.name]
+  if(weapon){
+   const [name,base,slug]=weapon,dual=base==='Morning Star'
+   const card=box('equip43',el('b',(dual?'2 × ':'')+name),el('small',base))
+   gearPic43(card,name)
+   card.append(lang('Đối chiếu theo tên biến thể. Tệp xuất không xác nhận từng ô đồ. Giá dưới đây tính cho một món bản thường.','Inferred from the variant name. The export does not specify equipped slots. Quotes are per standard item.'))
+   card.append(dual?lang('Ưu tiên Sức mạnh để tăng sát thương lửa cộng thêm cho đòn đánh. Kiểm tra yêu cầu của cả hai chùy trong bảng tùy tùng. Đừng tính Molten Shower như một kỹ năng chủ động của Squire.','Prioritise Strength for added fire damage to attacks. Check both maces in the companion panel. Do not count Molten Shower as an active Squire skill.'):lang('Mỗi 10 Sức mạnh tăng 10% sát thương vũ khí. Mỗi 10 Khéo léo tăng 1% tốc độ đánh. Mỗi 10 Trí tuệ tăng 1% vùng tác dụng của đòn đánh. Chọn ngọc theo thuộc tính còn thiếu.','Every 10 Strength adds 10% increased weapon damage. Every 10 Dexterity gives 1% increased attack speed. Every 10 Intelligence gives 1% increased attack area. Choose gems to address the missing attribute.'))
+   const quote=priceTag49(name,base)
+   quote.dataset.squire121=dual?'2':'1'
+   card.append(quote,link('https://poe2db.tw/us/'+slug,'PoE2DB · '+name))
+   panel.append(card)
+  }else if(p.name==='Squire: Giant Blood'){
+   panel.append(lang('Giant’s Blood là nút passive. Nút cho phép cầm rìu, kiếm hoặc chùy hai tay bằng một tay, nhưng nhân ba yêu cầu thuộc tính vũ khí và giảm một nửa máu vốn có từ Sức mạnh. Kiểm tra ai đang sở hữu nút trước khi đổi đồ. Tệp này không xác nhận vũ khí cụ thể.','Giant’s Blood is a keystone. It allows one-handed use of two-handed axes, swords and maces, triples weapon attribute requirements and halves inherent life from Strength. Check who has the keystone before swapping gear. No specific weapon is confirmed.'))
+   panel.append(link('https://poe2db.tw/us/Giants_Blood','PoE2DB · Giant’s Blood'))
+  }
+  panel.append(link(x.url,'Mobalytics · '+x.author))
+  body.append(panel)
+ }
  function author120(body,x,p){
+  squire121(body,x,p)
   const monk=x.url.endsWith('/sargetwo-the-best-monk-leveling-guide')
   const slam=x.url.endsWith('/earthshatter-warrior-league-starter')
   if(!p||(!monk&&!slam)||Object.keys(p.gear||{}).length)return
@@ -2682,6 +2707,7 @@
    if(!p&&!web&&!other)for(const n of x.gear||[])add(n,t('Bài hướng dẫn','Guide'))
   }
   for(const g of groups)g.forEach((n,j)=>add(n,j?g[0]:t('Kỹ năng','Skill')))
+  for(const e of body.querySelectorAll('[data-squire121]'))for(let j=0;j<Number(e.dataset.squire121);j++)add(e.dataset.quote49,t('Tham khảo Squire','Squire reference'),e.dataset.base49)
   const wrap=box('price49'),rows=box('rows49'),help=el('small',t('Giá tham khảo mỗi món. Đồ hiếm có dòng riêng cần định giá thủ công. Mỗi phôi Unique có giá riêng.','Price per item. Check rolled rares manually. Unique bases are priced separately.'))
   const selector=el('select')
   for(const opt of $('league').options)selector.add(new Option(opt.text,opt.value))
