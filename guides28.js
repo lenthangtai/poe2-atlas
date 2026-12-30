@@ -1444,6 +1444,37 @@
  ['Tăng diện tích đòn đánh. So sánh sát thương mỗi đòn khi đổi chùy.','Increase attack area. Compare damage per hit when replacing the mace.'],
  ['Tăng hiệu quả giáp thân và diện tích đánh. Kiểm tra giáp thân trước khi lấy Sturdy Metal.','Improve body armour and attack area. Check chest armour before taking Sturdy Metal.'],
  ['Tăng ngưỡng choáng và hồi máu. Kiểm tra máu và kháng trên giáp, nhẫn và thắt lưng trước khi chạy bản đồ.','Improve stun threshold and regeneration. Check life and resistances on armour, rings and belt before mapping.']]
+ function gaps119(x,p,bar){
+  const index=x.phases.indexOf(p)
+  if(index<0||stageReady118(p))return
+  const panel=box('gaps119',el('strong',t('Dữ liệu còn thiếu ở mốc này','Missing data for this stage')))
+  const columns=[
+   [a=>(a.trees||[a]).some(r=>hasPoints51(r)&&!r.missing),t('Điểm passive','Passive points')],
+   [a=>stageStats105(a)[1].any,t('Trang bị','Equipment')],
+   [a=>(a.steps||[a]).some(s=>s.groups?.some(g=>g[0])),t('Nhóm kỹ năng','Skill groups')]
+  ]
+  for(const [has,title] of columns){
+   if(has(p))continue
+   const line=box('gap119',el('b',title))
+   if(has===columns[0][0]&&stageStats105(p)[0].any){
+    const count=p.skippedBranches?.length
+    line.append(el('span',count&&p.startConflicts?.length?t('Đã bỏ qua '+count+' nút thuộc '+p.startConflicts.join(', ')+' trên cây '+p.branch+'.','Skipped '+count+' nodes from '+p.startConflicts.join(', ')+' on the '+p.branch+' tree.'):t('Có điểm chưa khớp với cây hiện tại.','Some points do not match the current tree.')))
+   }else line.append(el('span',t('Mốc này không có dữ liệu trong bản nhập.','No data in this imported stage.')))
+   const refs=x.phases.map((a,i)=>({a,i})).filter(({a})=>a.class===p.class&&a.branch===p.branch&&has(a))
+   const near=[refs.filter(r=>r.i<index).at(-1),refs.find(r=>r.i>index)].filter(Boolean)
+   if(!near.length)line.append(el('small',t('Không có mốc cùng chuyên chức để đối chiếu.','No matching stage for this ascendancy.')))
+   for(const {a,i} of near){
+    const tab=bar.querySelector('[data-stage="'+i+'"]')
+    if(!tab)continue
+    const jump=btn(t('Xem riêng','View separately')+' · '+phaseName(a.name),()=>tab.click())
+    jump.dataset.reference=String(i)
+    line.append(jump)
+   }
+   panel.append(line)
+  }
+  panel.append(link(x.url,t('Kiểm tra bài gốc','Check the original guide')))
+  return panel
+ }
  function tabs44(body,x,p){
   const lenek=x.url.endsWith('/lenek-flaming-warrior')
   const variants=x.variants||[],acts=variants.filter(v=>/^Act [1-6]$/i.test(v))
@@ -1470,6 +1501,7 @@
    }
    body.append(bar)
    if(x.phases?.length>1)body.append(compare105(x,bar))
+   if(p&&x.phases){const gaps=gaps119(x,p,bar);if(gaps)body.append(gaps)}
   }
   const more=Object.entries(x.webStages||{}).filter(([k,v])=>v.unassigned||x.phases)
   if(more.length){
