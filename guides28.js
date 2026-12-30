@@ -3160,5 +3160,257 @@ const effects31={
  "Rage II": [
   "Đòn cận chiến trúng đích giúp tích Nộ.",
   "Melee hits build Rage."
+ ],
+ "Potent Exposure": [
+  "Tăng hiệu lực của hiệu ứng Phơi nhiễm do kỹ năng gây ra.",
+  "Strengthens Exposure inflicted by this skill."
+ ],
+ "Uruk's Smelting": [
+  "Tăng khả năng phá giáp. Mỗi lần phá giáp hoàn toàn khiến mục tiêu vĩnh viễn chịu thêm sát thương vật lý, có giới hạn cộng dồn.",
+  "Improves armour break. Each full break permanently raises physical damage taken by that enemy, up to a cap."
+ ],
+ "Shock": [
+  "Tăng cơ hội gây Sốc khi đánh trúng.",
+  "Hits are more likely to Shock."
+ ],
+ "Mobility": [
+  "Giảm mức chậm khi di chuyển trong lúc dùng kỹ năng.",
+  "Move faster while using a mobile skill."
+ ],
+ "Elemental Penetration": [
+  "Đòn trúng xuyên kháng nguyên tố của mục tiêu.",
+  "Hits penetrate elemental resistances."
+ ],
+ "Remnant Potency": [
+  "Tăng hiệu lực của tàn dư do kỹ năng tạo ra.",
+  "Improves the Remnants created by this skill."
+ ],
+ "Second Wind III": [
+  "Kỹ năng tự dùng có hồi chiêu và không tức thời được thêm lượt dùng. Hồi máu khi dùng kỹ năng và bắt đầu hồi chiêu.",
+  "Adds uses to self-used, non-instant cooldown skills. Recover life when using the skill puts it on cooldown."
+ ],
+ "Aftershock II": [
+  "Đòn nện tự dùng có cơ hội tạo dư chấn.",
+  "Your own Slams can produce an aftershock."
+ ],
+ "Aftershock I": [
+  "Đòn nện tự dùng có cơ hội tạo dư chấn.",
+  "Your own Slams can produce an aftershock."
+ ],
+ "Cannibalism I": [
+  "Hồi máu khi hạ địch trong thời gian duy trì hiệu ứng.",
+  "Recover life on kill while the persistent buff is active."
+ ],
+ "Cannibalism II": [
+  "Hồi máu khi hạ địch trong thời gian duy trì hiệu ứng.",
+  "Recover life on kill while the persistent buff is active."
+ ],
+ "Vitality II": [
+  "Hồi máu theo thời gian khi duy trì hiệu ứng.",
+  "Regenerate life while the persistent buff is active."
+ ],
+ "Vitality I": [
+  "Hồi máu theo thời gian khi duy trì hiệu ứng.",
+  "Regenerate life while the persistent buff is active."
+ ],
+ "Echoing Cry": [
+  "Tiếng hét lặp thêm hai lần với vùng rộng dần, nhưng hiệu lực giảm. Cần di chuyển đủ xa trước khi dùng.",
+  "Warcries echo twice in expanding areas at reduced effectiveness. Travel far enough before use."
+ ],
+ "Precision I": [
+  "Tăng độ chính xác khi duy trì hiệu ứng.",
+  "Gain accuracy while the persistent buff is active."
+ ],
+ "Precision II": [
+  "Tăng độ chính xác khi duy trì hiệu ứng.",
+  "Gain accuracy while the persistent buff is active."
+ ],
+ "Heightened Charges": [
+  "Khi tiêu điểm tích lũy, có cơ hội nhận gấp đôi lợi ích từ số điểm đã dùng.",
+  "Spending charges can double the benefit of consumption."
+ ],
+ "Embitter": [
+  "Các nguồn sát thương nhận thêm của kỹ năng đều chuyển thành sát thương lạnh cộng thêm.",
+  "This skill gains all extra damage as cold instead of its original extra damage types."
+ ],
+ "Fist of War I": [
+  "Cứ vài giây, một đòn nện tự dùng được tổ tiên cường hóa. Canh nhịp này để đánh trùm.",
+  "Periodically grants an Ancestral Boost to a self-used Slam. Time a boss hit for the boost."
+ ],
+ "Fist of War II": [
+  "Cứ vài giây, một đòn nện tự dùng được tổ tiên cường hóa. Canh nhịp này để đánh trùm.",
+  "Periodically grants an Ancestral Boost to a self-used Slam. Time a boss hit for the boost."
+ ],
+ "Living Lightning II": [
+  "Đánh trúng bằng sát thương sét sẽ kích hoạt Living Lightning, triệu hồi các tia điện dùng Living Bolt tương ứng.",
+  "Lightning hits trigger Living Lightning, summoning sparks that use the matching Living Bolt."
+ ],
+ "Living Lightning I": [
+  "Đánh trúng bằng sát thương sét sẽ kích hoạt Living Lightning, triệu hồi các tia điện dùng Living Bolt tương ứng.",
+  "Lightning hits trigger Living Lightning, summoning sparks that use the matching Living Bolt."
+ ],
+ "Fist of War III": [
+  "Đòn nện tự dùng thỉnh thoảng nhận cường hóa rất mạnh từ tổ tiên. Dành lần cường hóa này cho mục tiêu khỏe.",
+  "Infrequently grants a powerful Ancestral Boost to a self-used Slam. Save the boost for a tough target."
+ ],
+ "Glorious Carnage": [
+  "Hạ địch để tích Vinh quang cho kỹ năng cần Vinh quang.",
+  "Kills generate Glory for a skill that can require it."
+ ],
+ "Stun II": [
+  "Tăng lượng choáng tích lũy khi đánh trúng.",
+  "Hits build up stun faster."
+ ],
+ "Stun I": [
+  "Tăng lượng choáng tích lũy khi đánh trúng.",
+  "Hits build up stun faster."
+ ],
+ "Brink I": [
+  "Đòn cận chiến tích thêm 30% choáng nhưng không thể đưa thanh choáng lên 100%. Khi địch sắp choáng, đổi sang đòn khác không gắn Brink, chẳng hạn Boneshatter nếu phù hợp.",
+  "Melee hits build 30% more stun but cannot fill the stun bar. When primed, finish with a different skill without Brink, such as Boneshatter if compatible."
+ ],
+ "Brink II": [
+  "Đòn cận chiến tích thêm 50% choáng nhưng không thể đưa thanh choáng lên 100%. Khi địch sắp choáng, đổi sang đòn khác không gắn Brink, chẳng hạn Boneshatter nếu phù hợp.",
+  "Melee hits build 50% more stun but cannot fill the stun bar. When primed, finish with a different skill without Brink, such as Boneshatter if compatible."
+ ],
+ "Fire Exposure": [
+  "Khi đòn trúng gây Thiêu đốt, mục tiêu cũng bị Phơi nhiễm lửa.",
+  "Igniting hits also inflict Fire Exposure."
+ ],
+ "Defy II": [
+  "Khi bị bao vây, sát thương đòn trúng từ đòn tấn công tự dùng được tính hai lần và lấy kết quả cao hơn.",
+  "While surrounded, your own attack hit damage is Lucky. Use the higher of two rolls."
+ ],
+ "Daresso's Passion": [
+  "Giảm đáng kể lượng Vinh quang cần để dùng cờ hiệu.",
+  "Significantly lowers the Glory cost of Banners."
+ ],
+ "Ignite III": [
+  "Đòn trúng dễ gây Thiêu đốt hơn. Thiêu đốt gây sát thương trong thời gian ngắn hơn.",
+  "Hits ignite more often and ignites deal their damage faster."
+ ],
+ "Ignite I": [
+  "Đòn trúng dễ gây Thiêu đốt hơn. Thiêu đốt gây sát thương trong thời gian ngắn hơn.",
+  "Hits ignite more often and ignites deal their damage faster."
+ ],
+ "Ignite II": [
+  "Đòn trúng dễ gây Thiêu đốt hơn. Thiêu đốt gây sát thương trong thời gian ngắn hơn.",
+  "Hits ignite more often and ignites deal their damage faster."
+ ],
+ "Kaom's Madness": [
+  "Tạo thêm nhiều khe nứt nhưng giảm sát thương, tốc độ và diện tích tác dụng.",
+  "Produces many extra fissures at the cost of damage, speed and area."
+ ],
+ "Enraged Warcry II": [
+  "Tiêu Nộ để dùng tiếng hét mà không phải chờ hết hồi chiêu.",
+  "Spend Rage to bypass a Warcry cooldown."
+ ],
+ "Enraged Warcry I": [
+  "Tiêu Nộ để dùng tiếng hét mà không phải chờ hết hồi chiêu.",
+  "Spend Rage to bypass a Warcry cooldown."
+ ],
+ "Armour Demolisher I": [
+  "Tăng lượng giáp bị phá khi kỹ năng đánh trúng.",
+  "Hits break more armour."
+ ],
+ "Armour Demolisher II": [
+  "Tăng lượng giáp bị phá khi kỹ năng đánh trúng.",
+  "Hits break more armour."
+ ],
+ "Zerphi's Infamy": [
+  "Đòn tấn công và tiếng hét tự dùng cần thêm Vinh quang. Tiêu máu dùng kỹ năng để tích Vinh quang, đổi lại tăng sát thương và phạm vi.",
+  "Adds a Glory requirement to your attacks and warcries. Spending life on skills builds Glory for greater damage and area."
+ ],
+ "Ancestral Advantage": [
+  "Sau khi tiêu trạng thái Đã đỡ đòn (Parried), đòn đánh trực tiếp hoặc đòn nện kế tiếp được tổ tiên cường hóa.",
+  "Consuming Parried grants an Ancestral Boost to your next Strike or Slam."
+ ],
+ "Deatheater": [
+  "Khi vào trạng thái ẩn thân, tiêu xác gần đó để hồi máu và năng lượng.",
+  "Entering Stealth consumes nearby corpses to restore life and mana."
+ ],
+ "Searing Flame III": [
+  "Thiêu đốt gây thêm sát thương nhưng sát thương trực tiếp của đòn trúng giảm.",
+  "Stronger ignites at the cost of lower hit damage."
+ ],
+ "Searing Flame II": [
+  "Thiêu đốt gây thêm sát thương nhưng sát thương trực tiếp của đòn trúng giảm.",
+  "Stronger ignites at the cost of lower hit damage."
+ ],
+ "Searing Flame I": [
+  "Thiêu đốt gây thêm sát thương nhưng sát thương trực tiếp của đòn trúng giảm.",
+  "Stronger ignites at the cost of lower hit damage."
+ ],
+ "Window of Opportunity I": [
+  "Thả kỹ năng vận sức đúng nhịp để tăng mạnh sát thương. Khoảng thời gian thả chuẩn ngắn hơn.",
+  "Release a channel with Perfect Timing for a large damage bonus. The timing window is shorter."
+ ],
+ "Window of Opportunity II": [
+  "Thả kỹ năng vận sức đúng nhịp để tăng mạnh sát thương. Khoảng thời gian thả chuẩn ngắn hơn.",
+  "Release a channel with Perfect Timing for a large damage bonus. The timing window is shorter."
+ ],
+ "Infernal Empowerment": [
+  "Đòn cận chiến được kỹ năng này cường hóa khiến kẻ địch phát nổ khi bị hạ.",
+  "Melee attacks empowered by this skill cause slain enemies to Combust."
+ ],
+ "Exposing Cry": [
+  "Tiếng hét đánh trúng sẽ gây Phơi nhiễm.",
+  "Warcry hits inflict Exposure."
+ ],
+ "Refraction II": [
+  "Hào quang của cờ hiệu cấp Refractive Plating, tăng khả năng làm lệch đòn và cho phép giáp giảm một phần sát thương nguyên tố.",
+  "Banner auras grant Refractive Plating, giving Deflection and applying part of armour to elemental damage."
+ ],
+ "Refraction I": [
+  "Hào quang của cờ hiệu cấp Refractive Plating, tăng khả năng làm lệch đòn và cho phép giáp giảm một phần sát thương nguyên tố.",
+  "Banner auras grant Refractive Plating, giving Deflection and applying part of armour to elemental damage."
+ ],
+ "Upheaval": [
+  "Tạo thêm một khe nứt nhưng giảm sát thương và tốc độ.",
+  "Creates one extra fissure at the cost of damage and speed."
+ ],
+ "Combustion": [
+  "Hạ kẻ địch bị kỹ năng này Thiêu đốt để tạm thời thêm sát thương lửa cho đòn tấn công.",
+  "Kill an enemy ignited by this attack to temporarily add fire damage to attacks."
+ ],
+ "Galvanising Blades II": [
+  "Càng nhiều lưỡi kiếm cắm đất của kỹ năng này ở gần, bạn và đồng minh càng gây nhiều sát thương.",
+  "Nearby supported Buried Blades increase damage for you and allies as their number rises."
+ ],
+ "Feeding Frenzy II": [
+  "Lính triệu hồi có thể bị đánh sẽ gây thêm sát thương nhưng cũng chịu nhiều sát thương hơn.",
+  "Damageable minions deal more damage but also take more."
+ ],
+ "Feeding Frenzy I": [
+  "Lính triệu hồi có thể bị đánh sẽ gây thêm sát thương nhưng cũng chịu nhiều sát thương hơn.",
+  "Damageable minions deal more damage but also take more."
+ ],
+ "Maim": [
+  "Đòn tấn công trúng đích gây Maim, làm chậm di chuyển của mục tiêu.",
+  "Attack hits Maim the target, slowing movement."
+ ],
+ "Elemental Army": [
+  "Tăng kháng nguyên tố cho lính triệu hồi có thể nhận sát thương.",
+  "Raises elemental resistances for damageable minions."
+ ],
+ "Unleash": [
+  "Tích ấn theo thời gian. Khi tự thi triển, mỗi ấn khiến phép lặp thêm một lần. Không dùng với phép có hồi chiêu hoặc đã có cơ chế tích ấn.",
+  "Build seals over time. Each seal repeats the spell on self-cast. Excludes cooldown spells and spells already gaining seals."
+ ],
+ "Break Endurance": [
+  "Khi đánh trúng và phá giáp hoàn toàn, có cơ hội nhận điểm Bền bỉ dựa trên Sức mạnh (Power) của mục tiêu.",
+  "Fully breaking armour with a hit can grant an Endurance Charge based on enemy Power."
+ ],
+ "Vorana's Siege": [
+  "Tăng 35% diện tích tác dụng. Đòn trúng gây thêm 25% sát thương lên mục tiêu đứng tách biệt.",
+  "Increases area by 35%. Hits deal 25% more damage against isolated targets."
+ ],
+ "Concussive Runes": [
+  "Gây choáng nặng bằng đòn tấn công để kích hoạt sóng xung kích dưới chân địch. Cần đủ Runic Ward để trả chi phí.",
+  "Heavy Stuns from attacks trigger a shockwave beneath the enemy if enough Runic Ward is available."
+ ],
+ "Upheaval II": [
+  "Tên mới là Seismic Upheaval. Tạo thêm hai khe nứt nhưng giảm sát thương và tốc độ.",
+  "Now called Seismic Upheaval. Adds two fissures at the cost of damage and speed."
  ]
 }
