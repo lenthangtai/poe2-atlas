@@ -1444,6 +1444,28 @@
  ['Tăng diện tích đòn đánh. So sánh sát thương mỗi đòn khi đổi chùy.','Increase attack area. Compare damage per hit when replacing the mace.'],
  ['Tăng hiệu quả giáp thân và diện tích đánh. Kiểm tra giáp thân trước khi lấy Sturdy Metal.','Improve body armour and attack area. Check chest armour before taking Sturdy Metal.'],
  ['Tăng ngưỡng choáng và hồi máu. Kiểm tra máu và kháng trên giáp, nhẫn và thắt lưng trước khi chạy bản đồ.','Improve stun threshold and regeneration. Check life and resistances on armour, rings and belt before mapping.']]
+ function reference122(body,x,p){
+  const cobra=p.name==='Cobra Lash'&&x.url.endsWith('/viper-strike-contagion-chayula-kevlar-peterson')
+  const archive=p.name==='Archive'&&x.url.endsWith('/lightning-caster-leveling')
+  if(!cobra&&!archive)return
+  const panel=box('author120 reference122',el('h4',t('Cách chơi tham khảo','Gameplay reference')))
+  panel.append(lang('Tệp xuất thiếu nhóm ngọc ở mốc này. Các kỹ năng bên dưới chỉ để đối chiếu, không được đưa vào bản nháp hay bảng giá của mốc.','The export has no gem groups here. These examples stay out of the stage’s draft and price list.'))
+  function line(names,vi,en){
+   const row=box('actions')
+   for(const n of names)row.append(box('chip88',icon(n),el('b',n)))
+   panel.append(row,lang(vi,en))
+  }
+  if(cobra){
+   line(['Viper Strike','Cobra Lash'],'Gợi ý của Atlas cho nhóm quái đứng gần nhau. Đâm bằng Viper Strike để gây độc thường lên một mục tiêu, sau đó nhắm Cobra Lash vào chính địch đó để đạn nảy và lan độc. Nếu chỉ có độc hoại tử, đạn không lan loại độc này.','Atlas example for clustered enemies. Apply a regular poison with Viper Strike, then aim Cobra Lash at that enemy to chain and spread it. Necrotic Poison cannot be spread this way.')
+   line(['Pestilent Volley','Blade of Night'],'Hai lựa chọn dọn quái tác giả đề cập. Dùng Pestilent Volley khi cần lùi ra khỏi đám đông. Nếu có thể đánh úp, dùng Blade of Night để lao vào chém nhiều mục tiêu.','Two clearing options from the guide. Pick Pestilent Volley to retreat from a pack, or ambush with Blade of Night to dash in and sweep several targets.')
+   panel.append(link('https://poe2db.tw/us/Cobra_Lash','PoE2DB · Cobra Lash'))
+  }else{
+   line(['Orb of Storms','Spark'],'Đây là cách lên cấp trong bài gốc. Khi có ngọc kỹ năng bậc 5, học Orb of Storms. Đặt cầu gần nhóm địch rồi dùng Spark trong vùng của cầu.','This is the guide’s levelling rotation. Learn Orb of Storms with a tier 5 skill gem. Place the orb near a pack and cast Spark inside its area.')
+   line(['Arc'],'Nếu có thêm ngọc kỹ năng bậc 5, dùng Arc khi đã tích 2–3 Lightning Infusion để dồn sát thương. Muốn xem ngọc gắn kèm khi vào bản đồ, chọn mốc Early Mapping.','With a spare tier 5 gem, use Arc for burst after building up two or three Lightning Infusions. Open Early Mapping for the actual mapping links.')
+  }
+  panel.append(link(x.url,x.author+' · Mobalytics'))
+  body.append(panel)
+ }
  function squire121(body,x,p){
   if(!x.url.endsWith('/mattjestic-squire-knight-build')||!p?.name.startsWith('Squire: ')||Object.keys(p.gear||{}).length)return
   const panel=box('author120 squire121',el('h4',p.name),box('chip88',icon('Summon Squire'),el('b','Summon Squire')))
@@ -2911,6 +2933,7 @@
   const startGems75=body.childElementCount
   body.append(el('h3',t('Kỹ năng và ngọc gắn kèm','Skills and linked gems')+' · '+groups.length))
   if(other44&&!web)body.append(el('p',t('Chưa có bảng ngọc riêng cho '+phaseVi38(v44.label)+'.','No saved gem setup for '+v44.label+'.')))
+  if(p&&!groups.length)reference122(body,x,p)
   if(other44&&!web&&x.skills.length){
    const ref=el('details',null,'variants38')
    ref.append(el('summary',x.url.endsWith('/lenek-flaming-warrior')?t('So sánh với ngọc Hồi 1','Compare with Act 1 gems'):t('Xem bảng ngọc đã lưu riêng','View separately saved gems')))
