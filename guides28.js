@@ -4064,5 +4064,221 @@ const effects31={
  "Rupture": [
   "Đánh trúng mục tiêu đang bị choáng nặng để làm trầm trọng thêm tình trạng chảy máu.",
   "Supports skills that Hit Enemies. Supported skills Aggravate Bleeding on Hitting Heavily Stunned Enemies."
+ ],
+ "Uhtred's Omen": [
+  "Tăng nhiều cấp cho kỹ năng có cấp độ khi chỉ có đúng một ngọc hỗ trợ khác cùng gắn vào kỹ năng. Tổng cộng cần hai ngọc, kể cả Uhtred’s Omen.",
+  "Supports Skills which have levels, granting them many additional levels as long as exactly one other Support Gem is Supporting the Skill."
+ ],
+ "Master's Will": [
+  "Giúp lính hồi chiêu các kỹ năng nhận lệnh (Command) nhanh hơn nhiều, để bạn có thể ra lệnh thường xuyên hơn.",
+  "Supports Minion Skills. Supported Minions have significantly increased Cooldown Recovery Rate with Command Skills."
+ ],
+ "Astral Projection": [
+  "Chuyển tâm của kỹ năng Nova đến vị trí bạn nhắm. Bạn có thể đặt vùng tác dụng ngay giữa nhóm địch từ xa.",
+  "Supports Nova Skills, causing those Skills to be centred on the target location instead of your location."
+ ],
+ "Remnant Resonance": [
+  "Tàn dư (Remnant) do kỹ năng tạo ra có hiệu lực mạnh hơn nhưng tác dụng đến chậm hơn.",
+  "Supports Skills which create Remnants, making those Remnants more powerful but delaying their effect."
+ ],
+ "Remnant Potency III": [
+  "Tàn dư (Remnant) do kỹ năng tạo ra có hiệu lực mạnh hơn nhưng tác dụng đến chậm hơn.",
+  "Supports Skills which create Remnants, making those Remnants more powerful but delaying their effect."
+ ],
+ "Lunar Bombardment": [
+  "Khi kỹ năng tạo điểm Frenzy, bạn nhận hiệu ứng giúp những đòn tấn công tiếp theo kích hoạt tia trăng (Moonbeam).",
+  "Supports Skills which generate Charges. Generating a Frenzy Charge with Supported Skills provides a Buff that causes your next Attacks to Trigger Moonbeams."
+ ],
+ "Cool Headed": [
+  "Khi hiệu ứng duy trì đang bật, trạng thái thiêu đốt (Ignite) trên bạn kết thúc sớm hơn.",
+  "Supports Persistent Buff Skills, causing Ignite applied to you to last for a shorter duration while the Supported Skill is active."
+ ],
+ "Ailith's Chimes": [
+  "Mỗi khi dùng kỹ năng để tiêu điểm Combo, bạn nhận một điểm Power.",
+  "Supports Skills which can expend Combo. On expending Combo with Supported Skills, you gain a Power Charge"
+ ],
+ "Vilenta's Propulsion": [
+  "Với phép bắn đạn, các chỉ số tăng hoặc giảm tốc độ thi triển cũng áp dụng cho tốc độ bay của đạn.",
+  "Supports Spells that fire Projectiles, causing increases and reductions to cast speed to also apply to Projectile speed."
+ ],
+ "Frost Nexus": [
+  "Đòn đánh trúng tạo các vùng đất lạnh quanh mục tiêu bị đóng băng. Hãy đóng băng địch trước để tạo vùng làm chậm.",
+  "Supports any Skill that Hits, causing it to create patches of Chilled Ground around Frozen targets."
+ ],
+ "Crescendo I": [
+  "Với chuỗi đòn Strike có đòn kết thúc, bạn có thể thực hiện đòn cuối hai lần liên tiếp.",
+  "Supports Strikes that perform a Final Strike at the end of a combination of attacks, allowing you to use the Final Strike twice in succession."
+ ],
+ "Resilient Shades II": [
+  "Tăng kháng nguyên tố và máu tối đa cho các bóng (Shade) do kỹ năng tạo ra.",
+  "Supports Skills which create Shades, bolstering the Elemental Resistances and maximum life of the Shades created."
+ ],
+ "Atalui's Bloodletting": [
+  "Chuyển một phần chi phí năng lượng sang máu. Kỹ năng nhận thêm sát thương vật lý dựa trên một phần máu phải trả. Không dùng cho kỹ năng giữ chỗ Spirit.",
+  "Supports any Skill, turning a portion of its Mana cost into a Life cost. Supported Skills also Gain a portion of their Life cost as extra Physical damage. Cannot Support Skills which reserve Spirit."
+ ],
+ "Ancestral Crescendo": [
+  "Đòn cuối trong chuỗi Strike nhận cường hóa tổ tiên (Ancestral Boost).",
+  "Supports Strikes that perform a Final Strike at the end of a combination of attacks, causing the Final Strike to be Ancestrally Boosted."
+ ],
+ "Kurgal's Leash": [
+  "Khi bạn ra lệnh cho lính, cả bạn và lính nhận lệnh đều được hưởng Unholy Might.",
+  "Supports Commandable Minions, causing you and the Supported Minion to gain Unholy Might when you Command them."
+ ],
+ "Thrill of the Kill I": [
+  "Dùng kỹ năng tự thi triển để kết liễu (Cull) địch đang bị sốc hoặc điện giật. Bạn nhận thêm sát thương sét trong thời gian ngắn.",
+  "Supports any Skill you use yourself that Hits. Culling a Shocked or Electrocuted target with Supported Skills grants you Lightning damage for a short time."
+ ],
+ "Fortress I": [
+  "Tường được dựng thành vòng tròn thay vì đường thẳng. Đổi lại, sát thương trực tiếp của tường giảm.",
+  "Supports Skills that create walls in a line, causing them to be created in a circle instead but deal less Hit damage."
+ ],
+ "Hex Bloom": [
+  "Khi mục tiêu bị nguyền rủa chết, lời nguyền lan sang địch xung quanh. Ưu tiên nguyền rủa nhóm quái đứng sát nhau.",
+  "Supports Curses, spreading their effects when a Cursed target dies."
+ ],
+ "Heavy Projectiles II": [
+  "Đạn bay chậm hơn nhưng gây nhiều sát thương hơn.",
+  "Supports Projectile Skills, making those Projectiles travel more slowly but deal more damage."
+ ],
+ "Urgent Totems III": [
+  "Đặt cột vật tổ nhanh hơn nhiều. Cột được tạo ra cũng tấn công và thi triển phép nhanh hơn.",
+  "Supports Skills which create Totems, causing those Skills to place Totems much more quickly. Totems created by Supported Skills have increased Attack and Cast Speed."
+ ],
+ "Thrill of the Kill II": [
+  "Dùng kỹ năng tự thi triển để kết liễu (Cull) địch đang bị sốc hoặc điện giật. Bạn tạm thời được tăng sát thương sét và xác suất gây sốc.",
+  "Supports any Skill you use yourself that Hits. Culling a Shocked or Electrocuted target with Supported Skills grants you Lightning damage and increased chance to Shock for a short time."
+ ],
+ "Herbalism I": [
+  "Khi hiệu ứng duy trì đang bật, bình hồi máu phục hồi cho bạn nhiều máu hơn.",
+  "Supports Persistent Buff Skills, causing you to gain increased Life recovery from Flasks while the Skill is active."
+ ],
+ "Herbalism II": [
+  "Khi hiệu ứng duy trì đang bật, bình hồi máu phục hồi cho bạn nhiều máu hơn.",
+  "Supports Persistent Buff Skills, causing you to gain increased Life recovery from Flasks while the Skill is active."
+ ],
+ "Ballistics": [
+  "Đạn bay nhanh hơn. Các chỉ số tăng hoặc giảm tốc độ đạn cũng áp dụng cho sát thương.",
+  "Supports Projectile Skills, making those Projectiles travel faster, and causing increases and reductions to Projectile speed to also apply to damage."
+ ],
+ "Durability II": [
+  "Vật thể vốn bị phá hủy sau một số lần trúng đòn nay chịu được thêm nhiều đòn. Không dùng cho kỹ năng của lính.",
+  "Supports Skills which create objects that are destroyed after a set number of Hits, allowing for them to last for additional Hits. Cannot Support Skills used by Minions."
+ ],
+ "Durability I": [
+  "Vật thể vốn bị phá hủy sau một số lần trúng đòn nay chịu được thêm nhiều đòn. Không dùng cho kỹ năng của lính.",
+  "Supports Skills which create objects that are destroyed after a set number of Hits, allowing for them to last for additional Hits. Cannot Support Skills used by Minions."
+ ],
+ "Steadfast I": [
+  "Tăng ngưỡng chịu choáng trong lúc bạn tự vận kỹ năng, giúp giảm nguy cơ bị ngắt giữa chừng.",
+  "Supports Channelling Skills you use yourself, granting you higher Stun Threshold while Channelling them."
+ ],
+ "Pierce I": [
+  "Đạn xuyên qua một mục tiêu nhưng gây ít sát thương hơn sau khi xuyên. Đặt mục tiêu quan trọng ở đầu đường bắn.",
+  "Supports Projectile Skills, making their Projectiles Pierce a target but deal less damage after doing so."
+ ],
+ "Shifting Rapid Casting": [
+  "Mỗi phép khác nhau bạn đã dùng trong 8 giây qua giúp phép này thi triển nhanh hơn. Hãy luân phiên nhiều phép.",
+  "Supports Spells, causing them to cast faster for each different Spell you've cast in the last eight seconds."
+ ],
+ "Acrimony": [
+  "Tăng sát thương theo thời gian không đến từ trạng thái bất lợi, đồng thời giảm tốc độ hồi máu của mục tiêu chịu sát thương đó. Không dùng cho kỹ năng của lính.",
+  "Supports Skills which deal damage. Non-Ailment damage over time from Supported Skills deals more damage and cause targets to have reduced Life regeneration rate. Cannot Support Skills used by Minions."
+ ],
+ "Accelerated Growth": [
+  "Khi thực vật phát triển vượt mức (Overgrow), kỹ năng kích hoạt một bông hoa nở rồi phát nổ.",
+  "Supports Plant Skills, causing them to Trigger an explosive blooming flower when they Overgrow."
+ ],
+ "Uhtred's Augury": [
+  "Tăng nhiều cấp cho kỹ năng có cấp độ khi có đúng hai ngọc hỗ trợ khác cùng gắn vào kỹ năng. Tổng cộng cần ba ngọc, kể cả Uhtred’s Augury.",
+  "Supports Skills which have levels, granting them many additional levels as long as exactly two other Support Gems are Supporting the Skill."
+ ],
+ "Decaying Hex": [
+  "Khi nguyền rủa, kích hoạt Profane Decay trên từng mục tiêu. Hiệu ứng bất lợi này không trực tiếp gây sát thương mà áp dụng trạng thái Decay.",
+  "Supports Curse Skills. Supported Skills Trigger Profane Decay on each target they curse to inflict a non-damaging Debuff that inflicts Decay."
+ ],
+ "Hit and Run": [
+  "Bạn phải di chuyển đủ xa trước mỗi lần tự dùng đòn tấn công này. Đổi lại, tốc độ sử dụng tăng mạnh. Không dùng với kỹ năng có hồi chiêu hoặc đã có điều kiện sử dụng.",
+  "Supports Attack Skills you use yourself. Supported Skills can only be used after you have moved a certain distance, but have massively increased Skill Speed. Cannot Support Skills which have a Cooldown or an existing Usage Condition."
+ ],
+ "Volt": [
+  "Di chuyển để tích Voltaic Charge đến giới hạn. Khi bạn tự dùng đòn bắn, kỹ năng tiêu số điểm đã tích để nhận thêm sát thương sét.",
+  "Supports Projectile Attack Skills you use yourself that Hit. Supported Skills gain Voltaic Charge as you move, up to a maximum. When used, Supported Skills expend that Charge to gain extra Lightning damage."
+ ],
+ "Life Drain": [
+  "Bạn hồi máu khi đòn đánh trúng kết liễu (Cull) mục tiêu.",
+  "Supports any Skill that Hits, causing you to recover Life when it Culls a target."
+ ],
+ "Haemocrystals": [
+  "Gây chảy máu bằng nguồn khác trước. Đòn tấn công bạn tự dùng không thể gây chảy máu nhưng khi đánh trúng địch đang chảy máu sẽ kích hoạt Haemocrystals, phóng các mảnh chứa máu phát nổ.",
+  "Supports Attacks you use yourself that Hit. Supported Skills cannot inflict Bleeding and Trigger Haemocrystals on Hitting a Bleeding target, to launch explosive blood-filled Fragments."
+ ],
+ "Bleed III": [
+  "Đòn đánh trúng gây chảy máu cho mục tiêu.",
+  "Supports any Skill that Hits, causing it to inflict Bleeding."
+ ],
+ "Amanamu's Tithe": [
+  "Khi đòn đánh trúng kết liễu (Cull) mục tiêu, bạn nhận một thuộc tính của quái vật Abyss.",
+  "Supports any Skill that Hits, granting an Abyssal Monster Modifier when it Culls a target."
+ ],
+ "Lightning Exposure": [
+  "Khi đòn đánh trúng gây sốc, nó cũng gây phơi nhiễm sét (Lightning Exposure) lên mục tiêu.",
+  "Supports any Skill that Hits, causing it to inflict Exposure when it inflicts Shock."
+ ],
+ "Atziri's Communion": [
+  "Kỹ năng duy trì giữ chỗ một phần máu thay cho Spirit. Kiểm tra lượng máu còn dùng được sau khi bật. Không dùng với kỹ năng tạo lính.",
+  "Supports Persistent Skills, making them Reserve Life instead of Spirit. Cannot Support Skills which create Minions."
+ ],
+ "Direstrike II": [
+  "Khi hiệu ứng duy trì đang bật và bạn ở trạng thái ít máu (Low Life), sát thương đòn tấn công của bạn tăng.",
+  "Supports Persistent Buff Skills, causing you to deal increased Attack damage while on Low Life while the Supported Skill is active."
+ ],
+ "Direstrike I": [
+  "Khi hiệu ứng duy trì đang bật và bạn ở trạng thái ít máu (Low Life), sát thương đòn tấn công của bạn tăng.",
+  "Supports Persistent Buff Skills, causing you to deal increased Attack damage while on Low Life while the Supported Skill is active."
+ ],
+ "Arakaali's Lust": [
+  "Mục tiêu càng có nhiều cộng dồn độc, kỹ năng đánh trúng càng gây nhiều sát thương. Tích độc trước khi tung đòn mạnh.",
+  "Supports any Skill that Hits, causing it to deal more damage the more Poisons are on the target."
+ ],
+ "Doedre's Undoing": [
+  "Tạo vùng nguyền rủa và triệu hồi cóc phù thủy (Witchtoad). Chúng nhảy vào địch ở gần, ưu tiên truy đuổi mục tiêu bị nguyền rủa. Khi đáp trúng địch, chúng nổ và kích hoạt Dark Consequences.",
+  "Supports Curse Skills. Supported Skills create an area which Curses targets within it, and spawns Witchtoads in that area. Witchtoads leap at targets that get close, and seek out Cursed targets with higher aggression. Witchtoads violently explode when they land on a target, Triggering Dark Consequences."
+ ],
+ "Urgent Totems II": [
+  "Rút ngắn đáng kể thời gian đặt cột vật tổ (Totem).",
+  "Supports Skills which create Totems, causing those Skills to place Totems much more quickly."
+ ],
+ "Urgent Totems I": [
+  "Rút ngắn đáng kể thời gian đặt cột vật tổ (Totem).",
+  "Supports Skills which create Totems, causing those Skills to place Totems much more quickly."
+ ],
+ "Rearm II": [
+  "Bẫy nguy hiểm (Hazard) do kỹ năng tạo ra có cơ hội tự kích hoạt lại trạng thái sẵn sàng sau một khoảng ngắn kể từ khi phát động.",
+  "Supports Skills which create Hazards. Hazards created by Supported Skills have a chance to be rearmed a short duration after triggering."
+ ],
+ "Rearm I": [
+  "Bẫy nguy hiểm (Hazard) do kỹ năng tạo ra có cơ hội tự kích hoạt lại trạng thái sẵn sàng sau một khoảng ngắn kể từ khi phát động.",
+  "Supports Skills which create Hazards. Hazards created by Supported Skills have a chance to be rearmed a short duration after triggering."
+ ],
+ "Elemental Confluence": [
+  "Tăng sát thương nguyên tố của đòn tấn công và tăng thêm sát thương theo số trạng thái nguyên tố trên địch. Đòn này không tự gây được các trạng thái đó, hãy áp dụng chúng bằng nguồn khác trước.",
+  "Supports Attacks that Hit, causing them to deal more Elemental damage and to deal more damage for each Elemental Ailment on targets they Hit. Supported Skills cannot themselves inflict Elemental Ailments."
+ ],
+ "Pin II": [
+  "Sát thương vật lý có thể ghim chân nhưng không gây choáng. Tăng xác suất chí mạng khi đánh mục tiêu đang bị bất động.",
+  "Supports any Skill that Hits, allowing its Physical damage to Pin targets but making it unable to Stun, as well as granting Critical Hit Chance against Immobilised targets."
+ ],
+ "Crater": [
+  "Khi bạn tự dùng đòn cận chiến nhảy lên không, kỹ năng kích hoạt Crater tại điểm tiếp đất.",
+  "Supports Melee Attacks you use yourself that leap into the air, causing them to Trigger Crater when you land."
+ ],
+ "Brambleslam": [
+  "Đòn nện (Slam) kích hoạt bụi gai Hazardous Brambles gây sát thương và làm què (Maim) mục tiêu. Không dùng với kỹ năng của lính hoặc cột vật tổ.",
+  "Supports Slams, making them Trigger Hazardous Brambles which damage and Maim targets. Cannot Support Skills used by Minions or Totems."
+ ],
+ "Deadly Herald": [
+  "Tăng sát thương do chính kỹ năng Herald gây ra.",
+  "Supports Herald Skills, causing them to deal more damage."
  ]
 }
