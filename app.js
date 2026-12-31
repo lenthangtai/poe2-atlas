@@ -143,7 +143,23 @@ on('saveBuild',saveBuild);on('treeSave',saveBuild);
 on('newBuild',()=>{switchBuild(blank());$('savedBuild').value='';say('Build mới chưa lưu')});
 on('starter',()=>{const b=blank();b.title='Cyclone / Charged Slash · Duelist';b.skills={1:'Cyclone',2:'Charged Slash',3:'Herald of Blood',4:'Parry'};b.link=SOURCE;b.note='Mẫu ghi nhớ dựa vào guide Ronarray 1.0; không phải bản sao. Chọn điểm và trang bị theo mốc build hiện tại.';seedCyclone16(b);switchBuild(b);go('build')});
 on('exportBuild',()=>download('poe2-build.json',JSON.stringify({...gather(),atlasBackupVersion:1},null,2),'application/json'));
-on('exportNodes',()=>download('poe2-passive.csv',csv([['Class','Nhánh','ID','Passive','Loại','Chỉ số'],...[...selected].map(id=>nodeBy.get(id)).filter(Boolean).map(n=>[build.class,branch19(n)||'Cây chung',n[0],nodeName19(n),n[3],nodeStats19(n)])]),'text/csv;charset=utf-8'));
+function currentPassiveRows164(){
+ const phase=active16(),rows=[['Class','Nhánh','ID','Passive','Loại','Chỉ số','Mốc','ID mốc','Phạm vi']];
+ // Export actual memberships even when a node is shared by two weapon sets.
+ // An equipment variant alone does not allocate passives.
+ for(const [scope,ids] of [['common',selected],...['1','2','3'].map(k=>['set'+k,build.weaponNodes?.[k]||[]])]){
+  for(const id of new Set(ids)){
+   const n=nodeBy.get(id);
+   rows.push([build.class,n?(branch19(n)||'Cây chung'):'',id,n?nodeName19(n):'',n?n[3]:'',n?nodeStats19(n):'',phase?.label||'',phase?.id||'',scope]);
+  }
+ }
+ return rows;
+}
+on('exportNodes',()=>{
+ // csv() protects ordinary formula prefixes. Also handle non-ASCII leading whitespace.
+ const rows=currentPassiveRows164().map(r=>r.map(v=>typeof v==='string'&&!/^[\t\r\n =+\-@]/.test(v)&&/^[\s\u0000-\u001f\ufeff]+[=+\-@]/u.test(v)?"'"+v:v));
+ download('poe2-passive.csv',csv(rows),'text/csv;charset=utf-8');
+});
 on('klass',()=>{build.class=$('klass').value;build.branch='';selected=new Set([...selected].filter(k=>branch19(nodeBy.get(k))==null));syncBranch();$('treeScope').value='common';target=null;current=null;renderTree(true)},'change');
 on('asc',()=>{build.branch=$('asc').value;selected=new Set([...selected].filter(k=>[null,build.branch].includes(branch19(nodeBy.get(k)))));syncBranch();$('treeScope').value='common';target=null;current=null;renderTree(true)},'change');
 on('treeScope',()=>{target=null;current=null;renderTree(true)},'change');
