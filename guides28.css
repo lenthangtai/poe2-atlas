@@ -587,3 +587,70 @@ body:has(#guides:not([hidden])) nav{background:#171329;border-color:#36304d}
 .patchNotice149 .actions{display:flex;flex-wrap:wrap;gap:6px}
 .patchNotice149 a{overflow-wrap:anywhere;min-width:0}
 @media(max-width:700px){.taskFilter149{grid-template-columns:minmax(0,1fr)}.taskQuick149 button{flex:1 1 130px}.taskGlobal149{grid-template-columns:minmax(0,1fr)}.taskGlobal149 progress,.taskGlobal149 small{grid-column:auto}.patchNotice149{padding:8px}}
+
+
+/* Read-only stage passive notes: exact metadata and sprite artwork, no editor state. */
+.passiveQuick148{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:9px 11px;margin:9px 0;background:#1e1b2c;border:1px solid #55456f;border-radius:8px}
+.passiveQuick148 strong{color:#ead6a9}.passiveQuick148 small{color:#c1b7ce}.passiveQuick148 button{margin-left:auto;min-width:0;white-space:normal}
+.passiveStage148{margin:16px 0 8px;padding:12px;border:1px solid #534665;border-radius:12px;background:#191624;min-width:0;scroll-margin-top:190px}
+.passiveStage148 h4{margin:0 0 8px;color:#ecd6a2;font-size:1.05rem}
+.passiveStage148 h5{margin:0 0 9px;font-size:.95rem;color:#ebdfbf}
+.passiveStage148>small{display:block;color:#bfb4c9;overflow-wrap:anywhere}
+.pnoteMetrics148,.pnoteScopes148{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.pnoteMetric148{min-width:112px;flex:1 1 auto;border:1px solid #51435d;border-radius:8px;padding:8px;background:#262035;max-width:100%}
+.pnoteMetric148 small{display:block;font-size:.74rem;color:#c9b8d6}
+.pnoteMetric148 strong{display:block;color:#f5dbad;font-size:1.08rem}
+.pnoteScopes148 .pnoteMetric148{padding:5px 8px;flex:0 1 auto;min-width:96px}
+.pnoteWarning148{border:1px solid #8b663a;background:#352839;color:#f4d3a5;border-radius:8px;padding:9px;margin:9px 0;overflow-wrap:anywhere}
+.pnoteWarning148>strong{display:block;color:#ffe1a7;margin-bottom:4px}
+.pnoteRole148,.pnoteKey148{margin:14px 0;padding:10px;border:1px solid #4a3e60;border-radius:9px;background:#201a30}
+.pnoteRoleChips148{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.pnoteRoleChips148 button{min-width:0;white-space:normal;text-align:left;max-width:100%;border-color:#675581}
+.pnoteGrid148{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:9px;min-width:0}
+.pnoteNode148{min-width:0;border:1px solid #594667;border-radius:8px;background:#1a1726;padding:9px;overflow-wrap:anywhere}
+.pnoteNodeHead148{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:start;gap:7px;min-width:0}
+.passiveIcon148{width:58px;min-height:58px;display:grid;place-items:center;border:1px solid #806840;border-radius:9px;background:#171613;overflow:hidden;text-align:center;color:#b8ae9b;font-size:.61rem}
+.passiveIcon148 canvas{width:54px;height:54px;display:block;max-width:100%}
+.pnoteNodeIdentity148{min-width:0}
+.pnoteNodeIdentity148>strong{display:block;color:#f5dda8;font-size:.95rem;line-height:1.25;overflow-wrap:anywhere}
+.pnoteNodeIdentity148>small{display:block;font-size:.72rem;line-height:1.35;color:#b9accb;margin-top:3px;overflow-wrap:anywhere}
+.pnoteLocate148{font-size:.71rem;min-width:0;white-space:normal!important;padding:5px!important;max-width:110px}
+.pnoteTags148{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.pnoteTags148 span,.pnoteSkillMatch148 span{border:1px solid #59466d;border-radius:5px;background:#28213a;color:#ddcbe9;padding:3px 5px;font-size:.69rem}
+.pnoteStats148{border-top:1px solid #493b57;margin-top:6px;padding-top:5px}
+.pnoteLine148{margin:6px 0;line-height:1.35;font-size:.84rem}
+.pnoteLine148 span{display:block}
+.pnoteVi148{color:#f0e4fc}
+.pnoteEn148{color:#bdc2d7;font-size:.78rem}
+.pnoteStats148>small,.pnoteConditional148,.pnoteMechanicMini148{display:block;color:#c2b8d5;font-size:.75rem;margin:5px 0}
+.pnoteExact148{display:block;color:#ace1b5;font-size:.78rem}
+.pnoteMissing148{display:block;color:#ffd79d;font-size:.79rem}
+.pnoteMechanic148{border:1px solid #766147;background:#2b2337;padding:7px;border-radius:6px;margin-top:7px}
+.pnoteMechanic148>strong{display:block;color:#f8dda1;margin-bottom:4px;font-size:.8rem}
+.pnoteMechanic148 .languages28{font-size:.8rem;line-height:1.4}
+.pnoteSkillMatch148{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pnoteSkillMatch148 small{display:block;width:100%;font-size:.70rem;color:#bfb2d2;line-height:1.3}
+.pnoteSub148{padding:6px 7px;margin:7px 0;background:#211c2e;border:1px solid #4b3d5d;border-radius:6px}
+.pnoteSub148 summary{cursor:pointer;font-size:.77rem;color:#ebd6a6;overflow-wrap:anywhere}
+.pnoteReq148,.pnoteOption148{display:block;margin-top:5px;padding:6px;background:#1c1629;border:1px solid #544465;border-radius:5px}
+.pnoteReq148 b,.pnoteReq148 span,.pnoteOption148 strong,.pnoteOption148 small{display:block;font-size:.76rem;overflow-wrap:anywhere}
+.pnoteOption148.current148{border-color:#88bd91;background:#20332b}
+.pnoteList148{min-width:0;border:1px solid #665283;border-radius:9px;padding:10px;background:#1b1727;scroll-margin-top:190px}
+.pnoteList148>summary{font-weight:700;color:#efdbb3;cursor:pointer}
+.pnoteFilters148{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pnoteFilters148 input{flex:1 1 190px;min-width:0}
+.pnoteFilters148 select{flex:1 1 145px;min-width:0;max-width:100%}
+.pnoteFilters148 input,.pnoteFilters148 select{height:auto;min-height:36px}
+.pnoteCount148{display:block;margin:8px 0;font-size:.83rem;color:#c9b8e2}
+.pnotePages148{display:flex;justify-content:space-between;gap:7px;margin-top:9px}
+@media(max-width:980px){.pnoteGrid148{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:981px) and (max-width:1350px){.pnoteNodeHead148{grid-template-columns:50px minmax(0,1fr)}.pnoteLocate148{grid-column:2;justify-self:start}.passiveIcon148{width:50px;min-height:50px}.passiveIcon148 canvas{width:46px;height:46px}}
+@media(max-width:600px){
+ .passiveStage148{padding:8px;scroll-margin-top:205px}
+ .pnoteRole148,.pnoteKey148,.pnoteList148{padding:7px}
+ .pnoteNode148{padding:7px}.pnoteNodeHead148{grid-template-columns:49px minmax(0,1fr)}
+ .passiveIcon148{width:49px;min-height:49px}.passiveIcon148 canvas{width:45px;height:45px}
+ .pnoteLocate148{grid-column:2;max-width:none;justify-self:start}
+ .pnoteMetric148{min-width:100px}.pnoteFilters148{display:grid;grid-template-columns:minmax(0,1fr)}
+ .passiveQuick148 button{margin-left:0}.pnoteList148{scroll-margin-top:205px}
+}

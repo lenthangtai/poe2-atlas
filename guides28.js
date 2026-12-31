@@ -2611,6 +2611,285 @@
   }
   panel.append(raw,el('small',t('Đối chiếu theo thẻ kỹ năng chính của mốc này. Kiểm tra vũ khí, điều kiện kích hoạt và chuyển đổi sát thương trước khi tính DPS.','Matches use main skill tags for this stage. Check weapons, trigger conditions and damage conversion before estimating DPS.')))
  }
+ const passiveKeyNotes148={"52":["Zealot's Oath","Energy Shield does not Recharge","Life regeneration dư hồi ES, nhưng tắt Recharge ES. Kiểm tra nguồn Life regeneration và điều kiện hồi thật.","Excess life regeneration recovers ES while ES recharge is disabled. Check life regeneration and recovery conditions."],"9085":["Crimson Assault","Base Bleeding Duration is 1 second","Bleeding được Aggravated, mạnh hơn nhưng thời gian gốc rất ngắn. Cần kiểm tra tốc độ tái gây Bleed, không chỉ một đòn đơn lẻ.","Bleeds become aggravated and stronger but have a short base duration. Check reapplication rather than isolated hits only."],"11230":["Ritual Cadence","Invocation Skills cannot gain Energy while Triggering Spells","Đổi Invocation sang nhịp kích hoạt định kỳ và ngừng nhận Energy lúc đang kích hoạt. Kiểm tra tốc nạp/tiêu Energy theo dòng gốc.","Changes invocation cadence and disables energy gain while triggering. Check energy generation and spending under these rules."],"14540":["Unwavering Stance","Movement Speed bonus from Sprinting is halved","Chống Light Stun và giảm Heavy Stun buildup khi sprint, nhưng giảm bonus tốc chạy nước rút. Đọc đúng điều kiện sprint.","Prevents light stuns and reduces sprint heavy-stun buildup, but halves sprint movement bonus. Check the sprint condition."],"14793":["Embrace the Night","You have no Spirit","Bỏ Spirit để dùng Nightguard reservation theo sát thương nhận vào. Kiểm tra skill cần Spirit và thời gian giải phóng Nightguard.","Removes Spirit and introduces damage-driven Nightguard reservation. Check Spirit skills and reservation duration."],"16498":["Indomitable Will","maximum Mana to your Stun or Ailment Threshold instead","Đổi nguồn ES sang Mana của các modifier ngưỡng choáng/ailment chỉ định; không chuyển mọi chỉ số ES.","Those threshold modifiers use mana instead of ES; it is not a conversion of all ES stats."],"18684":["Avatar of Fire","Deal no Non-Fire Damage","Chuyển một phần sát thương sang lửa và cấm gây hệ còn lại. Kiểm tra sát thương chuyển đổi trước khi cộng nguồn vật lý/băng/sét/hỗn mang.","Converts part of damage to fire and forbids non-fire damage. Check conversion before counting other damage sources."],"19288":["Glancing Blows","Chance to Evade is Unlucky","Đổi phép thử Evasion thành Unlucky và Deflect thành Lucky. Đánh giá hai nguồn phòng thủ riêng, không cộng tỉ lệ thẳng.","Makes evasion unlucky and deflection lucky. Evaluate them separately rather than adding percentages."],"25100":["Oasis","Cannot use Charms","Bỏ toàn bộ Charm để tăng recovery từ Flask. Kiểm tra nguồn kháng trạng thái thay thế.","Gives up charms for flask recovery. Check alternative ailment protection."],"25520":["Resonance","Gain Power Charges instead of Frenzy Charges","Đổi vòng nhận điện tích. Kiểm tra cả loại Charge tạo ra và skill tiêu Charge; không cộng nguồn cũ hai lần.","Rotates which charges are gained. Check generation against charge-consuming skills; don't double count the old charge type."],"28492":["Iron Reflexes","Converts all Evasion Rating to Armour","Chuyển toàn bộ Evasion sang Armour. Đừng tính lại Evasion đó như một lớp né độc lập.","Converts all evasion to armour. Do not count that evasion again as a separate avoidance layer."],"32349":["Giant's Blood","Triple Attribute requirements of Martial Weapons","Cho kiếm/rìu/chùy hai tay vào một tay nhưng nhân ba yêu cầu thuộc tính Martial Weapon và giảm Life vốn có từ Strength. Kiểm tra từng bộ vũ khí.","Allows two-handed axes, maces and swords in one hand, with triple martial weapon requirements and reduced inherent strength life. Check each set."],"33255":["Emergency Aid","Companions use your Life Flasks","Companion dùng bình máu của bạn khi Low Life. Kiểm tra lượng charge còn cho chính nhân vật.","Companions use your life flasks at low life. Check charges available to your character."],"33369":["Vaal Pact","Cannot Recover Life other than from Leech","Mạnh lượng Leech nhưng chậm hơn; bỏ mọi hồi Life không phải Leech. Kiểm tra hit/leech liên tục, không dựa vào bình hoặc regen.","Increases leech amount while slowing it and forbids other life recovery. Check sustained hits/leech, not flasks or regeneration."],"33404":["Eternal Youth","Life Recharges instead of Energy Shield","Đổi Recharge từ ES sang Life và giảm hồi máu bằng bình. Không áp cách hồi ES cũ sau khi lấy nút.","Moves recharge from ES to life and reduces life flask recovery. Do not assume ES still recharges normally."],"33420":["Trarthan Ingenuity","consuming 10 Mana Flask charges","Grenade dùng được với Martial Weapon tay chính nhưng tiêu charge Mana Flask. Kiểm tra charge đủ trong lượt boss dài.","Allows grenades with main-hand martial weapons but costs mana flask charges. Check long-fight charge sustain."],"33979":["Conduit","Allies in your Presence gain that Charge instead","Điện tích sẽ chuyển sang đồng minh trong Presence thay vì nhân vật. Kiểm tra skill của bạn có cần tự tiêu Charge không.","Charges are given to allies in Presence instead of you. Check whether your own skills need to spend charges."],"34497":["Heartstopper","Take 50% more Damage over Time","Giảm DoT vừa bắt đầu nhưng tăng DoT đã kéo dài. Kiểm tra cách thoát vùng nguy hiểm và hồi phục dài hạn.","Reduces newly started DoT but increases prolonged DoT. Check escape and sustained recovery."],"37484":["Primal Hunger","No Rage effect","Tăng giới hạn và khả năng tái tạo Rage khi tiêu, nhưng bỏ hiệu ứng Rage tự thân. Cần cơ chế tiêu Rage phù hợp.","Raises maximum and regeneration after spending rage but removes its inherent effect. Check rage-spending mechanics."],"39935":["Necromantic Talisman","apply to your Minions instead of you","Bonus amulet chuyển sang minion thay vì bạn. Không tính modifier amulet cho cả hai đối tượng.","Amulet bonuses go to minions instead of you. Do not count them for both recipients."],"41861":["Trusted Kinship","two Companions of different types","Cho hai Companion khác loại, ưu đãi reservation Companion và giảm hiệu suất skill còn lại. Kiểm tra tổng Spirit.","Allows two different companions, improving their reservation efficiency while penalising others. Check total Spirit."],"42680":["Blackflame Covenant","Ignite inflicted with Fire Spells deals Chaos Damage","Fire Spell chuyển sát thương sang Chaos; Ignite từ Fire Spell gây Chaos. Phân biệt loại gem, loại damage thực tế và điều kiện Ignite.","Fire spells convert to chaos and their ignites deal chaos damage. Distinguish gem tags, actual damage and ignite conditions."],"44017":["Resolute Technique","Never deal Critical Hits","Tăng Accuracy nhưng cấm crit. Không đầu tư crit để tính DPS cho cấu hình này.","Doubles accuracy but prohibits critical hits. Do not count crit scaling for this setup."],"45202":["Ancestral Bond","Totems reserve 75 Spirit each","Đổi từ chi phí Charge sang dành riêng Spirit và tăng giới hạn Totem. Tính đủ Spirit cho các Totem đang dùng, không chỉ nhìn giới hạn.","Totems trade their charge requirement for Spirit reservation and a higher limit. Check Spirit for the actual totems in use."],"45918":["Mind Over Matter","All Damage is taken from Mana before Life","Mana chịu sát thương trước Life, nhưng hồi Mana bị giảm. Kiểm tra tốc hồi, Mana pool và chi phí skill đồng thời.","Damage is taken from mana before life, with reduced mana recovery. Check mana pool, recovery and skill costs together."],"46742":["Elemental Equilibrium","Create Lightning Infusion Remnants instead of Fire","Đổi vòng ba loại Infusion Remnants; không phải thêm cả ba cùng lúc. Kiểm tra chuỗi tạo/tiêu loại Remnant cụ thể.","Rotates the three infusion remnant types rather than adding all three. Check the exact generation/spending sequence."],"47759":["Whispers of Doom","Double Activation Delay of Curses","Cho thêm Curse nhưng gấp đôi độ trễ kích hoạt. Tính thời gian kích hoạt chứ không xem nguyền có hiệu lực ngay.","Allows an additional curse but doubles activation delay. Account for timing rather than immediate application."],"49363":["Wildsurge Incantation","have 75% less duration","Storm/Plant Spell đổi sát thương và chi phí lấy duration thấp hơn. Kiểm tra skill đúng thẻ và nhịp làm mới hiệu ứng.","Changes damage and cost of storm/plant spells at much shorter durations. Check tags and refreshing cadence."],"49547":["Scarred Faith","You cannot Recover Energy Shield to above Armour","ES phục hồi bằng cơ chế Recoup chỉ định, không Recharge/regen và giới hạn theo Armour. Kiểm tra cả giáp và nguồn giảm vật lý.","Uses the specified recoup mechanism, forbids ES recharge/regeneration and caps ES recovery by armour. Check armour and physical prevention."],"51749":["Blood Magic","Skill Mana Costs Converted to Life Costs","Chi phí Mana thành chi phí Life và không còn Mana. Kiểm tra hồi máu cùng chi phí từng lần dùng skill, không dùng phép tính Mana cũ.","Mana costs become life costs and mana is removed. Check life recovery and skill costs instead of the old mana budget."],"55048":["Pain Attunement","Hits against you have 50% more Critical Damage Bonus","Bonus sát thương có điều kiện bị hit khi Low Life, đổi lại nhận crit mạnh hơn. Không xem bonus luôn bật.","Damage is conditional on being hit at low life; incoming critical damage is stronger. Do not assume permanent uptime."],"55208":["Arcane Archery","less bonuses gained from Equipped Wand","Cho cầm Wand cùng Bow nhưng giảm hiệu lực bonus từ Wand. Kiểm tra trang bị và hiệu lực thực trong bộ vũ khí.","Allows a wand alongside a bow with reduced wand bonuses. Check the actual weapon set and effective bonuses."],"56349":["Chaos Inoculation","Maximum Life is 1","Máu tối đa thành 1, miễn Chaos và Bleeding. Phòng thủ phải dựa vào nguồn khác, ví dụ ES; kiểm tra cơ chế hồi phục.","Maximum life becomes one with chaos and bleeding immunity. Other defences, such as ES, and recovery become essential."],"56605":["Bulwark","Dodge Roll cannot Avoid Damage","Đổi né sát thương khi lăn thành giảm sát thương Hit lúc lăn. Không mặc định miễn nhiễm đòn đánh; xem đúng thời điểm lăn.","Rolls can no longer avoid damage and instead reduce hits during the roll. Do not treat rolling as immunity."],"57513":["Eldritch Battery","Mana Costs are Doubled","Chuyển ES tối đa sang Mana tối đa, đồng thời gấp đôi chi phí Mana. Kiểm tra tài nguyên và phòng thủ sau chuyển đổi.","Converts maximum ES to mana and doubles mana costs. Recheck resources and defences after conversion."],"59451":["Withering Disintegration","You deal no Damage over Time","Mục tiêu bị Wither của bạn nhận thêm Chaos Hit damage, nhưng nhân vật không gây Damage over Time. Không cộng phần DoT của Essence Drain hoặc Poison.","Targets affected by your Wither also take increased chaos hit damage, but you deal no damage over time. Do not count the DoT portions of Essence Drain or poison."],"61942":["Lord of the Wilds","non-Unique Sceptre while wielding a Talisman","Cho dùng Sceptre không Unique cùng Talisman, đổi lại giảm Spirit và hiệu suất dành riêng của non-minion skills. Kiểm tra đúng loại Sceptre.","Allows a non-unique sceptre alongside a talisman, at reduced Spirit and non-minion reservation efficiency. Check the precise item type."],"64601":["Hollow Palm Technique","both of your hand slots are empty","Điều kiện hai ô tay trống; sát thương không vũ khí dựa cấp skill, tốc đánh/crit có công thức theo Evasion/ES trên giáp. Không mặc định cùng bonus vũ khí.","Requires both hand slots empty. Unarmed damage uses skill level, while attack speed/crit scale from equipped armour evasion/ES. Do not assume weapon bonuses."]};
+
+ const passiveRoles148=[
+  ['offense','Sát thương / chuyển đổi','Damage & conversion','Các dòng liên quan sát thương hoặc chuyển đổi. So sánh loại damage thực, không cộng phần damage nhận vào.','Damage or conversion modifiers; check actual damage type and do not count incoming damage as output.',/\b(?:damage (?:with|from|converted|as|penetrates)|(?:increased|reduced|more|less) (?:\w+ ){0,5}damage|deal(?:s|t)? (?:\d+% )?(?:\w+ ){0,3}damage|penetrates?\b|as extra \w+ damage)\b/i],
+  ['crit','Chí mạng','Critical strikes','Kiểm tra tỉ lệ và hệ số crit riêng; chỉ hiệu lực khi đúng đối tượng/điều kiện của dòng.','Check critical chance and bonus separately, with the stated target/condition.',/\bcritical (?:hit|strike|damage|chance)|\bcritical hits?\b|\bcritically\b/i],
+  ['speed','Tốc đánh / thi triển','Attack & cast speed','Đọc đúng tốc độ đánh, thi triển hoặc action speed; không xem mọi dạng tốc độ là một.','Distinguish attack, cast and action speed; they are not interchangeable.',/\b(?:attack|cast|action) speed\b/i],
+  ['ailment','Trạng thái / DoT','Ailments & DoT','Kiểm tra nguồn gây trạng thái, magnitude, duration và điều kiện mục tiêu.','Check ailment generation, magnitude, duration and target requirements.',/\b(?:ailments?|bleed(?:ing|s)?|poison(?:ed|s)?|ignite(?:d|s)?|shock(?:ed|s)?|freeze|frozen|chill|electrocut(?:e|ion|ed)|stun|daze|hinder|blind|maim|damage over time|withere?d?|corrupted blood|decay)\b/i],
+  ['defense','Phòng thủ','Defences','Đọc giáp, né tránh, ES, kháng, block và damage taken riêng; không mặc định cap hoặc miễn nhiễm.','Read armour, evasion, ES, resistance, block and damage taken separately; do not assume caps or immunity.',/\b(?:armour|evasion|energy shield|resistances?|block(?:ed|ing)?|deflect(?:ed|ing|ion)?|damage taken|take [\d.]+% (?:less|more) damage|maximum life|damage reduction|guard|stun threshold|ailment threshold|immune|immunity)\b/i],
+  ['recovery','Hồi phục / hút','Recovery & leech','Phân biệt phục hồi máu, ES, Mana, Leech, Recharge và flask; đọc mọi hạn chế.','Distinguish life, ES, mana, leech, recharge and flask recovery; read restrictions.',/\b(?:recover(?:y|ed|s)?|regenerat(?:e|ion|ing)|leech(?:ed|ing)?|recoup(?:ed|ing)?|recharge(?:s|d)?|flasks?|gain \d+ life|life on kill)\b/i],
+  ['resource','Tài nguyên / chi phí','Resources & costs','Kiểm tra chi phí kỹ năng, Mana, Spirit, Charge, Rage và hiệu suất reservation; không suy ra đủ tài nguyên chỉ từ nút.','Check skill costs, mana, Spirit, charges, rage and reservation efficiency; nodes alone do not prove sustain.',/\b(?:mana|spirit|reserv(?:e|es|ation|ed)|rage|(?:frenzy|power|endurance) charges?|costs?|energy\b(?! shield)|glory|valour|nightguard|flask charges?)\b/i],
+  ['minion','Minion / Companion','Minions & companions','Dòng dành cho lính hoặc đồng minh không mặc định áp dụng lên nhân vật; đối chiếu đúng người nhận hiệu ứng.','Modifiers for minions or allies do not automatically affect your character; check who receives them.',/\b(?:minions?|companions?|allies|totems?|squire)\b/i],
+  ['weapon','Vũ khí / kiểu đòn','Weapon & attack conditions','Kiểm tra loại vũ khí trong chính bộ đang hoạt động và điều kiện đòn; không dùng bonus của bộ khác.','Check the weapon type in the active set and attack condition; do not carry over another set’s bonuses.',/\b(?:weapon|wield(?:ing)?|swords?|axes|axe|maces?|bows?|crossbows?|spears?|quarterstaves|quarterstaff|daggers?|flails?|unarmed|main hand|off hand|dual wield|one.hand(?:ed)?|two.hand(?:ed)?|martial|shield|parr(?:y|ied|ying))\b/i],
+  ['attribute','Thuộc tính','Attributes','Đọc Strength, Dexterity, Intelligence thực đã chọn; nguồn thiếu lựa chọn không được tự gán.','Read the actual selected attributes; do not guess choices missing from the export.',/\b(?:strength|dexterity|intelligence|attributes?)\b/i],
+  ['utility','Hỗ trợ / cơ động','Utility & movement','Đối chiếu phạm vi, cooldown, duration, movement và điều kiện kích hoạt; không mặc định uptime 100%.','Check area, cooldown, duration, movement and activation; do not assume full uptime.',/\b(?:movement speed|sprint(?:ing)?|dodge roll|area of effect|cooldown|duration|range|remnants?|presence|knockback|projectile speed|chain(?:s|ing)?|pierce|fork|skill level|grants? skill|trigger(?:s|ed|ing)?|curse|mark|warcry|aura|herald)\b/i]
+ ];
+ function passiveEffect148(snapshot,n){
+  const id=+n[0],rule=rule19(n)||{},baseStats=String(n[2]||'').split(/\s*•\s*/).filter(Boolean);
+  const classAlt=rule.classOptions?.[snapshot.branch]||rule.classOptions?.[snapshot.class]||null;
+  const choices=rule.attributes?(rules19?.attributes||[]):(rule.options||[]);
+  const hasChoice=Object.prototype.hasOwnProperty.call(snapshot.passiveOptions||{},id),want=hasChoice?snapshot.passiveOptions[id]:null;
+  const selectedChoice=hasChoice?choices.find(o=>o.id!=null&&String(o.id)===String(want)):null;
+  const choiceState=choices.length?(selectedChoice?'exact':hasChoice?'unmatched':'missing'):(hasChoice?'unmatched':'none');
+  const effect=selectedChoice||classAlt||null;
+  let lines=selectedChoice?(Array.isArray(selectedChoice.stats)?selectedChoice.stats:[]):(classAlt?.stats?.length?classAlt.stats:baseStats);
+  const unresolved=choiceState==='missing'||choiceState==='unmatched';
+  if(!Array.isArray(lines))lines=String(lines||'').split(/\s*•\s*/);
+  lines=lines.filter(Boolean);
+  return {id,n,rule,baseName:n[1],name:effect?.name||n[1],branch:effect?.branch||n[7]||'',kind:n[3],lines,effect,choices,selectedChoice,want,choiceState,unresolved,hasChoice};
+ }
+ function passiveRequirements148(row){
+  const rule=row.rule||{},out=[],nodeLabel=id=>{const n=nodeBy.get(+id);return (n?.[1]||t('Nút','Node'))+' #'+id};
+  if(rule.isOnlyWeaponSet)out.push([t('Chỉ thuộc bộ vũ khí','Weapon-set-only node'),t('Metadata giới hạn node này theo bộ vũ khí.','Metadata restricts this node to a weapon set.')]);
+  if(rule.isFreeAllocate)out.push([t('Không tốn điểm theo metadata','Free allocation in metadata'),t('Không dùng số ID để suy ra tổng điểm tiêu.','Do not infer spent points from raw ID count.')]);
+  if(rule.unlockConstraint?.ascendancy)out.push([t('Yêu cầu chuyên chức','Ascendancy prerequisite'),rule.unlockConstraint.ascendancy]);
+  if(rule.unlockConstraint?.nodes?.length)out.push([t('Nút điều kiện','Required nodes'),rule.unlockConstraint.nodes.map(nodeLabel).join(' · ')]);
+  if(rule.parent)out.push([t('Nút cha','Parent node'),nodeLabel(rule.parent)]);
+  if(rule.variantRequirement){const v=rule.variantRequirement;out.push([t('Biến thể điều kiện','Required variant'),nodeLabel(v.nodeId)+(v.effectId?' · '+t('Mã hiệu ứng','Effect ID')+' #'+v.effectId:'')])}
+  if(row.selectedChoice?.gate?.length)out.push([t('Điều kiện lựa chọn đã ghi','Recorded choice prerequisites'),row.selectedChoice.gate.map(nodeLabel).join(' · ')]);
+  return out;
+ }
+ function passiveRoleCodes148(row){
+  if(row.unresolved)return row.rule.attributes?['attribute']:['unresolved'];
+  if(row.kind==='Jewel')return ['jewel'];
+  if(['Class','Ascendancy','Image'].includes(row.kind))return ['marker'];
+  const joined=row.lines.join(' • ');
+  const outputLines=row.lines.filter(s=>!/\b(?:damage taken|take (?:[\d.]+% )?(?:less|more) damage|hits? (?:against you|you take)|enemies? (?:deal|hit you)|armour also applies|evasion rating also grants)\b/i.test(s)).join(' • ');
+  const matches=passiveRoles148.filter(r=>r[5].test(r[0]==='offense'?outputLines:joined)).map(r=>r[0]);
+  if(!matches.length)matches.push('other');
+  return matches;
+ }
+ function passiveRelated148(row,skills){
+  if(row.unresolved||!row.lines.length||!skills.length)return [];
+  // Only mention directly shared tag words. This is a cross-reference, never an assertion of synergy.
+  const direct=[['Minion',/\bminions?\b/i],['Companion',/\bcompanions?\b/i],['Totem',/\btotems?\b/i],['Trap',/\btraps?\b/i],['Grenade',/\bgrenades?\b/i],['Attack',/\battacks?\b/i],['Spell',/\bspells?\b/i],['Melee',/\bmelee\b/i],['Projectile',/\bprojectiles?\b/i],['Sword',/\bswords?\b/i],['Bow',/\bbows?\b/i],['Crossbow',/\bcrossbows?\b/i],['Spear',/\bspears?\b/i],['Quarterstaff',/\bquarterstaf(?:f|ves)\b/i],['Mace',/\bmaces?\b/i],['Axe',/\baxes?\b/i],['Dagger',/\bdaggers?\b/i],['Flail',/\bflails?\b/i],['Curse',/\bcurses?\b/i],['Mark',/\bmarks?\b/i],['Aura',/\bauras?\b/i],['Warcry',/\bwarcr(?:y|ies)\b/i],['Herald',/\bheralds?\b/i],['Channelling',/\bchannell?ing\b/i],['Fire',/\bfire damage\b/i],['Cold',/\bcold damage\b/i],['Lightning',/\blightning damage\b/i],['Chaos',/\bchaos damage\b/i],['Physical',/\bphysical damage\b/i]];
+  const tags=new Set();
+  for(const s of row.lines){
+   // Avoid matching attack/spell words that describe incoming damage or an allied actor.
+   if(/\b(?:against you|damage (?:you|taken)|hits? you take|enemies? that hit you|enemies? deal)\b/i.test(s))continue;
+   const allied=/\b(?:minions?|companions?|allies|totems?)\b/i.test(s);
+   for(const [tag,re] of direct){
+    if(allied&&['Attack','Spell','Melee','Projectile','Fire','Cold','Lightning','Chaos','Physical'].includes(tag))continue;
+    if(re.test(s))tags.add(tag);
+   }
+  }
+  return skills.map(s=>({name:s.name,tags:s.tags.filter(tag=>tags.has(tag))})).filter(s=>s.tags.length);
+ }
+ const passiveNoteArtImages148=new Map();
+ function passiveNoteIcon148(row){
+  const wrap=box('passiveIcon148');wrap.dataset.passiveArt='pending';
+  const missing=()=>{wrap.dataset.passiveArt='missing';wrap.replaceChildren(el('small',t('Chưa có ảnh','No image')))};
+  function paint(){
+   const n=row.n,meta=visual15?.n?.[row.id];
+   let key=null;
+   if(row.kind==='Jewel')key=visual15?.frame?.JewelFrameAllocated;
+   else if(!['Class','Ascendancy','Image'].includes(row.kind))key=row.effect?.icon?.[0]??meta?.[2];
+   const rect=key!=null&&key>=0?visual15?.rect?.[key]:null;
+   let src=rect?'/tree-art/ggg-'+visual15.sheets[rect[0]]+'.webp':null;
+   if(!src&&n[8]!=null&&!['Class','Ascendancy','Image'].includes(row.kind))src='/art/passive/'+n[8];
+   if(!src){missing();return}
+   const canvas=el('canvas');canvas.width=canvas.height=64;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',row.name);canvas.title=row.name+' · #'+row.id;wrap.replaceChildren(canvas);
+   let img=passiveNoteArtImages148.get(src);
+   if(!img){img=new Image();passiveNoteArtImages148.set(src,img);img.src=src}
+   const draw=()=>{if(!img.naturalWidth){missing();return}
+    try{const ctx=canvas.getContext('2d');ctx.clearRect(0,0,64,64);
+     if(rect){ctx.save();ctx.beginPath();ctx.arc(32,32,31,0,Math.PI*2);ctx.clip();const scale=Math.min(60/rect[3],60/rect[4]);const w=rect[3]*scale,h=rect[4]*scale;ctx.drawImage(img,rect[1],rect[2],rect[3],rect[4],(64-w)/2,(64-h)/2,w,h);ctx.restore()}
+     else ctx.drawImage(img,0,0,img.naturalWidth,img.naturalHeight,0,0,64,64);
+     wrap.dataset.passiveArt='loaded';wrap.dataset.artSource=src;wrap.dataset.artRect=rect?String(key):'item';
+    }catch{missing()}
+   };
+   if(img.complete)draw();else{img.addEventListener('load',draw,{once:true});img.addEventListener('error',missing,{once:true})}
+  }
+  if(visual15)paint();else init15().then(()=>{if(wrap.isConnected)paint()});
+  return wrap;
+ }
+
+ function passiveStageNotes148(x,p,stage,snapshot,ids,locate,canvas){
+  const wrapper=box('passiveStage148'),guidePatch=x.patch||t('Chưa ghi phiên bản','Patch unrecorded');
+  wrapper.dataset.passiveStage148=String(p?.sourceVariantId||p?.name||stage?.name||'none');
+  wrapper.dataset.passiveTreeVariant=String(p?.tree?.name||p?.name||stage?.name||'none');
+  wrapper.dataset.passiveSource=p?'export':stage.suggestion?'atlas-example':'unavailable';
+  const sets=new Map([['0',new Set((snapshot.nodes||[]).map(Number))],...Object.entries(snapshot.weaponNodes||{}).map(([key,a])=>[key,new Set((a||[]).map(Number))])]);
+  const known=[],unknown=[];
+  for(const v of ids){const id=Number(v),node=nodeBy.get(id);if(!node){unknown.push(v);continue}
+   const row=passiveEffect148(snapshot,node);row.scope=[...sets].filter(([,s])=>s.has(id)).map(([key])=>key);
+   row.roles=passiveRoleCodes148(row);row.requirements=passiveRequirements148(row);
+   known.push(row);
+  }
+  const scopeName=k=>k==='0'?t('Chung','Shared'):t('Bộ vũ khí ','Weapon set ')+k;
+  const unresolved=known.filter(r=>r.unresolved),unselectedAttr=unresolved.filter(r=>r.rule.attributes).length,unselectedOther=unresolved.length-unselectedAttr;
+  const idSet148=new Set([...ids].map(Number));const sourceOnlyChoices=Object.keys(snapshot.passiveOptions||{}).filter(k=>!idSet148.has(+k));
+  const nativeMissing148=Array.isArray(p?.sourceMissingNativeIds)?p.sourceMissingNativeIds:[],excluded148=Array.isArray(p?.skippedBranches)?p.skippedBranches:[],importMissing148=Math.max(Number(p?.missing)||0,nativeMissing148.length,excluded148.length);
+  const branches=known.filter(r=>r.branch&&!['Class','Ascendancy','Image'].includes(r.kind));
+  wrapper.dataset.nDistinct=String(ids.size);wrapper.dataset.nKnown=String(known.length);wrapper.dataset.nMissing=String(unknown.length);wrapper.dataset.nUnresolved=String(unresolved.length);
+  wrapper.append(el('h4',t('Ghi chú cây Passive theo mốc','Stage-specific passive notes')),lang(
+   'Đọc các nút đúng ID trong mốc này, gồm bộ vũ khí và lựa chọn được ghi. Nhóm bên dưới giải thích cơ chế theo dữ liệu nút, không phải lời khuyên được tác giả xác nhận hoặc kết quả DPS.',
+   'Inspect exact node IDs in this stage, including weapon sets and recorded choices. Groups explain node mechanics; they are neither author-verified advice nor DPS results.'
+  ));
+  if(!ids.size){
+   wrapper.append(box('pnoteWarning148',el('strong',t('Nguồn chưa cung cấp điểm Passive cho mốc này','No source passive allocation for this stage')),lang('Không có danh sách điểm để phân tích. Cây và thông tin kỹ năng có thể xem riêng, nhưng không tự suy ra tuyến đi từ class hoặc tên build.','No allocation list is available to analyse. You can inspect the class tree and gems separately, but no route is inferred from the build name or class.')));
+   const bar=box('passiveQuick148',el('strong',t('Ghi chú Passive','Passive notes')),el('small',t('Mốc này chưa có điểm nguồn.','No source points in this stage.')));
+   bar.append(btn(t('Xem chi tiết','See details'),()=>wrapper.scrollIntoView({block:'start'})));
+   return {quick:bar,detail:wrapper};
+  }
+  const sourceLabel=p?t('Các ID đã nhập từ bản xuất','Imported export IDs'):t('Lộ trình mẫu Atlas (không phải tác giả)','Atlas example, not author allocation');
+  const metric=(label,number)=>box('pnoteMetric148',el('small',label),el('strong',String(number)));
+  const summary=box('pnoteMetrics148',metric(t('ID trên cây đã nhập','Distinct imported IDs'),ids.size),metric(t('Có metadata','Matched metadata'),known.length),metric(t('Chuyên chức','Ascendancy nodes'),branches.length),metric(t('Lựa chọn chưa rõ','Unresolved choices'),unresolved.length));
+  const variant=p?.tree?.name,stageLabel=p?.name||stage?.name||t('Mốc mẫu Atlas','Atlas sample');
+  wrapper.append(el('small',t('Mốc đang xem','Current stage')+': '+phaseName(String(stageLabel))+(variant?' · '+t('Biến thể cây','Tree variant')+': '+phaseName(String(variant)):'')),el('small',sourceLabel+' · '+t('Phiên bản nguồn','Source patch')+': '+guidePatch+(p?.version?' · '+t('Phiên bản tệp','Export version')+': '+p.version:'')+' · GGG/PoB '+(rules19?.meta?.patch||'—')),summary);
+  if(Number.isFinite(p?.sourceCounts?.uniqueAll)&&p.sourceCounts.uniqueAll!==ids.size)wrapper.append(el('small',t('Tệp gốc báo','Native export reports')+' '+p.sourceCounts.uniqueAll+' '+t('ID khác nhau; sau nhập hiện có','distinct IDs; imported stage has')+' '+ids.size+'. '+t('Đối chiếu cảnh báo nguồn.','Check provenance warnings.')));
+  const weaponSummary=box('pnoteScopes148');
+  for(const [key,set] of sets){if(!set.size&&key!=='0')continue;weaponSummary.append(metric(scopeName(key),set.size))}
+  const repeated=known.filter(r=>r.scope.length>1);
+  if(repeated.length)weaponSummary.append(metric(t('Trùng nhiều bộ','IDs shared by lists'),repeated.length));
+  wrapper.append(weaponSummary,el('small',t('Đếm ID, không phải điểm đã tiêu. ID trùng nhiều danh sách chỉ tính một lần tổng. Không xác nhận đường nối, yêu cầu vũ khí hay đủ cấp.','Counts are IDs, not spent points. An ID in several lists counts once overall. Connectivity, weapon eligibility and level requirements are not validated.')));
+  if(unresolved.length||unknown.length||importMissing148||!p||!rules19){
+   const msg=box('pnoteWarning148');
+   if(!p)msg.append(lang('Đây chỉ là tuyến mẫu do Atlas tạo. Không dùng để khẳng định tác giả đã cộng những điểm này.','This is an Atlas example. It is not evidence that the author allocated these nodes.'));
+   if(!rules19)msg.append(lang('Chưa tải được bảng điều kiện/lựa chọn. Chỉ đọc dữ liệu node gốc, không xác nhận hiệu ứng biến thể.','The choice/prerequisite table is unavailable. Only base node data is shown; variant effects are unverified.'));
+   if(unresolved.length)msg.append(el('strong',t('Chưa rõ lựa chọn: ','Unresolved selections: ')+unresolved.length),lang('Trong '+unselectedAttr+' nút thuộc tính và '+unselectedOther+' nút lựa chọn khác, tệp chưa ghi hoặc mã chưa khớp. Không tự cộng Strength/Dexterity/Intelligence hay hiệu ứng khác; mở từng nút để xem phương án có thật.','For '+unselectedAttr+' attribute and '+unselectedOther+' other choice nodes, a selection is absent or not matched. No attribute or alternative effect is assumed; expand individual nodes to inspect actual options.'));
+   if(importMissing148)msg.append(lang('Tệp/chuyển đổi nguồn còn '+importMissing148+' mã chưa khớp hoặc đã loại; xem cảnh báo nguồn trước khi dùng mốc này.','The source/import has '+importMissing148+' unmatched or excluded IDs; read its provenance warning before using this stage.'));
+   if(unknown.length)msg.append(lang('ID chưa có trong cây hiện tại: '+unknown.join(', '),'IDs missing from the current tree: '+unknown.join(', ')));
+   wrapper.append(msg);
+  }
+  const mainSkills=[];
+  for(const group of p?.groups||[]){
+   if(!Array.isArray(group)||typeof group[0]!=='string')continue;
+   const raw=group[0],lookup=skillMap?.[raw]||skillMap?.[skillName47(raw)];
+   if(lookup&&Array.isArray(lookup.tags)&&!mainSkills.some(y=>y.name===lookup.name))mainSkills.push({name:lookup.name,tags:lookup.tags});
+  }
+  const roleLabels=Object.fromEntries(passiveRoles148.map(r=>[r[0],r]));
+  const roleTitle=code=>({unresolved:t('Lựa chọn chưa rõ','Unresolved choice'),jewel:t('Ô ngọc','Jewel socket'),marker:t('Mốc / điểm xuất phát','Marker/start'),other:t('Hiệu ứng khác','Other effects')}[code]||t(roleLabels[code]?.[1]||code,roleLabels[code]?.[2]||code));
+  const typeName=kind=>t({Keystone:'Nút then chốt',Notable:'Nút lớn',Small:'Nút nhỏ',Attribute:'Thuộc tính',Jewel:'Ô ngọc',Ascendancy:'Mốc chuyên chức',Class:'Điểm xuất phát',Image:'Biểu tượng'}[kind]||kind,kind);
+  const score=row=>(row.kind==='Keystone'?100:row.branch&&row.kind==='Notable'?90:row.kind==='Notable'?70:row.unresolved?60:row.kind==='Jewel'?45:row.kind==='Attribute'?20:10);
+  const ordered=[...known].sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name)||a.id-b.id);
+  const counts=new Map();
+  for(const row of known)for(const role of row.roles)counts.set(role,(counts.get(role)||0)+1);
+  const roleCodes=[...counts.keys()].sort((a,b)=>(counts.get(b)-counts.get(a)));
+  const exactText=(target,line)=>{
+   const p=el('p',null,'pnoteLine148');p.dataset.statEn=line;
+   const vi=passiveStats25?.[line],language=AtlasI18n.language;
+   if(language!=='en'&&vi&&vi!==line)p.append(el('span',vi,'pnoteVi148'));
+   p.append(el('span',line,'pnoteEn148'));target.append(p);
+  };
+  function card(row,{compact=false}={}){
+   const c=box('pnoteNode148'),head=box('pnoteNodeHead148'),identity=box('pnoteNodeIdentity148'),roleChip=box('pnoteTags148');
+   c.dataset.passiveNoteId=String(row.id);c.dataset.passiveNoteScope=row.scope.join(',');c.dataset.passiveNoteChoice=row.choiceState;c.dataset.passiveNoteKind=row.kind;
+   identity.append(el('strong',row.name),el('small',typeName(row.kind)+' · #'+row.id+(row.branch?' · '+row.branch:'')));
+   if(row.baseName!==row.name)identity.append(el('small',t('Nút gốc','Base node')+': '+row.baseName));
+   if(row.scope.length)identity.append(el('small',row.scope.map(scopeName).join(' · ')));
+   head.append(passiveNoteIcon148(row),identity);
+   const centerButton=btn(t('Xem trên cây','Locate node'),()=>{locate(row.n);canvas.scrollIntoView({block:'center',behavior:'auto'})},'pnoteLocate148');
+   centerButton.setAttribute('aria-label',t('Xem nút ','Locate node ')+row.name+' #'+row.id);head.append(centerButton);c.append(head);
+   if(row.roles.length){for(const code of row.roles)roleChip.append(el('span',roleTitle(code)));c.append(roleChip)}
+   if(row.choiceState==='exact')c.append(el('small',t('Lựa chọn tệp nguồn','Source choice')+': '+row.selectedChoice.name+' · #'+row.selectedChoice.id,'pnoteExact148'));
+   if(row.unresolved)c.append(el('strong',row.choiceState==='unmatched'?t('Mã lựa chọn chưa khớp','Unmatched choice ID')+' · #'+row.want:t('Nguồn chưa ghi lựa chọn','No choice recorded'),'pnoteMissing148'));
+   const stats=box('pnoteStats148');
+   if(row.unresolved&&row.lines.length)stats.append(el('small',t('Mô tả nút gốc, không tính là hiệu ứng đã chọn','Base-node text, not a chosen effect')));
+   if(row.lines.length)for(const line of row.lines)exactText(stats,line);
+   else stats.append(el('small',row.kind==='Jewel'?t('Đây là vị trí ô ngọc; hiệu ứng phụ thuộc ngọc gắn.','This is a socket; effects depend on the jewel inserted.'):t('Metadata không có dòng stat riêng.','No separate stat text in metadata.')));
+   c.append(stats);
+   if(!row.unresolved){
+    const km=passiveKeyNotes148[row.id],joined=row.lines.join(' • ');
+    if(row.kind==='Keystone'&&km&&row.baseName===km[0]&&joined.toLowerCase().includes(km[1].toLowerCase()))
+     c.append(box('pnoteMechanic148',el('strong',t('Lưu ý cơ chế','Mechanic note')),lang(km[2],km[3])));
+    else if(row.kind==='Keystone')
+     c.append(box('pnoteMechanic148',lang('Đọc toàn bộ các dòng vì nút then chốt có thể thay đổi cơ chế hoặc thêm đánh đổi. Không chỉ nhìn một con số tăng sát thương.','Read every line: a keystone can alter mechanics or introduce a trade-off, not just a damage increase.')));
+    else if(!compact){
+     const noteRole=row.roles.find(code=>roleLabels[code]);
+     if(noteRole){const role=roleLabels[noteRole];c.append(el('small',t(role[3],role[4]),'pnoteMechanicMini148'))}
+    }
+    if(row.lines.some(s=>/\b(?:if|while|when|unless|recently|against|per |on hit|on kill|cannot|never|instead|only|at low life|at full life)\b/i.test(s)))
+     c.append(el('small',t('Có điều kiện hoặc đánh đổi trong các dòng trên. Không mặc định hiệu lực luôn bật.','The lines include a condition or trade-off. Do not assume permanent uptime.'),'pnoteConditional148'));
+    const links=passiveRelated148(row,mainSkills);
+    if(links.length){
+     const hint=box('pnoteSkillMatch148',el('small',t('Đối chiếu từ khóa thẻ với skill nguồn (không xác nhận tương tác)','Shared tag words in source skills (not an interaction guarantee)')));
+     for(const s of links.slice(0,6))hint.append(el('span',s.name+' · '+s.tags.join('/')));
+     if(links.length>6)hint.append(el('small','+'+(links.length-6)+' '+t('kỹ năng khác','other skills')));
+     c.append(hint)
+    }
+   }
+   if(row.requirements.length){
+    const requirements=el('details',null,'pnoteSub148');requirements.append(el('summary',t('Điều kiện theo metadata','Metadata requirements')+' · '+row.requirements.length));
+    for(const [label,value] of row.requirements)requirements.append(box('pnoteReq148',el('b',label),el('span',value)));
+    requirements.append(el('small',t('Đây là điều kiện của node, không phải xác nhận bản xuất hợp lệ.','These are node prerequisites, not a validation of the build export.')));c.append(requirements);
+   }
+   if(row.choices.length){
+    const choices=el('details',null,'pnoteSub148');choices.append(el('summary',t('Các lựa chọn thật','Available recorded choices')+' · '+row.choices.length));
+    for(const option of row.choices){
+     const line=box('pnoteOption148');line.dataset.optionId=String(option.id);line.classList.toggle('current148',row.selectedChoice?.id===option.id);
+     line.append(el('strong',(row.selectedChoice?.id===option.id?'✓ ':'')+option.name+' · #'+option.id));
+     for(const stat of option.stats||[])exactText(line,stat);
+     if(option.gate?.length)line.append(el('small',t('Điều kiện','Prerequisite')+': '+option.gate.map(id=>(nodeBy.get(+id)?.[1]||t('Nút','Node'))+' #'+id).join(' · ')));
+     choices.append(line)
+    }
+    choices.append(el('small',t('Chỉ xem lựa chọn. Ghi chú không phân bổ hoặc sửa cây cá nhân.','Read-only choices. Notes do not allocate or edit a personal tree.')));c.append(choices);
+   }
+   if(row.kind==='Jewel'){
+    const item=p?.tree?.jewels?.[row.id],label=p?.gear?.['Jewel #'+row.id]||item?.base;
+    c.append(el('small',label?t('Ngọc nguồn','Source jewel')+': '+label:t('Chỉ thấy vị trí ô; chưa có tên ngọc trong nguồn.','Socket location only; source jewel is unspecified.')));
+   }
+   return c;
+  }
+  const details=el('details',null,'pnoteList148');details.append(el('summary',t('Tra cứu mọi nút trong mốc','Inspect every stage node')+' · '+known.length));
+  const search=el('input');search.type='search';search.placeholder=t('Tìm tên, ID hoặc stat…','Search name, ID or stat…');search.setAttribute('aria-label',search.placeholder);
+  const scopeSelect=el('select');scopeSelect.setAttribute('aria-label',t('Lọc theo bộ/loại nút','Filter by scope/type'));
+  for(const [value,label] of [['all',t('Tất cả phạm vi','All scopes')],['0',scopeName('0')],...([...sets.keys()].filter(k=>k!=='0').map(k=>[k,scopeName(k)])),['branch',t('Chuyên chức','Ascendancy')],['keystone',t('Nút then chốt','Keystones')],['notable',t('Nút lớn','Notables')],['unresolved',t('Lựa chọn chưa rõ','Unresolved choices')],['jewel',t('Ô ngọc','Jewel sockets')]])scopeSelect.append(new Option(label,value));
+  const roleSelect=el('select');roleSelect.setAttribute('aria-label',t('Lọc theo cơ chế','Filter by mechanic'));roleSelect.append(new Option(t('Tất cả nhóm cơ chế','All mechanic groups'),'all'));
+  for(const code of roleCodes)roleSelect.append(new Option(roleTitle(code)+' · '+counts.get(code),code));
+  const filters=box('pnoteFilters148',search,scopeSelect,roleSelect),result=box('pnoteGrid148'),label=el('strong',null,'pnoteCount148'),pages=box('pnotePages148');
+  details.append(filters,label,result,pages);let page=0;const pageSize=24;
+  function render(){
+   if(!details.open)return;
+   const key=search.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('đ','d').trim();
+   const terms=key.split(/\s+/).filter(Boolean),scope=scopeSelect.value,role=roleSelect.value;
+   const all=ordered.filter(row=>{
+    if(scope!=='all'&&((scope==='branch'&&!row.branch)||(scope==='keystone'&&row.kind!=='Keystone')||(scope==='notable'&&row.kind!=='Notable')||(scope==='jewel'&&row.kind!=='Jewel')||(scope==='unresolved'&&!row.unresolved)||(/^\d+$/.test(scope)&&!row.scope.includes(scope))))return false;
+    if(role!=='all'&&!row.roles.includes(role))return false;
+    const hay=[row.id,row.name,row.baseName,row.branch,row.kind,...row.lines,...row.lines.map(s=>passiveStats25?.[s]||''),...row.choices.map(o=>o.name)].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('đ','d');
+    if(/^#?\d+$/.test(key))return row.id===Number(key.replace('#',''));
+    return terms.every(v=>hay.includes(v));
+   });
+   const max=Math.max(1,Math.ceil(all.length/pageSize));page=Math.max(0,Math.min(page,max-1));label.textContent=all.length+' / '+known.length+' · '+t('Trang','Page')+' '+(page+1)+' / '+max;
+   result.replaceChildren(...all.slice(page*pageSize,(page+1)*pageSize).map(r=>card(r)));
+   if(!all.length)result.append(el('p',t('Không có node phù hợp','No matching node')));
+   const before=btn(t('← Trước','← Previous'),()=>{page--;render()}),after=btn(t('Sau →','Next →'),()=>{page++;render()});before.disabled=page===0;after.disabled=page+1>=max;
+   pages.replaceChildren(before,after);details.dataset.filteredCount=String(all.length);details.dataset.page=String(page+1);
+  }
+  details.addEventListener('toggle',render);for(const sel of [scopeSelect,roleSelect])sel.addEventListener('change',()=>{page=0;render()});
+  search.addEventListener('input',()=>{page=0;render()});
+  const buckets=box('pnoteRoleChips148');
+  for(const code of roleCodes){const b=btn(roleTitle(code)+' · '+counts.get(code),()=>{roleSelect.value=code;scopeSelect.value='all';search.value='';page=0;details.open=true;render();details.scrollIntoView({block:'start'})});b.dataset.passiveRole=code;b.title=roleLabels[code]?t(roleLabels[code][3],roleLabels[code][4]):roleTitle(code);buckets.append(b)}
+  const roles=box('pnoteRole148',el('h5',t('Nhóm hiệu ứng trong mốc','Mechanic groups in this stage')),el('small',t('Đếm node có dòng liên quan, không cộng %; một node có thể thuộc nhiều nhóm. Bấm nhóm để xem đúng node.','Counts related nodes, not summed percentages; one node may appear in multiple groups. Select a group to inspect them.')),buckets);
+  wrapper.append(roles);
+  const keyRows=ordered.filter(row=>row.kind==='Keystone'||row.branch&&row.kind==='Notable');
+  if(keyRows.length){
+   const focus=box('pnoteKey148',el('h5',t('Nút then chốt và chuyên chức cần đọc kỹ','Keystones and ascendancy effects to inspect')+' · '+keyRows.length));
+   const highlight=box('pnoteGrid148',...keyRows.slice(0,6).map(row=>card(row,{compact:true})));focus.append(highlight);
+   if(keyRows.length>6)focus.append(btn(t('Mở danh sách để lọc Keystone / Chuyên chức','Open list to filter keystones / ascendancy'),()=>{scopeSelect.value='all';roleSelect.value='all';search.value='';page=0;details.open=true;render();details.scrollIntoView({block:'start'})}));
+   wrapper.append(focus);
+  }
+  if(sourceOnlyChoices.length){
+   const other=el('details',null,'pnoteSub148');other.append(el('summary',t('Lựa chọn nguồn ngoài danh sách ID','Source choices outside the allocated ID list')+' · '+sourceOnlyChoices.length));
+   other.append(lang('Có thể là lựa chọn thưởng nhiệm vụ hoặc dữ liệu nguồn ngoài cây. Không tự cộng thành điểm passive.','May be quest rewards or ancillary source data. They are not added to passive counts.'));
+   for(const key of sourceOnlyChoices){
+    const n=nodeBy.get(+key);
+    if(!n){other.append(el('p','#'+key+' · '+t('Không có metadata node','No node metadata')+' · #'+snapshot.passiveOptions[key]));continue}
+    const row=passiveEffect148(snapshot,n),line=box('pnoteOption148',el('strong',row.name+' · #'+row.id));
+    line.append(el('small',t('Mã lựa chọn nguồn','Source choice ID')+' #'+row.want));
+    if(row.selectedChoice)for(const s of row.selectedChoice.stats||[])exactText(line,s);
+    else line.append(el('small',t('Chưa xác định hiệu ứng đã chọn','Selected effect not verified')));
+    other.append(line)
+   }
+   wrapper.append(other)
+  }
+  wrapper.append(details,el('small',t('Nguồn metadata: bản xuất cây GGG/PoB của Atlas; so sánh đúng tooltip trong game khi khác phiên bản. Không ghi thay đổi vào build.','Metadata: Atlas GGG/PoB tree export; compare in-game tooltips when versions differ. No build changes are saved.')));
+  const quick=box('passiveQuick148',el('strong',t('Ghi chú Passive theo mốc','Stage passive notes')),el('small',known.length+' '+t('node khớp','matched nodes')+' · '+unresolved.length+' '+t('lựa chọn chưa rõ','unresolved choices')),btn(t('Xem giải thích + tìm từng nút','See mechanics and search nodes'),()=>wrapper.scrollIntoView({block:'start'})));
+  return {quick,detail:wrapper};
+ }
+
  function tree44(body,x,p,stage){
   const start=dbtree.classes[p?.class||x.class]?.[0]
   if(!nodeBy.has(start))return
@@ -2822,6 +3101,8 @@
    }
    panel.append(list)
   }
+  const notes148=passiveStageNotes148(x,p,stage,snapshot,ids,center,canvas);
+  panel.insertBefore(notes148.quick,map);panel.append(notes148.detail);
  }
 
  function gear46(body,d){
@@ -3204,7 +3485,8 @@
   if(x.planner)body.append(el('p',phaseName(p.tree.name||p.name)+' · '+t('Điểm chung','Shared nodes')+' '+p.nodes.length+' · '+Object.entries(p.weaponNodes).filter(([,v])=>v.length).map(([k,v])=>'W'+k+' '+v.length).join(' · '),'treeLabel47'))
   if(nodeIds.size)tree44(body,x,p,v44)
   else{
-   body.append(el('p',t('Chưa có ID điểm passive được xác minh ở mốc này. Không hiển thị một cây trống như cây của tác giả.','No verified passive node IDs for this stage. A blank class tree is not presented as the author’s allocation.')))
+   const empty148={class:p?.class||x.class,branch:p?.branch||x.branch,nodes:[],weaponNodes:{},passiveOptions:p?.passiveOptions||{}};
+   body.append(passiveStageNotes148(x,p,{...v44,suggestion:false},empty148,new Set(),()=>{},null).detail)
    if(v44.suggestion){
     const sample=el('details',null,'sampleTree138');sample.append(el('summary',t('Xem riêng cây mẫu của Atlas (không phải cây tác giả)','View Atlas sample tree (not the author allocation)')),lang('Cây minh họa độc lập; không có ngọc hoặc trang bị của tác giả.','Independent example tree; no author gems or equipment.'))
     sample.addEventListener('toggle',()=>{if(sample.open&&!sample.querySelector('canvas'))tree44(sample,x,null,v44)});body.append(sample)
