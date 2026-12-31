@@ -37,6 +37,18 @@ function detail(r){
  if(!r){aside.hidden=true;return}
  aside.hidden=false
  aside.append(icon(r,82),make('h2',r.name),make('p',tr(r.vi,r.en),'skEffect'))
+
+ if(r.name==='Herald of Plague'){
+  const box=make('section',null,'skField'),labels=(vi,en)=>tr(vi,en);
+  box.dataset.patchSkill='herald-of-plague-101';
+  box.append(make('h3',labels('Lan độc khi hạ địch · 1.0.1','Poison spread on kill · 1.0.1')));
+  box.append(make('p',labels('Bật kỹ năng (giữ 30 Spirit) với vũ khí võ thuật. Khi chính bạn hạ một địch đang trúng độc, các hiệu ứng Poison của nó có thể lan sang địch gần đó. Chỉ đánh trúng hay gây độc chưa đủ.','Activate the skill using a martial weapon and reserve 30 Spirit. You must kill a poisoned enemy before its poisons can spread to nearby targets. A hit or an application of poison alone does not trigger the spread.')));
+  const list=make('ul');for(const [lo,hi,count] of [[8,8,3],[9,16,4],[17,20,5]]){const range=lo===hi?String(lo):lo+'–'+hi;list.append(make('li',labels('Ngọc cấp '+range+': '+count+' mục tiêu gần đó.','Gem level '+range+': '+count+' nearby targets.')))}
+  box.append(list,make('p',labels('Dọn quái: gây độc rồi hạ một mục tiêu giữa đám. Gặp boss đứng một mình: không có quái bị hạ ở gần để kích hoạt lan, nên đừng tính cơ chế này thành DPS đơn mục tiêu.','For packs, poison and kill a target among its neighbours. Against an isolated boss there is no nearby kill to trigger a spread: do not add this mechanic to single-target DPS.')));
+  for(const [url,vi,en] of [['https://pathofexile2.com/community/post/24252','GGG: thay đổi 1.0.1','GGG: 1.0.1 changes'],['https://poe2db.tw/us/Herald_of_Plague','PoE2DB: bảng cấp ngọc','PoE2DB: levels table']]){
+   const a=make('a',labels(vi,en));a.href=url;a.target='_blank';a.rel='noopener noreferrer';box.append(a,document.createTextNode(' '));}
+  aside.append(box);
+ }
  aside.append(field(tr('Lớp đang xem','Selected class'),cls||r.classes.join(' · ')))
  if(r.branch){
   aside.append(field(tr('Nhánh chuyên chức','Ascendancy'),r.branch),field(tr('Mở bằng nút trên cây','Granted by passive'),r.node+' · #'+r.id))
@@ -131,6 +143,7 @@ async function loadSkills(){
   if(!res.ok)throw Error()
   const invalidRollDodge=new Set(["Navira's Fracturing","Ruzhan's Fury","Kelari's Deception","Kelari's Judgement","Ruzhan's Reckoning","Navira's Well","Navira's Oasis","Ruzhan's Gambit"])
    rows=(await res.json()).map(r=>invalidRollDodge.has(r.name)?{...r,image:null,art:null,missingArtReason:'Shared Roll Dodge art is not this granted skill.'}:r)
+  const herald=rows.find(r=>r.name==='Herald of Plague');if(herald){herald.vi='Lan độc sang địch ở gần khi bạn hạ mục tiêu trúng độc.';herald.en='Kill a poisoned target to spread its poison to nearby enemies.'}
   for(const r of rows)r.index=[r.name,r.vi,r.en,r.branch,r.node,r.id,...r.tags,...r.weapons,...r.tags.map(x=>tags[x]),...r.weapons.map(x=>tags[x])].join(' ')
   cls=typeof build!=='undefined'&&rows.some(r=>r.classes.includes(build?.class))?build.class:''
   renderSkills()
