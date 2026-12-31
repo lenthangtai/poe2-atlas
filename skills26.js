@@ -8,7 +8,17 @@ const types={Skill:['Kỹ năng','Skills'],Spirit:['Ngọc Tinh thần','Spirit 
 const tags={Spell:'Phép',Minion:'Lính triệu hồi',AoE:'Diện rộng',Physical:'Vật lý',Duration:'Thời hạn',Repeatable:'Có thể lặp',Undead:'Xác sống',Bone:'Xương',Chaos:'Hỗn mang',Persistent:'Duy trì',Fire:'Lửa',Curse:'Lời nguyền',Projectile:'Đạn',Nova:'Tỏa tròn',Detonator:'Kích nổ',Channelling:'Vận sức',Cold:'Lạnh',Buff:'Cường hóa',Totem:'Vật tổ',Payoff:'Tận dụng trạng thái',Lightning:'Sét',Sustained:'Liên tục',Warcry:'Tiếng hét',Attack:'Đòn đánh',Chaining:'Nảy chuyền',Trigger:'Kích hoạt',Fragment:'Mảnh',Plant:'Thực vật',Mark:'Dấu ấn',Staged:'Tích tầng',Wind:'Gió',Sword:'Kiếm',Melee:'Cận chiến',Strike:'Đánh trực tiếp',Travel:'Di chuyển',Conditional:'Có điều kiện',Trap:'Bẫy',Hazard:'Hiểm họa',Remnant:'Tàn dư',Meta:'Kỹ năng chứa ngọc',Slam:'Đập đất',Blocking:'Đỡ đòn',Orb:'Quả cầu',Storm:'Bão',Companion:'Đồng hành',Grenade:'Lựu đạn',Ammunition:'Đạn dược',Merging:'Hợp nhất',Shapeshift:'Biến hình',Werewolf:'Người sói',Bear:'Gấu',Wyvern:'Rồng bay',Aura:'Hào quang',Invocation:'Gọi phép',Herald:'Sứ giả',Banner:'Cờ hiệu',Pack:'Bầy đàn',Command:'Ra lệnh',Bow:'Cung',Spear:'Giáo',Crossbow:'Nỏ','One Hand Sword':'Kiếm một tay','Two Hand Sword':'Kiếm hai tay',Dagger:'Dao găm',Claw:'Vuốt',Flail:'Chùy xích',None:'Tay không','One Hand Axe':'Rìu một tay','Two Hand Axe':'Rìu hai tay','One Hand Mace':'Chùy một tay','Two Hand Mace':'Chùy hai tay',Staff:'Trượng',Talisman:'Bùa thú'}
 const translateTag=x=>tr(tags[x]||x,x)
 let rows,loading=false,group='Skill',current,cls='',branch='',query=''
+// Reuse the previously published art catalog without adding image bytes to the guide.
+window.AtlasSkillCatalogArt=name=>rows?.find(r=>r.name===name)||null
 function icon(r,size){
+ if(!r.image&&(!Number.isInteger(r.art)||r.art<0||r.art>=512)){
+  const note=make('small',tr('Chưa có ảnh chính xác','Exact game image unavailable'),'skNoArt')
+  note.dataset.artUnavailable='1';note.style.cssText='display:block;max-width:8em;color:#b7c3b9;line-height:1.25;font-size:11px;flex:0 1 auto;white-space:normal'
+  const granted=window.AtlasSkillGrantIcon?.(r.name,Math.min(size,42));
+  if(granted){const box=make('span',null,'skgNoArtFallback');box.append(note,granted);return box;}
+  return note
+ }
+
  const el=document.createElement('span')
  el.className='skIcon';el.style.width=el.style.height=size+'px'
  if(r.image){el.style.backgroundImage='url('+r.image+')';el.style.backgroundSize='contain'}
@@ -37,6 +47,7 @@ function detail(r){
  aside.append(field(tr('Thuộc tính kỹ năng','Skill tags'),r.tags.map(translateTag).join(' · ')))
  if(r.weapons.length)aside.append(field(tr('Vũ khí theo dữ liệu PoB','Weapon types in PoB'),r.weapons.map(translateTag).join(', ')))
  if(matchMedia('(max-width:760px)').matches)aside.append(btn(tr('Về danh sách','Back to list'),()=>$s('skList').scrollIntoView({block:'start'})))
+ document.dispatchEvent(new CustomEvent('atlas-skill-detail',{detail:{row:r,panel:aside}}))
 }
 function update(){
  const pool=rows.filter(r=>!cls||r.classes.includes(cls))
@@ -44,6 +55,8 @@ function update(){
   b.textContent=tr(...types[b.value])+' · '+pool.filter(x=>x.type===b.value).length
   b.setAttribute('aria-pressed',String(group===b.value))
  }
+ for(const b of $s('skClass').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===cls))
+ for(const b of $s('skBranch')?.querySelectorAll('button')||[])b.setAttribute('aria-pressed',String(b.value===branch))
  const list=pool.filter(r=>r.type===group&&(!branch||r.branch===branch)&&match(query,r.index))
  const phrase=fold(query.trim())
  if(phrase){
@@ -62,32 +75,52 @@ function update(){
  $s('skCount').textContent=list.length?list.length+' '+tr('kết quả','results'):branch&&!query?tr('Chưa có nút cấp kỹ năng riêng cho chuyên chức này trong dữ liệu cây.','No skill-granting passive is listed for this ascendancy.'):tr('Không có kỹ năng phù hợp. Thử đổi bộ lọc.','No matching skills. Try another filter.')
  detail(list.includes(current)?current:list[0])
 }
-function renderSkills(){
+function renderSkills(focusFilter=null){
  const top=make('div',null,'eyebrow'),title=make('h1',tr('Kỹ năng','Skills'))
  top.textContent='POE2  /  '+tr('THƯ VIỆN NGỌC','GEM LIBRARY')
- const filters=make('div',null,'skFilters')
- function control(text,field){const label=make('label',text);label.append(field);filters.append(label)}
- const classes=make('select');classes.id='skClass'
- classes.add(new Option(tr('Tất cả lớp','All classes'),''))
- for(const name of [...new Set(rows.flatMap(x=>x.classes))].sort())classes.add(new Option(name,name))
- classes.value=cls;classes.onchange=()=>{cls=classes.value;branch='';renderSkills()}
- control(tr('Lớp nhân vật','Class'),classes)
+ const workspace=make('div',null,'skWorkspace')
+ const sidebar=make('aside',null,'panel skFacet')
+ sidebar.setAttribute('aria-label',tr('Bộ lọc kỹ năng','Skill filters'))
+ const filters=make('div',null,'skFilters'),content=make('div',null,'skContent')
+ function groupBox(id,label){
+  const block=make('div',null,'skFacetGroup'),heading=make('h3',label,'skFacetHeading'),items=make('div',null,'skFacetTabs')
+  heading.id=id+'Heading';items.id=id;items.setAttribute('role','group');items.setAttribute('aria-labelledby',heading.id)
+  block.append(heading,items);sidebar.append(block);return items
+ }
+ function addFacet(parent,name,value,select,active){
+  const b=btn(name,select);b.value=value;b.setAttribute('aria-pressed',String(active));parent.append(b);return b
+ }
+ const tabs=groupBox('skTypes',tr('Loại kỹ năng','Skill type'))
+ for(const type of Object.keys(types))addFacet(tabs,tr(...types[type]),type,()=>{
+  if(group===type)return;group=type;branch='';query='';renderSkills(['skTypes',type])
+ },group===type)
+ const classes=groupBox('skClass',tr('Lớp nhân vật','Class'))
+ const classChoices=[['',tr('Tất cả lớp','All classes')],...[...new Set(rows.flatMap(x=>x.classes))].sort().map(n=>[n,n])]
+ for(const [key,label] of classChoices)addFacet(classes,label,key,()=>{
+  if(cls===key)return;cls=key;branch='';renderSkills(['skClass',key])
+ },cls===key)
  if(group==='Class'){
-  const branches=make('select');branches.id='skBranch';branches.add(new Option(tr('Mọi chuyên chức','All ascendancies'),''))
+  const branches=groupBox('skBranch',tr('Chuyên chức','Ascendancy'))
   const choices=Object.entries(dbtree?.classes||{}).filter(([name])=>!cls||name===cls).flatMap(([,v])=>v[1])
   const granted=rows.filter(x=>x.branch&&(!cls||x.classes.includes(cls))).map(x=>x.branch)
-  for(const b of [...new Set([...choices,...granted])].sort())branches.add(new Option(b,b))
-  branches.value=branch;branches.onchange=()=>{branch=branches.value;update()}
-  control(tr('Chuyên chức','Ascendancy'),branches)
+  const branchChoices=[['',tr('Mọi chuyên chức','All ascendancies')],...[...new Set([...choices,...granted])].sort().map(n=>[n,n])]
+  if(!branchChoices.some(([key])=>key===branch))branch=''
+  for(const [key,label] of branchChoices)addFacet(branches,label,key,()=>{
+   if(branch===key)return;branch=key;update()
+  },branch===key)
  }
- const q=make('input');q.type='search';q.id='skSearch';q.placeholder=tr('Tên, hiệu ứng, nguyên tố…','Name, effect, element…');q.value=query
- q.oninput=()=>{query=q.value;current=null;update()};control(tr('Tìm kỹ năng','Search skills'),q)
- const tabs=make('div',null,'actions');tabs.id='skTypes'
- for(const type of Object.keys(types)){const b=btn('',()=>{group=type;branch='';query='';renderSkills()});b.value=type;tabs.append(b)}
+ const q=make('input');q.type='search';q.id='skSearch';q.placeholder=tr('Tên, hiệu ứng, nguyên tố.','Name, effect, element.');q.value=query
+ q.oninput=()=>{query=q.value;current=null;update()}
+ const label=make('label',tr('Tìm kỹ năng','Search skills'));label.append(q);filters.append(label)
  const note=make('p',group==='Class'?tr('Kỹ năng do nút chuyên chức cấp. Xem tên nút và ID trong khung chi tiết.','Skills granted by ascendancy passives. Select a skill for the node name and ID.'):tr('Lọc theo gợi ý khắc ngọc của từng lớp. Ngọc dùng chung có thể xuất hiện ở nhiều lớp.','Filtered by class gemcutting recommendations. Shared gems can appear in several classes.'),'sub')
- page.replaceChildren(top,title,tabs,filters,note)
- page.insertAdjacentHTML('beforeend','<div id="skCount" aria-live="polite"></div><div class="skLayout"><div id="skList"></div><aside class="panel" id="skDetail"></aside></div><p class="sub">PoE2DB · Gemcutting / PoB Community POE2 · © Grinding Gear Games</p>')
+ content.append(filters,note)
+ content.insertAdjacentHTML('beforeend','<div id="skCount" aria-live="polite"></div><div class="skLayout"><div id="skList"></div><aside class="panel" id="skDetail"></aside></div><p class="sub">PoE2DB · Gemcutting / PoB Community POE2 · © Grinding Gear Games</p>')
+ workspace.append(sidebar,content);page.replaceChildren(top,title,workspace)
  update()
+ if(focusFilter){
+  const [id,key]=focusFilter
+  ;[...($s(id)?.querySelectorAll('button')||[])].find(b=>b.value===key)?.focus({preventScroll:true})
+ }
 }
 async function loadSkills(){
  if(page.hidden||loading||rows)return
@@ -96,7 +129,8 @@ async function loadSkills(){
  try{
   const res=await fetch('/skills26.json')
   if(!res.ok)throw Error()
-  rows=await res.json()
+  const invalidRollDodge=new Set(["Navira's Fracturing","Ruzhan's Fury","Kelari's Deception","Kelari's Judgement","Ruzhan's Reckoning","Navira's Well","Navira's Oasis","Ruzhan's Gambit"])
+   rows=(await res.json()).map(r=>invalidRollDodge.has(r.name)?{...r,image:null,art:null,missingArtReason:'Shared Roll Dodge art is not this granted skill.'}:r)
   for(const r of rows)r.index=[r.name,r.vi,r.en,r.branch,r.node,r.id,...r.tags,...r.weapons,...r.tags.map(x=>tags[x]),...r.weapons.map(x=>tags[x])].join(' ')
   cls=typeof build!=='undefined'&&rows.some(r=>r.classes.includes(build?.class))?build.class:''
   renderSkills()

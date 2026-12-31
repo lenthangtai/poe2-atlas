@@ -353,3 +353,76 @@ body:has(#guides:not([hidden])) nav{background:#171329;border-color:#36304d}
 .gaps119{display:grid;gap:10px;padding:14px;margin:12px 0;border-left:3px solid #d9ad69;background:#241f16;overflow-wrap:anywhere}.gap119{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gap119 b,.gaps119 strong{color:#f2ce89}.gap119 button{max-width:100%;white-space:normal}
 
 .author120,.examples120{display:grid;gap:12px;min-width:0;overflow-wrap:anywhere}.author120{margin-block:12px}.author120 h4{margin:0;color:#ecc47e}.examples120{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}.examples120 .equip43{min-width:0}.author120 .actions{flex-wrap:wrap}.examples120 .languages28{display:grid!important;grid-template-columns:1fr!important;gap:6px}
+
+#endgame .atlas115{max-width:1100px;margin:16px auto;line-height:1.6}#endgame h1{font-size:clamp(1.6rem,4vw,2.6rem);margin:0}#endgame .languages28{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}#endgame .en28{color:#c4dce2}#endgame .routeNav124{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}#endgame button{white-space:normal;overflow-wrap:anywhere}#endgame .routeNav124 button{text-align:left}#endgame .route115{border-left:3px solid #e5bb73}#endgame summary{padding:6px 0}
+
+.fieldWrap125{margin:.75rem 0 1rem;min-width:0}.field125{margin:0;border:1px solid #3f575b;border-radius:12px;overflow:hidden;background:#17272b;color:#e6f4ee}.board125{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;padding:1rem .35rem;background:radial-gradient(ellipse at 50% 100%,#244746,#142528 80%)}.tile125{min-width:0;overflow-wrap:anywhere}.tile125 svg{width:clamp(28px,6vw,48px);height:auto;fill:none;stroke:#f1ce87;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto .35rem}.tile125 .languages28,.key125 .languages28,.fieldSteps125 .languages28{margin:0;padding:0;display:block;background:none;border:0}.tile125 .vi28,.tile125 .en28{color:#e8f2ed;font-size:.83rem}.sep125{color:#99beaf;font-size:1.25rem}.key125{font-size:.76rem;text-align:center;padding:.4rem;background:#101d20}.key125 .vi28,.key125 .en28{color:#c7d9d2}.fieldSteps125{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));gap:.6rem;margin:.7rem 0}.fieldSteps125>div{border-left:2px solid;color:inherit;border-color:#819c8b;padding:.15rem .65rem;min-width:0}.fieldSteps125 strong{display:block;margin-bottom:.3rem}.jump125{display:inline-block;margin:.25rem 0}.field125 .vi28+.en28,.fieldSteps125 .vi28+.en28{margin-top:.2rem}.fieldWrap125 a:focus-visible,.routeNav124 button:focus-visible{outline:2px solid currentColor;outline-offset:2px}@media(max-width:480px){.board125{padding:.7rem .25rem}.tile125 .vi28,.tile125 .en28{font-size:.76rem}.fieldSteps125{grid-template-columns:1fr}}
+
+.board125 button.tile125{display:flex;align-items:center;justify-content:center;flex-direction:column;justify-self:stretch;color:inherit;cursor:pointer;background:transparent;border:1px solid transparent;border-radius:8px;padding:.25rem;min-width:0}.board125 .tile125[aria-expanded=true],.board125 .tile125:hover,.board125 .tile125:focus-visible{background:#243c40;border-color:#91afa4}.hint125{padding:.7rem 1rem;border-top:1px solid #44615d}.hint125 .vi28,.hint125 .en28{color:#e8f2ed}.hint125[hidden]{display:none}
+
+
+#guides .stageRail127{margin:10px 0;padding:7px 4px;border-block:1px solid var(--line75)}
+#guides .stageRail127 h4{font-size:13px;margin:6px 0;color:#f1dfad}
+#guides .stageRail127 small{font-size:11px;display:block;margin-bottom:6px}
+#guides .stageRail127 .stages44{display:grid;gap:5px;margin:6px 0 10px}
+#guides .stageRail127 .stages44 button{font-size:12px;line-height:1.28;min-height:35px;padding:7px 9px;overflow-wrap:anywhere}
+#guides .stageRail127 .stages44 button:not([aria-pressed=true]){border-color:#555066;background:#211c2c}
+#guides .stageRail127 .stages44 button[aria-pressed=true]{background:#e2b767;color:#201606;border-color:#ffe2a6}
+#guides .stageRail127 button:focus-visible{outline:2px solid #fff2bc;outline-offset:-2px}
+@media(min-width:921px){
+ #guides .stageLayout127{grid-template-columns:minmax(185px,230px) minmax(0,1fr)}
+ #guides .stageLayout127 .reader29{grid-area:1/2}
+ #guides .stageLayout127 .toc75{grid-area:1/1}
+}
+@media(max-width:920px){
+ #guides .stageLayout127{display:block}
+ #guides .stageLayout127 .toc75{display:block;max-height:none;overflow:visible;min-width:0}
+ #guides .stageLayout127 .toc75>button:not(:first-child),#guides .stageLayout127 .toc75>strong{display:none}
+ #guides .stageRail127 .stages44{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:5px}
+ #guides .stageRail127 .stages44 button{white-space:normal;flex:0 0 auto;max-width:min(235px,76vw);text-align:left}
+}
+
+
+#guides .libLayout127{display:grid;grid-template-columns:minmax(205px,250px) minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+#guides .libRail127{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;padding:12px}
+#guides .libFilters127{border:0;padding:0;margin:0}
+#guides .libFilters127 summary{font-weight:700;cursor:pointer}
+#guides .libFilters127 h3{font-size:13px;margin:14px 0 6px}
+#guides .libFilters127 .tabs78{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+#guides .libFilters127 .tabs78 button{flex:0 0 auto;max-width:100%;overflow-wrap:anywhere;white-space:normal;line-height:1.2;min-height:33px;padding:6px 8px;font-size:12px}
+#guides .libContent127{min-width:0}
+#guides .libSearch127 input{width:100%}
+#guides .libEmpty127{padding:14px}
+@media(max-width:760px){
+ #guides .libLayout127{grid-template-columns:minmax(0,1fr)}
+ #guides .libRail127{position:static;max-height:none}
+ #guides .libFilters127 .tabs78{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+ #guides .libFilters127 .tabs78 button{max-width:min(220px,75vw)}
+}
+
+/* Detailed Endgame action checklist – scoped to the 1.0/1.0.1 walkthrough. */
+.endgamePlan131{display:grid;gap:10px;margin:12px 0 16px;min-width:0;line-height:1.6}
+.endgamePlan131 .languages28{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;padding:0;margin:4px 0 0;background:transparent;border:0;overflow-wrap:anywhere}
+.endgamePlan131 .en28{color:#bbd6dc}
+.taskGoal131,.taskReady131{padding:12px 14px;border-radius:8px;background:#162722;border:1px solid #3c6152}
+.taskGoal131>strong,.taskReady131>strong{color:#e6c27f}
+.taskReady131{border-color:#427a63;background:#122c21}
+.endgamePlan131 details{padding:8px 12px;border:1px solid #4b5148;border-radius:8px;background:#171b15;min-width:0;margin:0}
+.endgamePlan131 summary{cursor:pointer;font-weight:700;color:#efd493;line-height:1.4}
+.taskTop131{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 5px;min-width:0}
+.taskTop131 h5{font-size:1rem;margin:0;color:#efd493}
+.taskCount131{background:#263b2d;color:#deebca;padding:3px 9px;border-radius:16px;font-size:.9rem;white-space:nowrap}
+.taskList131{display:grid;gap:7px;min-width:0;margin:6px 0 9px}
+.endgamePlan131 .taskRow131{display:grid;grid-template-columns:22px 32px minmax(0,1fr);align-items:start;gap:9px;padding:12px;margin:0;min-width:0;background:#1f251d;border:1px solid #3d4b3f;border-radius:7px;cursor:pointer}
+.taskRow131:hover{border-color:#bda065}
+.taskRow131.taskDone131{background:#162a21;border-color:#527961}
+.taskRow131 input[type=checkbox]{width:19px;height:19px;min-width:0;margin:5px 0 0;accent-color:#d8b96d}
+.taskNumber131{border-radius:5px;background:#3e3423;color:#edd19a;font-size:.83rem;font-weight:700;padding:2px 3px;text-align:center;line-height:24px}
+.taskCopy131{min-width:0}
+.taskCopy131>strong{display:block;margin-bottom:4px;color:#f5e2b3;font-size:1rem;overflow-wrap:anywhere}
+.endgamePlan131 .taskWarn131{border-color:#715538;background:#261f18}
+.taskWarn131 .languages28+.languages28{margin-top:9px;padding-top:8px;border-top:1px solid #574638}
+.taskSources131 .actions{flex-wrap:wrap;gap:8px}
+.taskSave131{color:#f5ba93}
+.taskRow131:has(input:focus-visible){outline:2px solid #e7c583;outline-offset:-2px}
+@media (max-width:600px){.endgamePlan131 details{padding:7px 8px}.taskGoal131,.taskReady131{padding:9px 10px}.endgamePlan131 .taskRow131{grid-template-columns:20px 25px minmax(0,1fr);gap:5px;padding:9px 7px}.taskRow131 input[type=checkbox]{width:18px;height:18px}.taskNumber131{line-height:21px;padding:2px 1px}.taskCopy131>strong{font-size:.95rem}.endgamePlan131 .languages28{grid-template-columns:minmax(0,1fr);gap:6px}.taskTop131 h5{font-size:.92rem}}

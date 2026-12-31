@@ -73,24 +73,49 @@ function baseStats16(r){
  else note.append(' · Chưa có ảnh chính xác cho phôi này.');
  blocks.push(note);return blocks;
 }
-let lookupGems16;
+let atlasGemManifest16,lookupGems16;
+function loadAtlasGemManifest16(){
+ if(!atlasGemManifest16)atlasGemManifest16=fetch('/atlas_gems_data.json?v=126',{credentials:'same-origin'}).then(r=>{
+  if(!r.ok)throw Error('Không tải được danh mục gem');return r.json()
+ }).then(cat=>{
+  if(!Array.isArray(cat.items))throw Error('Danh mục gem không hợp lệ');
+  const p=cat.extraArt;
+  if(p&&!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(p.src||''))delete cat.extraArt;
+  // One shared CSS value avoids copying the whole base64 sprite into every card.
+  if(cat.extraArt)document.documentElement.style.setProperty('--atlas-extra-gem-art','url("'+p.src+'")');
+  return cat;
+ }).catch(e=>{atlasGemManifest16=null;throw e});
+ return atlasGemManifest16;
+}
+function gemSpriteGeometry16(entry,cat){
+ if(!entry||!cat)return null;
+ const p=cat.extraArt;
+ if(p&&Number.isInteger(entry.b)&&entry.b>=0&&entry.b<p.count&&p.columns>0&&p.rows>0)return {i:entry.b,cols:p.columns,rows:p.rows,origin:'game-cache'};
+ if(Number.isInteger(entry.a)&&entry.a>=0&&entry.a<cat.columns*cat.rows&&cat.columns>0&&cat.rows>0)return {i:entry.a,cols:cat.columns,rows:cat.rows,url:'./atlas_gems_art.png?v=17',origin:'ggg'};
+ return null;
+}
+function applyGemSprite16(el,sprite,size){
+ el.dataset.gemArtOrigin=sprite.origin;
+ el.style.backgroundImage=sprite.origin==='game-cache'?'var(--atlas-extra-gem-art)':'url("'+sprite.url+'")';
+ el.style.backgroundSize=(sprite.cols*size)+'px '+(sprite.rows*size)+'px';
+ el.style.backgroundPosition=-(sprite.i%sprite.cols)*size+'px '+-Math.floor(sprite.i/sprite.cols)*size+'px';
+}
 function catalogGemArt16(id,wrap){
- if(!lookupGems16)lookupGems16=fetch('/atlas_gems_data.json?v=17',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('Icons unavailable');return r.json()}).then(j=>({cols:j.columns,rows:j.rows,items:new Map(j.items.map(i=>[i.id,i]))})).catch(()=>null);
+ if(!lookupGems16)lookupGems16=loadAtlasGemManifest16().then(cat=>({cat,items:new Map(cat.items.map(i=>[i.id,i]))})).catch(()=>{lookupGems16=null;return null});
  lookupGems16.then(g=>{
-  if(!g)return;
-  const i=g.items.get(id);if(!Number.isInteger(i?.a))return;
+  const sprite=g&&gemSpriteGeometry16(g.items.get(id),g.cat);if(!sprite)return;
   const im=make('span',null,'g16catalogGem');im.setAttribute('aria-hidden','true');
-  im.style.backgroundImage='url("./atlas_gems_art.png?v=17")';im.style.backgroundSize=(g.cols*48)+'px '+(g.rows*48)+'px';
-  im.style.backgroundPosition=-(i.a%g.cols)*48+'px '+-Math.floor(i.a/g.cols)*48+'px';wrap.replaceChildren(im);wrap.title='Biểu tượng kỹ năng';
+  applyGemSprite16(im,sprite,48);wrap.replaceChildren(im);wrap.title='Ảnh game · Game artwork';wrap.style.removeProperty('display');
  });
 }
 function catalogMediaGear16(a){
  if(!['item','gem'].includes(a.kind))return null;
+ if(a.kind==='item'&&a.item_art==null)return null;
  const pic=make('div',null,'g16catalogArt');pic.setAttribute('aria-hidden','true');
  if(a.kind==='item'){
-  pic.append(gearImage16(a.item_art,'jewel',a.name||''));pic.title=a.item_art!=null?'Ảnh vật phẩm':'Biểu tượng loại, chưa có ảnh riêng';
+  pic.append(gearImage16(a.item_art,'jewel',a.name||''));pic.title='Ảnh vật phẩm · Item artwork';
  }else{
-  pic.append(sil16('jewel'));pic.title='Biểu tượng loại, chưa có ảnh riêng';catalogGemArt16(a.id,pic);
+  pic.style.display='none';catalogGemArt16(a.id,pic);
  }
  return pic;
 }

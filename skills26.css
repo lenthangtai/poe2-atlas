@@ -17,3 +17,28 @@
 .skEffect{color:#c4c7ff}
 @media(max-width:760px){.skLayout{display:flex;flex-direction:column-reverse;align-items:stretch}#skDetail{position:static;max-height:none}}
 
+
+/* Skills: one permanent vertical facet navigation, not native dropdowns. */
+#skillLibrary .skWorkspace{display:grid;grid-template-columns:clamp(190px,19vw,238px) minmax(0,1fr);gap:16px;align-items:start}
+#skillLibrary .skContent{min-width:0}
+#skillLibrary .skFacet{display:grid;gap:18px;padding:12px;position:sticky;top:90px;max-height:calc(100dvh - 106px);overflow:auto}
+#skillLibrary .skFacetGroup{min-width:0}
+#skillLibrary .skFacetHeading{font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+#skillLibrary .skFacetTabs{display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}
+#skillLibrary .skFacetTabs button{min-height:36px;width:100%;text-align:left;padding:7px 10px;white-space:normal;overflow-wrap:anywhere;border-radius:6px;background:#161e16}
+#skillLibrary .skFacetTabs button[aria-pressed=true]{background:#30291b;color:var(--gold);box-shadow:inset 3px 0 var(--gold);border-color:var(--gold)}
+#skillLibrary .skFacetTabs button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#skillLibrary #skTypes.skFacetTabs button[aria-pressed=true]{background:var(--gold);color:#171609;font-weight:700}
+#skillLibrary .skFilters{margin-top:0}
+#skillLibrary .skLayout{grid-template-columns:minmax(0,1fr) minmax(245px,37%)}
+@media(max-width:1000px){
+ #skillLibrary .skWorkspace{grid-template-columns:minmax(0,1fr)}
+ #skillLibrary .skFacet{position:static;max-height:none;overflow:visible}
+ #skillLibrary .skFacetTabs{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+ #skillLibrary .skFacetTabs button{text-align:center}
+}
+@media(max-width:760px){
+ #skillLibrary .skFacet{gap:12px}
+ #skillLibrary .skFacetTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #skillLibrary #skTypes.skFacetTabs{grid-template-columns:minmax(0,1fr)}
+}
