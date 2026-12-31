@@ -2,8 +2,8 @@
 // Atlas gear picker: screen-reader names, native modal and exported existing gear input contract.
 const G16={set:1, library:null, loading:null, slot:null, chosen:null, shown:30, gold:null, phaseGear:null};
 const GT16={'Body Armour':'Giáp thân','Helmet':'Mũ','Gloves':'Găng','Boots':'Giày','Shield':'Khiên','Ring':'Nhẫn','Belt':'Thắt lưng','Amulet':'Dây chuyền','One Hand Sword':'Kiếm một tay','Two Hand Sword':'Kiếm hai tay','One Hand Mace':'Chùy một tay','Two Hand Mace':'Chùy hai tay','Dagger':'Dao găm','Spear':'Giáo','Staff':'Pháp trượng','Quarterstaff':'Gậy võ','One Hand Axe':'Rìu một tay','Two Hand Axe':'Rìu hai tay','Claw':'Vuốt','Flail':'Chùy xích','Fishing Rod':'Cần câu','Wand':'Đũa phép','Sceptre':'Quyền trượng','Talisman':'Bùa biến hình','Bow':'Cung','Crossbow':'Nỏ','Quiver':'Bao tên','Focus':'Focus','Jewel':'Ngọc','Flask':'Bình','Charm':'Bùa'};
-const SG16=['weapon','off','helm','chest','glove','boots','amulet','ringA','ringB','belt','life','mana','weapon','off','quiver','focus','jewelA','jewelB','charmA','charmB','charmC','ringC','charmD','charmE','charmF'];
-const SL16=['Vũ khí','Tay phụ','Mũ','Giáp thân','Găng','Giày','Dây chuyền','Nhẫn trái','Nhẫn phải','Thắt lưng','Bình máu','Bình mana','Vũ khí','Tay phụ','Bao tên','Focus','Ngọc 1','Ngọc 2','Bùa 1','Bùa 2','Bùa 3','Nhẫn 3','Bùa 4','Bùa 5','Bùa 6'];
+const SG16=['weapon','off','helm','chest','glove','boots','amulet','ringA','ringB','belt','life','mana','weapon','off','quiver','focus','jewelA','jewelB','charmA','charmB','charmC','ringC','charmD','charmE','charmF','weapon','off'];
+const SL16=['Vũ khí','Tay phụ','Mũ','Giáp thân','Găng','Giày','Dây chuyền','Nhẫn trái','Nhẫn phải','Thắt lưng','Bình máu','Bình mana','Vũ khí','Tay phụ','Bao tên','Focus','Ngọc 1','Ngọc 2','Bùa 1','Bùa 2','Bùa 3','Nhẫn 3','Bùa 4','Bùa 5','Bùa 6','Vũ khí','Tay phụ'];
 const SIL16={weapon:'M13 16 31 3 25 17 12.5 29l-2-2z M7 24l8 7 M10 28l-6 6',off:'M19 4l13 5-2 15-11 10-11-10L6 9z M19 10v18',helm:'M6 21C6 9 12 5 19 5s13 4 13 16l-6 7-2-11-5 3-5-3-2 11z M15 13h8',chest:'M12 5l7 4 7-4 8 10-5 5-3-4v15H12V16l-3 4-5-5z',glove:'M10 18l-3-9q1-3 3 0l4 7-2-11q1-2 3 0l3 10V4q2-2 3 0l1 11 3-8q2-2 3 1l-2 14 5-5q3-1 3 2l-9 13H14L7 21q-3-7 3-3z',boots:'M11 5h16l-3 14 6 5 4 2v5H5v-5l9-6z M12 11h12',amulet:'M5 5q14 21 28 0 M19 14l6 8-6 9-6-9z',ring:'M12 12l4-5h6l4 5-7 6z M13 14a10 10 0 1 0 12 0',belt:'M4 15q15 5 30 0v9Q19 29 4 24z M15 17h9v8h-9z',life:'M14 4h10v4h-2v6q7 7 7 15 0 5-10 5t-10-5q0-8 7-15V8h-2z M13 25h12',mana:'M14 4h10v4h-2v6q7 7 7 15 0 5-10 5t-10-5q0-8 7-15V8h-2z M13 25h12',quiver:'M8 32l13-21 7 4-13 20z M21 12l7-9m-3 12 7-10',focus:'M19 4l11 13-11 17L8 17z M8 17h22 M19 4v30',jewel:'M11 8h16l6 8-14 17L5 16z M5 16h28l-6-8 M11 8l8 25 8-25',charm:'M17 4h4v6h-4z M12 10h14l4 13-11 10L8 23z M19 15v10m-5-5h10'};
 function sil16(k){
  const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
@@ -171,11 +171,11 @@ async function fillGear(){
  initGear16();syncConditionalGear146(savedFields('gear'));const rev=++gearRev;
  const render=()=>{if(rev!==gearRev)return;const n=Object.keys(savedFields('gear')).length;
  const head=append(make('div',null,'g16head'),append(make('div'),make('div','EQUIPMENT  /  LOADOUT','eyebrow'),make('h3','Bộ trang bị')),make('small',n+' / '+$('gear').querySelectorAll('input[data-key]').length+' ô đã điền','g16count'));
- const sw=make('div',null,'g16sets');sw.setAttribute('role','group');sw.setAttribute('aria-label','Bộ vũ khí');for(const n of [1,2]){const a=btn('Set '+n,()=>{G16.set=n;fillGear();requestAnimationFrame(()=>b.querySelector('.g16sets [aria-pressed="true"]')?.focus({preventScroll:true}))});a.setAttribute('aria-pressed',String(G16.set===n));sw.append(a)}
+  const sw=make('div',null,'g16sets');sw.setAttribute('role','group');sw.setAttribute('aria-label','Bộ vũ khí');const options=[1,2,...(input16(25)||input16(26)?[3]:[])];G16.set=options.includes(build.equipmentView158)?build.equipmentView158:1;for(const n of options){const a=btn('Set '+n,()=>{G16.set=n;build.equipmentView158=n;collectPhase16();fillGear();requestAnimationFrame(()=>b.querySelector('.g16sets [aria-pressed="true"]')?.focus({preventScroll:true}))});a.setAttribute('aria-pressed',String(G16.set===n));sw.append(a)}
  const doll=make('div',null,'g16doll'),aux=make('div',null,'g16aux'),other=make('details',null,'g16manual');other.append(make('summary','Bao tên, Focus và ngọc'));const otherSlots=make('div',null,'g16extra');other.append(otherSlots);
- const loc=[G16.set===1?0:12,2,6,3,G16.set===1?1:13,7,8,4,9,5];loc.forEach(i=>doll.append(gearTile16(i)));[10,18,19,20,11].forEach(i=>aux.append(gearTile16(i)));[14,15,16,17].forEach(i=>otherSlots.append(gearTile16(i)));
+ const loc=[G16.set===1?0:G16.set===2?12:25,2,6,3,G16.set===1?1:G16.set===2?13:26,7,8,4,9,5];loc.forEach(i=>doll.append(gearTile16(i)));[10,18,19,20,11].forEach(i=>aux.append(gearTile16(i)));[14,15,16,17].forEach(i=>otherSlots.append(gearTile16(i)));
  const conditional=make('section',null,'g16conditional146'),extra=make('div',null,'g16conditionalGrid146');
- const slots=EXTRA_GEAR146.map(s=>GEAR.indexOf(s)).filter(i=>input16(i));
+ const slots=EXTRA_GEAR146.map(s=>GEAR.indexOf(s)).filter(i=>input16(i)&&!thirdWeaponSlot158(GEAR[i]));
  conditional.hidden=!slots.length;
  if(slots.length){
   conditional.append(make('h4','Ô có điều kiện / Conditional slots'),make('small','Giữ đúng dữ liệu của từng mốc. Không coi ô có điều kiện là đang đeo hợp lệ nếu thiếu cơ chế mở khóa.'));
@@ -186,7 +186,8 @@ async function fillGear(){
   conditional.append(extra)
  }
  const pr=make('div',null,'g16priority');pr.append(make('strong','Ưu tiên trang bị'));const pp=(build?.gearPriority||[]).filter(s=>GEAR.includes(s)&&input16(GEAR.indexOf(s)));if(pp.length){pp.forEach((s,j)=>{const i=GEAR.indexOf(s),r=matchRow16(input16(i)?.value.trim()),a=btn('',()=>openGear16(i),'g16prio');a.title=(j+1)+'. '+s;a.setAttribute('aria-label','Ưu tiên '+a.title);a.append(gearSprite16(r,SG16[i],''),make('small',String(j+1)));pr.append(a)})}else pr.append(make('small','Chưa xếp ưu tiên. Mở một ô để đánh dấu.'));
- b.replaceChildren(head,make('p','Bấm vào một ô để xem ảnh và chỉ số các món cùng loại. Nhấp đúp ảnh để trang bị nhanh.','sub'),sw,doll,aux,conditional,pr,other);
+  const source=build.sourceEquipment158;const provenance=source?.name||source?.variantId||source?.stage?make('p','Cấu hình nguồn đã nhập: '+(source.name||(Number.isInteger(source.index)?'Set '+(source.index+1):'Trang bị theo mốc'))+(source.stage?' · '+source.stage:'')+' · Chuyển bộ vũ khí không đổi giáp/trang bị chung.','sub'):null;const third=G16.set===3?make('p',slotInfo146('Bộ vũ khí 3 · Tay chính'),'sub'):null;
+  b.replaceChildren(head,...(provenance?[provenance]:[]),make('p','Bấm vào một ô để xem ảnh và chỉ số các món cùng loại. Nhấp đúp ảnh để trang bị nhanh.','sub'),sw,...(third?[third]:[]),doll,aux,conditional,pr,other);
  };
  render();if(!G16.library){try{await loadGear16();render()}catch(e){if(rev===gearRev)b.append(make('p','Chưa tải được thư viện. Bấm một ô để thử lại.'))}}
 }

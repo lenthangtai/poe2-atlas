@@ -654,3 +654,12 @@ body:has(#guides:not([hidden])) nav{background:#171329;border-color:#36304d}
  .pnoteMetric148{min-width:100px}.pnoteFilters148{display:grid;grid-template-columns:minmax(0,1fr)}
  .passiveQuick148 button{margin-left:0}.pnoteList148{scroll-margin-top:205px}
 }
+
+/* Equipment source loadout and weapon scope are independent selectors. */
+.equipmentTabs158{display:grid;gap:.55rem;margin:.8rem 0 1.1rem;padding:.9rem;border:1px solid var(--line,#645b75);border-radius:12px;background:var(--surface,#201b28)}
+.equipmentTabs158>strong{font-size:.92rem;line-height:1.3}
+.equipmentTabs158>small{line-height:1.35;color:inherit;opacity:.84;overflow-wrap:anywhere}
+.equipmentTabs158 .tabs78{display:flex;gap:.35rem;overflow-x:auto;min-width:0;max-width:100%;padding:0 0 .3rem;scrollbar-width:thin}
+.equipmentTabs158 .tabs78>button{flex:0 0 auto;white-space:normal;max-width:17rem;min-height:38px;text-align:left}
+.equipmentTabs158 .tabs78>button[aria-pressed=true]{border-width:2px}
+@media(max-width:620px){.equipmentTabs158{padding:.65rem}.equipmentTabs158 .tabs78>button{max-width:12rem;min-height:42px}}

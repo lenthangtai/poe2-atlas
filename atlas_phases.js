@@ -2,10 +2,10 @@
 // Atlas stages: only draft edits in memory until Save; stage values are independent deep copies.
 const stageActs16=['ACT 1','ACT 2','ACT 3','ACT 4–6','Early Endgame','Endgame','Late Endgame'];
 const stageLevels16=['Cấp 1–23','Cấp 23–46','Cấp 46–65','Early Endgame','Endgame','Late Endgame'];
-const phaseKeys16=['class','branch','nodes','passiveOptions','weaponNodes','level','budget','gear','gearPriority','gearRolls','skills','stats','note','link'];
+const phaseKeys16=['class','branch','nodes','passiveOptions','weaponNodes','level','budget','gear','gearPriority','gearRolls','skills','stats','note','link','sourceEquipment158','equipmentView158'];
 const copy16=x=>JSON.parse(JSON.stringify(x));
 const newPhaseId16=()=>'p'+crypto.randomUUID().replaceAll('-','').slice(0,17);
-function snap16(src){const out={gearPriority:[],gearRolls:{},passiveOptions:{},weaponNodes:{}};for(const k of phaseKeys16)if(src[k]!==undefined)out[k]=copy16(src[k]);return out}
+function snap16(src){const out={gearPriority:[],gearRolls:{},passiveOptions:{},weaponNodes:{},sourceEquipment158:{},equipmentView158:1};for(const k of phaseKeys16)if(src[k]!==undefined)out[k]=copy16(src[k]);return out}
 function empty16(src){return {...snap16(blank()),class:src.class,branch:src.branch||'',gearPriority:[],gearRolls:{},link:src.link||''}}
 function pack16(label,data){return {id:newPhaseId16(),label,day:'',data:snap16(data)}}
 function template16(src,names){return names.map(label=>pack16(label,empty16(src)))}

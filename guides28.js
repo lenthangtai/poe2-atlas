@@ -113,6 +113,61 @@
   if(m)return 'Hồi '+m[1]+(m[2]==='life'?' máu':' năng lượng')+' mỗi giây'
   return (typeof passiveStats25!=='undefined'&&passiveStats25[line])||line
  }
+ const equipmentViews158=new Map()
+ const weaponGroup158=slot=>{
+  const k=canonicalGearSlot146(slot)
+  if(k==='Vũ khí 1'||k==='Vũ khí 2 / khiên')return 1
+  const m=k.match(/^Bộ vũ khí ([23]) · Tay (?:chính|phụ)$/)
+  return m?Number(m[1]):0
+ }
+ const loadoutIndex158=(p,state={})=>{
+  const selected=state.sets,source=p.equipment158?.active
+  return Number.isInteger(selected)&&p.sets?.[selected]?selected:Number.isInteger(source)&&p.sets?.[source]?source:0
+ }
+ const weaponKeys158=p=>[...new Set([...Object.keys(p?.details||{}),...Object.keys(p?.items||{}),...Object.keys(p?.gear||{})])]
+ const weaponGroups158=p=>[...new Set(weaponKeys158(p).map(weaponGroup158).filter(Boolean))].sort((a,b)=>a-b)
+ const viewKey158=(x,p)=>JSON.stringify([x.url,p?.phaseIndex158??(x.phases?.includes(p)?x.phases.indexOf(p):null),p?.sourceVariantId||p?.coverage133?.nativeStageRawName147||p?.name||p?.url||'',p?.setIndex158??null])
+ function weaponView158(x,p){
+  const sets=weaponGroups158(p),key=viewKey158(x,p),old=equipmentViews158.get(key)
+  return sets.includes(old)?old:sets[0]||0
+ }
+ function projectEquipment158(p,view){
+  if(!p)return p
+  const keep=key=>!weaponGroup158(key)||weaponGroup158(key)===view
+  const copy={...p,weaponView158:view}
+  for(const k of ['gear','details','items','slotLevels'])if(p[k])copy[k]=Object.fromEntries(Object.entries(p[k]).filter(([slot])=>keep(slot)))
+  return copy
+ }
+ function equipmentPicker158(body,x,p,web){
+  const current=p||web
+  if(!current)return current
+  const panel=box('equipmentTabs158'),phase=x.planner?x.phases[selectedPhase.get(x.url)??0]:null
+  if(phase?.sets?.length){
+   const state=selections46.get(x.url+'#'+(selectedPhase.get(x.url)??0))||{},index=loadoutIndex158(phase,state)
+   const name=t('Bộ trang bị nguồn','Source equipment loadout')
+   panel.append(el('strong',name),tabs78(name,phase.sets.map((s,i)=>[String(i),'Set '+(i+1)+(s.name?' · '+phaseName(s.name):'')+' · '+Object.keys(s.items||{}).length]),String(index),v=>{
+    selections46.set(x.url+'#'+(selectedPhase.get(x.url)??0),{...state,sets:Number(v)});paintDetails()
+    root.querySelector('[data-tabs="equipment-loadout158"] [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
+   },'equipment-loadout158'))
+   const active=phase.equipment158?.active
+   panel.append(el('small',Number.isInteger(active)&&phase.sets[active]?t('Bộ tác giả lưu đang chọn: Set ','Saved source selection: Set ')+(active+1):t('Nguồn lưu có các bộ riêng; chưa xác minh bộ mặc định của tác giả.','Source records these distinct loadouts; the author’s default selection is unverified.')))
+   panel.append(el('small',t('Mỗi tab thay toàn bộ bộ đồ của nguồn trong mốc này; không lấy món từ tab hoặc mốc khác.','Each tab replaces the complete source loadout within this stage; no items from other tabs or stages.')))
+  }
+  const sets=weaponGroups158(current),view=weaponView158(x,current)
+  if(sets.length){
+   const name=t('Bộ vũ khí trong bộ trang bị đang chọn','Weapon sets within the selected loadout')
+   panel.append(el('strong',name),tabs78(name,sets.map(i=>[String(i),'Set '+i+' · '+t('Vũ khí','Weapons')]),String(view),v=>{
+    equipmentViews158.set(viewKey158(x,current),Number(v));paintDetails()
+    root.querySelector('[data-tabs="equipment-weapon158"] [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
+   },'equipment-weapon158'))
+   panel.append(el('small',t('Chỉ đổi hai ô tay của bộ vũ khí. Giáp, trang sức và bình dùng chung; không cộng chỉ số vũ khí của hai set.','Only the hands change. Armour, jewellery and flasks are shared; weapon statistics from different sets are not combined.')))
+   if(sets.includes(3))panel.append(el('small',t('Set 3 được ghi trong nguồn. Cần Manifold Master để mở khóa bộ vũ khí thứ ba; đây không phải xác nhận cấu hình hợp lệ.','Set 3 is recorded by the source. Manifold Master unlocks the third weapon set; this is not validation of an equip-legal setup.')))
+   const absent=[1,2,3].filter(i=>!sets.includes(i))
+   if(absent.length)panel.append(el('small',t('Nguồn không ghi món ở Set ','No source weapon item recorded for Set ')+absent.join(', ')))
+  }else panel.append(el('small',t('Nguồn chưa có vũ khí theo ô cho cấu hình này; không tạo Set giả.','No weapon item is recorded for this setup; no invented sets.')))
+  body.append(panel)
+  return projectEquipment158(current,view)
+ }
  function loadout77(body,p){
   const grid=body.querySelector(':scope > .gear56,:scope > .items46')
   if(!grid||!grid.children.length)return
@@ -133,7 +188,7 @@
   const buttons=new Map()
   const layout={'Vũ khí 1':[1,1,1,3],'Vũ khí 2 / khiên':[5,1,1,3],'Mũ':[3,1],'Giáp':[3,2,1,2],'Dây chuyền':[4,1],'Nhẫn 1':[2,2],'Nhẫn 2':[4,2],'Nhẫn 3':[2,4],'Ring3':[2,4],'Ring 3':[2,4],'Găng':[2,3],'Giày':[4,3],'Thắt lưng':[3,4],'Bình 1':[1,5],'Bình 2':[5,5],'Bình máu':[1,5],'Bình mana':[5,5],'Bộ vũ khí 2 · Tay chính':[1,4],'Bộ vũ khí 2 · Tay phụ':[5,4]}
   const flasks={'Bình 1':'Flask 1','Bình 2':'Flask 2'}
-  const label=key=>t(canonicalGearSlot146(key),names[canonicalGearSlot146(key)]||flasks[key]||key)
+  const label=key=>t(canonicalGearSlot146(key),names[canonicalGearSlot146(key)]||flasks[key]||(weaponGroup158(key)===3?(key==='Offhand3'?'Set 3 off hand':'Set 3 main hand'):key))
   function pick(key){
    for(const [k,rows] of slots){
     buttons.get(k).setAttribute('aria-pressed',String(k===key))
@@ -151,7 +206,8 @@
    const name=rows[0].dataset.name77
    const button=btn('',()=>pick(k),'item77')
    const charm=k.match(/^Charm\s*([1-6])$/)
-   const [col,row,w=1,h=1]=layout[k]||(charm?(Number(charm[1])<=3?[Number(charm[1])+1,5]:[Number(charm[1])-2,6]):[])
+   const hand=weaponGroup158(k)?(/tay phụ|Offhand|khiên/i.test(k)?[5,1,1,3]:[1,1,1,3]):null
+   const [col,row,w=1,h=1]=hand||layout[k]||(charm?(Number(charm[1])<=3?[Number(charm[1])+1,5]:[Number(charm[1])-2,6]):[])
    if(col){button.style.gridColumn=col+' / span '+w;button.style.gridRow=row+' / span '+h}
    button.title=label(k)+' · '+name
    button.setAttribute('aria-label',button.title)
@@ -171,7 +227,7 @@
    }
    board.append(button);buttons.set(k,button)
   }
-  pick(slots.has('Vũ khí 1')?'Vũ khí 1':slots.keys().next().value)
+  pick([...slots.keys()].find(k=>weaponGroup158(k)===p.weaponView158 && weaponGroup158(k))||slots.keys().next().value)
  }
 
  let forgeRequest109
@@ -1147,7 +1203,7 @@
    const name=match||item.base
    card.dataset.slot77=slot;card.dataset.name77=name
    gearPic43(head,name)
-   head.append(el('small',t(slot,names[slot]||slot)),el('b',name),el('small',(item.rarity||'')+' · iLvl '+(item.ilvl||'—')+' · '+t('Chất lượng','Quality')+' '+(item.quality||0)+'%'))
+   head.append(el('small',t(canonicalGearSlot146(slot),names[canonicalGearSlot146(slot)]||(weaponGroup158(slot)===3?(slot==='Offhand3'?'Set 3 off hand':'Set 3 main hand'):slot))),el('b',name),el('small',(item.rarity||'')+' · iLvl '+(item.ilvl||'—')+' · '+t('Chất lượng','Quality')+' '+(item.quality==null?'—':item.quality+'%')))
    if(match)head.append(priceTag49(match,item.base))
    card.append(head)
    if(item.unique)card.append(el('small',(match?t('Đối chiếu theo chỉ số','Matched by modifiers'):t('Ảnh phôi · Chưa khớp tên Unique','Base art · Unmatched unique'))+' · '+item.unique+' · '+item.base))
@@ -1175,7 +1231,7 @@
 
  function maxPhase46(x,i,choice47){
   const p=x.phases[i],state=choice47||selections46.get(x.url+'#'+i)||{}
-  const tree=p.trees[state.trees||0],step=p.steps[state.steps||0],set=p.sets[state.sets||0]
+  const setIndex158=loadoutIndex158(p,state),tree=p.trees[state.trees||0],step=p.steps[state.steps||0],set=p.sets[setIndex158]
   const gear={},details={},items={...set.items}
   for(const [id,j] of Object.entries(tree.jewels))items['Jewel #'+id]=j
   for(const [slot,item] of Object.entries(items)){
@@ -1189,7 +1245,7 @@
    }
    details[slot]=[lines.join('\n')]
   }
-  return {...p,...tree,...step,name:p.name,details,gear,items,step,set,tree}
+  return {...p,...tree,...step,name:p.name,details,gear,items,step,set,tree,setIndex158,phaseIndex158:i}
  }
  function maxOptions46(body,x){
   const i=selectedPhase.get(x.url)??0,p=x.phases[i],key=x.url+'#'+i
@@ -1214,7 +1270,7 @@
   }
   for(const [field,label] of [['steps',t('Bước nâng ngọc','Gem step')],['sets',t('Bộ trang bị','Equipment set')],['trees',t('Cây passive','Passive tree')]]){
    const options=optionRefs128(p[field]).map(([j,v])=>[String(j),(j+1)+' · '+phaseName(v.name||p.name)])
-   if(field==='steps')continue
+   if(field==='steps'||field==='sets')continue
    const tabs=tabs78(label,options,String(state[field]||0),v=>{
     state[field]=+v;selections46.set(key,state);paintDetails()
     root.querySelector('[data-tabs="'+field+'"]')?.scrollIntoView({block:'nearest'})
@@ -1244,7 +1300,7 @@
    for(const k of ['sets','trees']){
     const opts=profile[k]
     const matches=opts.map((o,n)=>o.name&&o.name.trim().toLowerCase()===v.name.trim().toLowerCase()?n:-1).filter(n=>n>=0)
-    if(active)pick[k]=snapshot[k]||0
+    if(active)pick[k]=k==='sets'?loadoutIndex158(profile,snapshot):snapshot[k]||0
     else if(matches.length===1)pick[k]=matches[0]
     else if(opts.length===1)pick[k]=0
     else missing.push(k)
@@ -1279,7 +1335,8 @@
     ...(x.sourceImport133?.kind==='public-planner-share'?[t('Từ planner công khai: phôi đồ và ngọc như nguồn ghi; chưa có affix, roll hoặc chất lượng hỗ trợ.','Public planner share: source bases and gems; missing affixes, rolls or support quality remain unknown.'),...a.groups.map((g,j)=>g[0]+(a.levels?.[j]?.[0]?' · Lv '+a.levels[j][0]:'')+(a.weapons?.[j]?' · Set '+a.weapons[j]:''))]:[]),
     ...(chosen&&!x.planner&&a.level===1&&!/^lvl\s*1\b/i.test(a.name)?[t('Tác giả chưa ghi cấp nhân vật. Hãy điều chỉnh cấp 1 mặc định theo nhân vật của bạn.','Character level unspecified. Replace the level 1 default with your current level.')]:[]),
     ...groups.slice(SKILLS.length).map(v=>'+ '+v),...Object.entries(a.details||{}).map(([k,v])=>k+'\n'+v.join('\n'))].join('\n')
-   const data={...blank(),class:a.class||x.class,branch:a.branch||x.branch,level:overview||webRef||x.sourceImport133?.kind==='public-author-template'?1:a.level||1,skills:Object.fromEntries(groups.slice(0,SKILLS.length).map((v,i)=>[String(i+1),v.slice(0,300)])),gear:overview||webRef?{}:normalizeExtraGear146(a.gear||{}),nodes:overview||webRef?[]:a.nodes||[],weaponNodes:overview||webRef?{}:a.weaponNodes||{},passiveOptions:overview||webRef?{}:a.passiveOptions||{},note:note.slice(0,10000),link:x.url}
+   const sourceEquipment158=overview||webRef||sample?{}:{stage:a.name||'',name:a.set?.name||(!a.set?'':('Set '+((a.setIndex158??0)+1))),index:a.setIndex158,profileId:a.equipment158?.profileId||'',variantId:a.equipment158?.variantIds?.[a.setIndex158]||a.sourceVariantId||''}
+   const data={...blank(),sourceEquipment158,equipmentView158:weaponView158(x,a)||1,class:a.class||x.class,branch:a.branch||x.branch,level:overview||webRef||x.sourceImport133?.kind==='public-author-template'?1:a.level||1,skills:Object.fromEntries(groups.slice(0,SKILLS.length).map((v,i)=>[String(i+1),v.slice(0,300)])),gear:overview||webRef?{}:normalizeExtraGear146(a.gear||{}),nodes:overview||webRef?[]:a.nodes||[],weaponNodes:overview||webRef?{}:a.weaponNodes||{},passiveOptions:overview||webRef?{}:a.passiveOptions||{},note:note.slice(0,10000),link:x.url}
    const label=(webRef?t('Ngọc tham khảo · ','Gem reference · '):'')+phaseName(a.name),sourceLabel=typeof a.name==='string'?a.name:''
    const storedLabel=overview?t('Ngọc tổng quan (chưa xác minh)','Overview gems (unverified)').slice(0,60):((chosen&&x.sourceImport133?.kind==='public-moba-planner-file'||(web&&!webRef||chosen)&&label.length>60)&&sourceLabel.length>0&&sourceLabel.length<=60)?sourceLabel:label.slice(0,60)
    return {...pack16(storedLabel,structuredClone(data)),kind:'custom'}
@@ -3425,11 +3482,12 @@
   groups.forEach((g,i)=>body.append(gemLine(g,web?.levels[i]??p?.levels?.[i]?.[0],p?.levels?.[i],p?.quality?.[i],web?.weapons?.[i]??p?.weapons?.[i],p?.ranges?.[i])))
   const gems75=[...body.children].slice(startGems75)
   const gear75=body.childElementCount
-  body.append(el('h3',t('Trang bị','Equipment')+(x.planner?' · '+phaseName(p.set.name||p.name):'')))
+  body.append(el('h3',t('Trang bị','Equipment')+(x.planner?' · '+phaseName(p.set.name||('Set '+(p.setIndex158+1))):'')))
   if(p&&Object.keys(p.gear||{}).some(k=>EXTRA_GEAR146.includes(canonicalGearSlot146(k))))body.append(box('warning35 sourceConditional146',el('strong',t('Ô trang bị có điều kiện của bản xuất','Conditional equipment slots in the export')),lang('Giữ nguyên nhẫn thứ 3 hoặc Charm 4–6 khi bản xuất ghi. Nhẫn 3 cần Unfurled Finger của Ritualist. Bản 1.0 cho tối đa 6 Charm; số ô thực tùy trang bị, rune và passive. Không mặc định mọi ô trong bản kế hoạch đều đeo hợp lệ.','Preserves recorded Ring 3 or Charms 4–6. Ring 3 requires Ritualist’s Unfurled Finger. Patch 1.0 permits up to six charms, but actual capacity depends on gear, runes and passives. A planner export is not proof of legal equipment.'),link('https://pathofexile2.com/community/post/683/comment/1569','GGG · 1.0')))
   if(p&&x.sourceImport133?.kind==='public-moba-planner-file')body.append(lang('Tên đồ/phôi và các dòng số thực sự có ghi trong tệp nguồn là mục tiêu của bản hướng dẫn; không phải roll được bảo đảm trên nhân vật của bạn. Ô và chỉ số thiếu vẫn không xác minh.','Item/base names and recorded numerical source stats are guide targets, not guaranteed rolls on your character. Missing slots and stats remain unverified.'))
   if(p)author120(body,x,p)
-  const bases43=p?equipment43(body,x,p,groups):web&&!webRef133?gear46(body,web):[]
+  const equipment158=equipmentPicker158(body,x,p,web&&!webRef133?web:null)
+   const bases43=p?equipment43(body,x,equipment158,groups):web&&!webRef133?gear46(body,equipment158):[]
   const generalGear138=el('details',null,'guideGearRef138')
   if(!p&&(!web||webRef133)){
    body.append(el('p',t('Chưa có trang bị theo từng ô đã xác minh cho mốc này. Không lấy trang bị từ mốc khác.','No verified equipment by slot for this stage. No equipment is borrowed from other variants.')))
@@ -3439,8 +3497,8 @@
     body.append(generalGear138)
    }
   }
-  if(x.planner)body.append(itemGrid46(p))
-  else if(p)gear56(body,p)
+  if(x.planner)body.append(itemGrid46(equipment158))
+  else if(p)gear56(body,equipment158)
   if(p && x.url.endsWith('/sargetwo-the-best-monk-leveling-guide') && !Object.keys(p.details||{}).length){
    const late=/Maps|HollowForm|EndOfCampaign/.test(p.name)
    const swap=/WhirlingAssault/.test(p.name)
@@ -3459,8 +3517,8 @@
    }
    body.append(notes)
   }
-  if(p)loadout77(body,p)
-  if(p||(web&&!webRef133))prices49(body,x,p,web,groups,other44);else body.append(el('h3',t('Giá trang bị và ngọc','Gear and gem prices')),el('p',t('Chưa có cấu hình đúng mốc để tính giá.','No verified stage loadout to price.')))
+  if(p)loadout77(body,equipment158)
+  if(p||(web&&!webRef133)){if(weaponGroups158(p||web).length>1)body.append(el('small',t('Giá tham khảo bên dưới gồm các món đã ghi trong toàn bộ bộ trang bị nguồn, kể cả bộ vũ khí khác.','The price reference below covers the entire recorded source loadout, including other weapon sets.')));prices49(body,x,p,web,groups,other44);}else body.append(el('h3',t('Giá trang bị và ngọc','Gear and gem prices')),el('p',t('Chưa có cấu hình đúng mốc để tính giá.','No verified stage loadout to price.')))
   const equipment75=body.children[gear75]
   body.append(...gems75)
   const passive75=el('h3',t('Cây passive','Passive tree'))
