@@ -3291,6 +3291,17 @@
  function detail(x){
   const p=stage(x),body=el('article',null,'panel detail28')
   body.append(el('div',x.class+' · '+(p?.branch||x.branch||'—')+' · '+version65(x),'eyebrow'),el('h2',x.focus||x.title),lang(x.vi||x.title,x.title),el('p',x.author+' · '+(x.date||x.exported),'sub'),link(x.url,t('Nguồn ','Source ')+providerName133(x)))
+  if(sourceId133(x)==='poeninja'){
+   const note=box('warning35 observedCharacter155',el('strong',t('Ảnh chụp nhân vật tại nguồn','Observed character snapshot')));
+   note.append(lang('Bản ghi phản ánh nhân vật tại thời điểm quan sát, không phải toàn bộ tiến trình của tác giả. Không tự thêm mốc leveling khi thiếu dữ liệu.','This record reflects a character at the observed time, not a complete authored progression. Missing leveling stages are not invented.'));
+   const metadata=x.metadata133||{};
+   const observed=metadata.sourceSnapshot;
+   if(typeof observed==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(observed))note.append(el('p',t('Ngày ghi nhận: ','Observed date: ')+observed,'sub'));
+   if(typeof metadata.sourceCaptureNote155==='string'&&metadata.sourceCaptureNote155.length<=240)note.append(el('p',t('Ghi chú nguồn (tiếng Anh): ','Source note: ')+metadata.sourceCaptureNote155,'sub'));
+   const refs=Array.isArray(metadata.referenceLinks155)?metadata.referenceLinks155.filter(r=>r&&typeof r.label==='string'&&r.label.length<=240&&typeof r.url==='string'&&/^https:\/\/pathofexile2\.com\/(?:build\/[A-Za-z0-9]{6,20}|en\/community\/post\/[0-9]+)$/.test(r.url)):[];
+   if(refs.length){const d=el('details');d.append(el('summary',t('Tham chiếu tác giả · không nhập thành mốc','Author references · not imported as stages')),...refs.map(r=>box('sub',link(r.url,r.label))));note.append(d)}
+   body.append(note)
+  }
   if(x.planner)body.querySelector('.languages28')?.remove()
   if(sourceId133(x)==='moba'&&!x.indexOnly133){
    const input=el('input'),note=el('small'),upload=el('details')
@@ -3349,7 +3360,7 @@
   const overviewGroups133=!x.indexOnly133&&!groups.some(g=>g[0])?(x.skills||[]).filter(g=>g[0]):[]
   const slots=p?.details||(!webRef133?web?.gear:null)||{};
   const nodeIds=p?new Set([...p.nodes||[],...Object.values(p.weaponNodes||{}).flat()].filter(n=>nodeBy.has(+n))):new Set();
-  body.workflow133={kind:x.indexOnly133?'index':p?'export':webRef133?'webref':web?'web':'summary',rawLabel:web?.name||p?.name||v44.label||'',index:v44.index,webKey:v44.extra?view44.get(x.url):null,step:p?.step?.name,set:p?.set?.name,tree:p?.tree?.name,branch:p?.branch||x.branch,gearCount:Object.values(slots).filter(v=>Array.isArray(v)?v.some(Boolean):Boolean(v)).length,gemCount:webRef133?0:groups.filter(g=>g[0]).length,referenceGemRefs:webRef133?groups.filter(g=>g[0]).length:0,summaryOnly:summaryOnly133,summaryGemRefs:overviewGroups133.length,nodeCount:nodeIds.size,missing:p?.missing||0,suggestion:v44.suggestion,publicShare:!!(p&&x.sourceImport133?.kind==='public-planner-share'),publicNative:!!(p&&x.sourceImport133?.kind==='public-native-build'),mobaNative143:!!(p&&x.sourceImport133?.kind==='public-moba-planner-file'),sourceWarning:p?.sourceWarning,sourceLevelRange:p?.sourceLevelRange,sourceCounts:p?.sourceCounts,sourceVariantId:p?.sourceVariantId,sourceMissing:p?.sourceMissing};
+  body.workflow133={kind:x.indexOnly133?'index':p?'export':webRef133?'webref':web?'web':'summary',rawLabel:web?.name||p?.name||v44.label||'',index:v44.index,webKey:v44.extra?view44.get(x.url):null,step:p?.step?.name,set:p?.set?.name,tree:p?.tree?.name,branch:p?.branch||x.branch,gearCount:Object.values(slots).filter(v=>Array.isArray(v)?v.some(Boolean):Boolean(v)).length,gemCount:webRef133?0:groups.filter(g=>g[0]).length,referenceGemRefs:webRef133?groups.filter(g=>g[0]).length:0,summaryOnly:summaryOnly133,summaryGemRefs:overviewGroups133.length,nodeCount:nodeIds.size,missing:p?.missing||0,suggestion:v44.suggestion,publicShare:!!(p&&x.sourceImport133?.kind==='public-planner-share'),publicNative:!!(p&&x.sourceImport133?.kind==='public-native-build'),nativeCharacter155:!!(p&&sourceId133(x)==='poeninja'),mobaNative143:!!(p&&x.sourceImport133?.kind==='public-moba-planner-file'),sourceWarning:p?.sourceWarning,sourceLevelRange:p?.sourceLevelRange,sourceCounts:p?.sourceCounts,sourceVariantId:p?.sourceVariantId,sourceMissing:p?.sourceMissing};
   if(x.indexOnly133){
    const note=box('warning35 indexSource133',el('strong',t('Chỉ có thông tin bài gốc','Source listing only')),lang('Đã xác minh tiêu đề, lớp và nguồn. Chưa nhập build, ngọc hỗ trợ, trang bị hoặc ID passive. Các kỹ năng dưới đây chỉ được nhắc trong nguồn.','Title, class and source checked. No imported build, supports, gear or passive IDs. Skills below are references only.'));
    const refs=box('combo88');
@@ -3720,7 +3731,8 @@
    }
    data.append(info)
   }
-  if(meta.publicNative)data.append(el('small',t('Bản xuất nhân vật cuối game của nguồn: giữ dữ kiện được ghi, không tự suy ra mốc leveling, roll hay lựa chọn không được xuất.','Native endgame snapshot: recorded facts only; no invented leveling stages, rolls or unexported choices.'),'readerSourceLimits135'));
+  if(meta.nativeCharacter155)data.append(el('small',t('Bản xuất nhân vật: chỉ sử dụng điểm passive, liên kết ngọc và các dữ kiện được ghi. Không giả định trang bị, cấp ngọc hoặc lựa chọn thuộc tính khi nguồn thiếu.','Character export: only recorded passive allocations, gem links and other supplied facts are used. Missing equipment, gem levels and attribute choices are not assumed.'),'readerSourceLimits135'));
+  else if(meta.publicNative)data.append(el('small',t('Bản xuất nhân vật cuối game của nguồn: giữ dữ kiện được ghi, không tự suy ra mốc leveling, roll hay lựa chọn không được xuất.','Native endgame snapshot: recorded facts only; no invented leveling stages, rolls or unexported choices.'),'readerSourceLimits135'));
   if(meta.missing)data.append(el('small',t('Điểm không khớp trong bản xuất: ','Unmatched exported nodes: ')+meta.missing,'readerMissing133'));
   const sourceHeader=[...article.children].slice(0,[...article.children].indexOf(hero)).filter(n=>['P','DETAILS'].includes(n.tagName));
   hero.after(data,...sourceHeader,readerTracking133(x,meta,quick));
@@ -4267,8 +4279,14 @@
  }
  function matchesAncestor127(x,c,b){return (!c||x.class===c)&&(!b||x.branch===b||x.phases?.some(p=>p.branch===b))}
  function branches127(items,c){return [...new Set(items.filter(x=>!c||x.class===c).flatMap(x=>[x.branch,...(x.phases||[]).map(p=>p.branch)]).filter(Boolean))].sort()}
- function providerName133(x){return x.planner?'Maxroll':x.provider||(/mobalytics[.]gg/i.test(x.url)?'Mobalytics':/raiddex[.]com/i.test(x.url)?'RaidDex':t('Nguồn khác','Other source'))}
- function sourceId133(x){const p=providerName133(x).toLowerCase();return p==='mobalytics'?'moba':p==='maxroll'?'maxroll':p==='raiddex'?'raiddex':'other'}
+ function providerName133(x){
+  if(x.planner)return 'Maxroll';
+  if(x.provider)return x.provider;
+  let host='';try{host=new URL(x.url).hostname.toLowerCase()}catch{}
+  if(host==='poe.ninja'||host==='www.poe.ninja')return 'poe.ninja';
+  return /mobalytics[.]gg/i.test(x.url)?'Mobalytics':/raiddex[.]com/i.test(x.url)?'RaidDex':t('Nguồn khác','Other source')
+ }
+ function sourceId133(x){const p=providerName133(x).toLowerCase();return p==='mobalytics'?'moba':p==='maxroll'?'maxroll':p==='raiddex'?'raiddex':p==='exilesmith'?'exilesmith':p==='poe.ninja'?'poeninja':'other'}
  function sourceMatches128(x,source){return !source||sourceId133(x)===source}
  function sourceMatch127(x){return sourceMatches128(x,source127)}
  function childForClass128(items,c,b){return b&&branches127(items,c).includes(b)?b:''}
@@ -4313,7 +4331,7 @@
   return rail
  }
  function cards(){
-  const target=byId('results28'),rows=feed.items.filter(x=>guideMatches128(x,filter,branch,source127,mode,feed.archives)&&match(q,[x.title,x.vi,x.class,x.branch,x.author,patch65(x),x.provider||"Mobalytics",...Object.values(x.webStages||{}).flatMap(v=>[...v.groups.flat(),...Object.values(v.gear||{})]),x.planner?x.phases.flatMap(p=>[p.name,...p.steps.flatMap(v=>[v.name,...v.groups.flat()])]).join(" "):"",...x.variants.flatMap(v=>[v,phaseVi38(v)]),...x.skills.flat(),...(x.planner?[]:(x.phases||[]).flatMap(a=>[a.name,...a.groups.flat(),...Object.values(a.gear||{})])),...x.skills.map(g=>skillMap[g[0]]?.vi||''),...(x.facts?.notes||[]).flat(),...(x.gear||[])].join(' ')))
+  const target=byId('results28'),rows=feed.items.filter(x=>guideMatches128(x,filter,branch,source127,mode,feed.archives)&&match(q,[x.title,x.vi,x.class,x.branch,x.author,patch65(x),providerName133(x),...Object.values(x.webStages||{}).flatMap(v=>[...v.groups.flat(),...Object.values(v.gear||{})]),x.planner?x.phases.flatMap(p=>[p.name,...p.steps.flatMap(v=>[v.name,...v.groups.flat()])]).join(" "):"",...x.variants.flatMap(v=>[v,phaseVi38(v)]),...x.skills.flat(),...(x.planner?[]:(x.phases||[]).flatMap(a=>[a.name,...a.groups.flat(),...Object.values(a.gear||{})])),...x.skills.map(g=>skillMap[g[0]]?.vi||''),...(x.facts?.notes||[]).flat(),...(x.gear||[])].join(' ')))
   byId('count28').textContent=rows.length+' / '+feed.items.length+' build'
   target.replaceChildren()
   if(!rows.length)target.append(el('p',t('Không có build khớp bộ lọc. Thử bỏ một lựa chọn hoặc xóa bộ lọc.','No builds match. Clear one selection or reset the filters.'),'panel libEmpty127'))
@@ -4346,6 +4364,7 @@
   if(opened&&feed.items.some(x=>x.url===opened)){paintDetails();return}
   root.replaceChildren()
   const all=feed.items
+  if(source127&&!all.some(x=>sourceId133(x)===source127))source127='';
   const tools=box('actions',btn(t('Đọc lại dữ liệu','Reload data'),()=>load(true)),btn(t('Xóa bộ lọc','Reset filters'),()=>{q=filter=branch=mode=source127='';limit=24;paint()}),link('https://mobalytics.gg/poe-2/builds','Mobalytics'))
   tools.append(btn(t('Bản đồ cuối game','Endgame'),()=>go('endgame')))
   root.append(el('div','ATLAS  /  '+[...new Set(all.map(providerName133))].join('  +  '),'eyebrow'),el('h1',t('Thư viện build','Build library')),tools,
