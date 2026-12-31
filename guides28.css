@@ -426,3 +426,164 @@ body:has(#guides:not([hidden])) nav{background:#171329;border-color:#36304d}
 .taskSave131{color:#f5ba93}
 .taskRow131:has(input:focus-visible){outline:2px solid #e7c583;outline-offset:-2px}
 @media (max-width:600px){.endgamePlan131 details{padding:7px 8px}.taskGoal131,.taskReady131{padding:9px 10px}.endgamePlan131 .taskRow131{grid-template-columns:20px 25px minmax(0,1fr);gap:5px;padding:9px 7px}.taskRow131 input[type=checkbox]{width:18px;height:18px}.taskNumber131{line-height:21px;padding:2px 1px}.taskCopy131>strong{font-size:.95rem}.endgamePlan131 .languages28{grid-template-columns:minmax(0,1fr);gap:6px}.taskTop131 h5{font-size:.92rem}}
+
+
+/* Reader workbench: section navigation and shared stage selector. */
+#guides .readerQuick133{position:sticky;top:5px;z-index:20;display:grid;gap:6px;padding:9px;margin:0 0 10px;min-width:0;background:#1a172a;border:1px solid #685a82;border-radius:12px;box-shadow:0 4px 16px #080611bb}
+#guides .readerMode133{display:flex;gap:8px;align-items:center;min-width:0;justify-content:space-between}
+#guides .readerMode133 button{padding:5px 9px;min-height:34px;font-size:.8rem;flex:none}
+#guides .readerClass133{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d9c9ec;font-size:.81rem;font-weight:700}
+#guides .readerStage133{display:flex;align-items:end;gap:6px;min-width:0}
+#guides .readerStageLabel133{display:grid;gap:2px;margin:0;flex:1;min-width:0}
+#guides .readerStageLabel133 select{font-size:.88rem;color:#f2e3c6;font-weight:650;width:100%;min-width:0;max-width:100%;min-height:35px;padding:6px 8px}
+#guides .readerStageLabel133 small{color:#c5bad7;font-size:.72rem}
+#guides .readerStage133>button{min-width:35px;min-height:35px;padding:3px 8px;font-size:1.18rem;font-weight:700}
+#guides .readerStage133>button:disabled{opacity:.45;cursor:default}
+#guides .readerNav133{display:flex;gap:5px;overflow:auto;scrollbar-width:thin;scrollbar-color:#6a5c8c transparent;padding-bottom:3px;min-width:0}
+#guides .readerNav133 button{flex:0 0 auto;white-space:nowrap;min-height:35px;padding:7px 11px;font-size:.82rem}
+#guides .readerNav133 button[aria-current=location],#guides .readerFocusBtn133[aria-pressed=true],#guides .trackToggle133[aria-pressed=true]{background:#473568;border-color:#d1b8f2;color:#f5e6ff}
+#guides .readerData133{display:grid;gap:5px;padding:12px;margin:0 0 10px;border:1px solid #514365;background:#171328;border-radius:9px;min-width:0}
+#guides .readerData133>small{color:#bbb2ce}
+#guides .readerMissing133{color:#ffc69f!important}
+#guides .readerCoverage133{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-width:0;padding-top:5px}
+#guides .coverageCard133{display:grid;align-content:start;gap:3px;text-align:left;min-width:0;min-height:92px;padding:9px;white-space:normal;overflow-wrap:anywhere;background:#232036;border-color:#625375}
+#guides .coverageCard133>strong{color:#bce2ca;font-size:1rem}
+#guides .coverageCard133[data-count="0"]>strong{color:#efc78f}
+#guides .coverageCard133>small{font-size:.74rem;color:#c3b7d8}
+#guides .trackWrap133{display:grid;gap:6px;margin:10px 0 16px;min-width:0}
+#guides .trackToggle133{justify-self:start;min-height:38px;padding:7px 12px}
+#guides .trackTasks133:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px;border-radius:8px;border:1px solid #685680;background:#201a31}
+#guides .trackProgress133{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;color:#e3d4fa}
+#guides .trackTask133{display:flex;gap:5px;align-items:center;padding:5px 8px;margin:0;border:1px solid #4e4664;border-radius:6px;cursor:pointer;line-height:1.35;color:#eee8f7;font-size:.85rem}
+#guides .trackTask133 input{width:17px;height:17px;margin:0;accent-color:#d4b774}
+#guides .trackTask133:has(input:disabled){opacity:.62;cursor:default}
+#guides .trackTasks133>small{width:100%;color:#c5bad6}
+#guides .trackedPanel133{display:grid;gap:7px;margin-bottom:13px}
+#guides .trackedPanel133 h3{margin:0;color:#efd9b3}
+#guides .trackedList133{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+#guides .trackedBuild133{display:grid;gap:3px;text-align:left;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:10px}
+#guides .trackedBuild133 span{color:#e2c996}
+#guides .trackedBadge133{color:#f2d199}
+#guides .readerQuick133 button:focus-visible,#guides .readerQuick133 select:focus-visible,#guides .coverageCard133:focus-visible,#guides .trackToggle133:focus-visible{outline:2px solid #f1cde9;outline-offset:1px}
+#guides .readerEnhanced133.readerFocus133 .toc75{display:none}
+#guides .readerEnhanced133.readerFocus133 .reader29{grid-area:1/1;width:100%;max-width:none}
+@media(min-width:921px){
+ #guides .readerEnhanced133{grid-template-columns:minmax(185px,230px) minmax(0,1fr)}
+ #guides .readerEnhanced133 .reader29{grid-area:1/2}
+ #guides .readerEnhanced133 .toc75{grid-area:1/1}
+ #guides .readerEnhanced133.readerFocus133{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:920px){
+ #guides .readerQuick133{top:2px;padding:6px;border-radius:8px;gap:4px}
+ #guides .readerMode133{gap:4px}
+ #guides .readerMode133 button{min-height:32px;padding:4px 7px;font-size:.74rem}
+ #guides .readerClass133{font-size:.72rem}
+ #guides .readerStageLabel133 select{font-size:.78rem}
+ #guides .readerNav133 button{font-size:.76rem;min-height:32px;padding:5px 8px}
+ #guides .readerCoverage133{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+ #guides .readerData133{padding:8px}
+ #guides .coverageCard133{min-height:72px}
+}
+
+
+
+/* Reader mobile compact mode: the primary actions remain visible without duplicate rails. */
+#guides .readerEnhanced133 .detail28>.back88{display:none}
+#guides .readerCoverage133 .coverageCard133{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+#guides .readerCoverage133 .coverageCard133>*{display:block;max-width:100%}
+#guides .readerTocBtn133{display:none}
+@media(max-width:920px){
+ #guides .readerEnhanced133:not(.readerTocOpen133) .toc75{display:none}
+ #guides .readerEnhanced133.readerTocOpen133:not(.readerFocus133) .toc75{display:block}
+ #guides .readerEnhanced133 .readerTocBtn133{display:block;min-width:32px}
+ #guides .readerNav133{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:visible;padding-bottom:0}
+ #guides .readerNav133 button{white-space:normal;min-width:0;line-height:1.2;min-height:33px;text-align:center;padding:5px 4px;overflow-wrap:anywhere}
+ #guides .readerQuick133{margin-bottom:9px}
+ #guides .readerMode133 .readerBack133,#guides .readerMode133 .readerFocusBtn133{font-size:.71rem;padding-inline:6px}
+}
+
+#guides .readerEnhanced133 .readerTocClose133{display:none!important}
+@media(max-width:920px){#guides .readerEnhanced133.readerTocOpen133 .toc75>.readerTocClose133{display:block!important;border-color:#705887;text-align:center;margin-bottom:8px}#guides .readerEnhanced133.readerTocOpen133 .toc75>[data-back88]{display:block!important}}
+
+
+/* Exact Endgame checklist item art and local gameplay capture thumbnails. */
+.taskRow131:has(.taskVisual137){cursor:default}
+.taskRow131 .taskNumber131,.taskRow131 .taskCopy131{cursor:pointer}
+.taskVisual137{grid-column:3;min-width:0;margin-top:3px;padding:9px 0 0;border-top:1px solid #415044}
+.taskVisualTitle137{display:block;color:#c5d5c1;font-size:.78rem;letter-spacing:.02em;margin:0 0 7px}
+.taskVisualStrip137{display:flex;flex-wrap:wrap;align-items:stretch;gap:7px;min-width:0}
+.taskArt137{margin:0;display:flex;flex-direction:column;justify-content:flex-start;max-width:100%;min-width:0;border:1px solid #465647;border-radius:7px;padding:7px;background:#161d19}
+.taskArt137.taskItem137{width:min(128px,100%);text-align:center}
+.taskItem137 img{width:64px;height:64px;object-fit:contain;margin:0 auto;display:block}
+.taskArtCaption137{padding:5px 0 0;color:#d6ddce;line-height:1.25;font-size:.76rem;min-width:0;overflow-wrap:anywhere}
+.taskArtCaption137>strong{font-size:.8rem;display:block;color:#f3dfaa}
+.taskArtCaption137 small{font-size:.69rem;color:#adbaae}
+.taskArtCaption137 .languages28{display:block;padding:3px 0 0;line-height:1.2;font-size:.69rem}
+.taskArtCaption137 .vi28,.taskArtCaption137 .en28{padding:0!important;border:0!important;margin:2px 0;font-size:inherit;line-height:inherit}
+.taskArt137.taskPhoto137{width:min(230px,100%)}
+.taskPhotoOpen137{width:100%;min-width:0;padding:0!important;margin:0!important;border:0!important;background:#111!important;display:block;overflow:hidden;border-radius:3px;cursor:zoom-in}
+.taskPhotoOpen137:focus-visible{outline:2px solid #e3b76f;outline-offset:3px}
+.taskPhoto137 img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;margin:0}
+.taskVisualMissing137{padding-top:6px}.taskVisualMissing137 .taskVisualTitle137{margin-bottom:4px}
+.taskNoImage137{display:block;font-size:.76rem;color:#a5ad9e;font-style:italic;line-height:1.25}
+.taskNoImage137[hidden]{display:none!important}
+.taskPhotoDialog137{padding:14px;max-width:min(1100px,94vw);max-height:92vh;color:#eee;background:#171c1a;border:1px solid #a98c59;border-radius:9px}
+.taskPhotoDialog137::backdrop{background:#000b}
+.taskPhotoHeader137{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:9px}
+.taskPhotoHeader137 h3{margin:0;min-width:0;overflow-wrap:anywhere;font-size:1rem}
+.taskPhotoDialog137 img{display:block;max-width:100%;max-height:76vh;object-fit:contain}
+.taskPhotoDialog137 a{display:block;font-size:.76rem;margin-top:6px}
+.taskPhotoClose137{white-space:nowrap}
+@media(max-width:600px){
+ .taskVisual137{padding-top:6px}
+ .taskVisualStrip137{gap:5px}
+ .taskArt137{padding:5px}
+ .taskArt137.taskItem137{width:min(108px,100%)}
+ .taskItem137 img{width:56px;height:56px}
+ .taskArt137.taskPhoto137{width:min(200px,100%)}
+ .taskArtCaption137>strong{font-size:.76rem}
+ .taskArtCaption137 small,.taskArtCaption137 .languages28{font-size:.68rem}
+ .taskPhotoDialog137{max-width:96vw;padding:9px}
+}
+
+
+
+/* Keep the checklist label vertical; app-wide flex label rules otherwise
+   squeeze its heading beside the narrative after separating the thumbnail row. */
+.endgamePlan131 .taskRow131>label.taskCopy131{display:block!important;min-width:0;width:auto;max-width:100%;margin:0;padding:0;white-space:normal}
+.endgamePlan131 .taskRow131>label.taskCopy131>strong{display:block!important;min-width:0;width:auto;max-width:100%;margin:0 0 5px;line-height:1.25;overflow-wrap:break-word}
+.endgamePlan131 .taskRow131>label.taskNumber131{display:block!important;white-space:nowrap;text-align:center;min-width:0}
+
+
+/* Source-stage coverage: never style overview references as verified variants. */
+#guides .stageMissing138{display:inline-block;font-size:.72em;font-weight:500;color:#d9c1a0}
+#guides .stages44 button[aria-pressed=true] .stageMissing138{color:#3c2a11}
+#guides .overviewGems138,#guides .guideGearRef138,#guides .sampleTree138{border:1px solid #8c754d;border-radius:8px;background:#251e26;padding:10px;margin:10px 0}
+#guides .overviewGems138>summary,#guides .guideGearRef138>summary,#guides .sampleTree138>summary{color:#f4d59c;font-weight:650;line-height:1.45;cursor:pointer}
+#guides .overviewDraft138{display:block!important;margin:10px 0 5px;white-space:normal;color:#eac88e!important}
+#guides .overviewGems138>.gemLine28{border-left:2px solid #927956}
+#guides .missingStage138 .languages28,#guides .overviewGems138 .languages28{overflow-wrap:anywhere;min-width:0}
+
+/* Source conditional slot layout */
+#guides .sourceConditional146{margin-block:8px;border:1px solid #9a8054}
+#guides .board77{grid-auto-rows:minmax(55px,auto)}
+
+.endgamePlan131 .taskRow131[hidden],.endgamePlan131 .taskEmpty149[hidden]{display:none!important}
+.taskFilter149{display:grid;grid-template-columns:minmax(170px,1fr) minmax(145px,.6fr) minmax(140px,.55fr);gap:8px;align-items:center;padding:10px;border:1px solid var(--line,#3f4650);border-radius:10px;margin:8px 0 12px;background:rgba(17,22,31,.55)}
+.taskFilter149 input[type=search],.taskFilter149 select{width:100%;min-width:0;min-height:40px}
+.taskFilter149 .taskPending149{display:flex!important;align-items:center;gap:8px;min-width:0;min-height:40px;overflow-wrap:anywhere}
+.taskPending149 input{flex:0 0 auto;width:19px;height:19px}
+.taskQuick149{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1;align-items:center}
+.taskQuick149 button{min-height:40px}
+.taskFiltered149{grid-column:1/-1;display:block}
+.taskEmpty149{padding:14px;border:1px dashed var(--line,#3f4650);border-radius:8px}
+.taskGlobal149{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:8px 0 12px;padding:9px 12px;border:1px solid var(--line,#3f4650);border-radius:10px}
+.taskGlobal149 progress{width:100%;height:9px;grid-column:1/-1;accent-color:#a4c990}
+.taskGlobal149 small{grid-column:1/-1}
+.taskGlobalText149{overflow-wrap:anywhere}
+.routeNav124 button .routeBadge149{display:block;font-size:.8em;opacity:.8;margin-top:2px;white-space:normal}
+.patchNotice149{margin:12px 0;padding:10px 12px;border:1px solid #846c3a;border-radius:10px;background:rgba(132,108,58,.12)}
+.patchNotice149 summary{font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+.patchNotice149 .actions{display:flex;flex-wrap:wrap;gap:6px}
+.patchNotice149 a{overflow-wrap:anywhere;min-width:0}
+@media(max-width:700px){.taskFilter149{grid-template-columns:minmax(0,1fr)}.taskQuick149 button{flex:1 1 130px}.taskGlobal149{grid-template-columns:minmax(0,1fr)}.taskGlobal149 progress,.taskGlobal149 small{grid-column:auto}.patchNotice149{padding:8px}}

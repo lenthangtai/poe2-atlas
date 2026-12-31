@@ -25,3 +25,18 @@
 .g16withArt .g16catalogArt{float:right;margin:0 0 6px 8px;width:67px;height:67px}
 .g16catalogArt{border:1px solid #4e553f;border-radius:6px;background:#181e16;display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;padding:4px}.g16catalogArt>.g16pic{width:100%;height:100%}.g16catalogArt>.g16glyph{width:38px;height:38px}.g16catalogArtLead{width:94px;height:98px;margin:8px 0 10px}.g16catalogGem{display:block;width:48px;height:48px;flex:0 0 auto;background-repeat:no-repeat}
 @media(max-width:680px){.g16tools{grid-template-columns:1fr 1fr}.g16tools>label:first-child{grid-column:1 / -1}.g16withArt .g16catalogArt{width:54px;height:57px}}
+
+
+/* Conditional equipment remains visibly separated from ordinary slots. */
+.g16conditional146{border-top:1px solid #7b6650;padding:12px 0;margin:8px 0}
+.g16conditional146[hidden]{display:none!important}
+.g16conditional146 h4{margin:2px 0 6px;color:#eac88e;font-size:1rem}
+.g16conditional146>small,.g16conditionalRow146>small,.g16conditionalWarning146{display:block;color:#e8d1ae;line-height:1.4}
+.g16conditionalGrid146{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin-top:8px}
+.g16conditionalRow146{display:grid;grid-template-columns:65px minmax(0,1fr);align-items:center;gap:7px;border:1px solid #776749;padding:5px;border-radius:6px;min-width:0}
+.g16conditionalRow146 .g16slot{height:72px;min-width:0}
+.g16conditionalRow146>small{font-size:.73rem;overflow-wrap:anywhere}
+.gearConditional146{border-left:2px solid #c9a464;padding-left:7px}
+@media(max-width:480px){.g16conditionalGrid146{grid-template-columns:1fr}.g16conditionalRow146{grid-template-columns:60px minmax(0,1fr)}}
+
+.g16conditionalText148{min-width:0;overflow-wrap:anywhere}.g16conditionalText148 b{display:block;color:#f4e3c2;font-size:.87rem;margin-bottom:3px}.g16conditionalText148 small{display:block;line-height:1.4;color:#e8d1ae;font-size:.73rem}

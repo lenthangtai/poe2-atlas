@@ -2,12 +2,12 @@
 // Atlas gear picker: screen-reader names, native modal and exported existing gear input contract.
 const G16={set:1, library:null, loading:null, slot:null, chosen:null, shown:30, gold:null, phaseGear:null};
 const GT16={'Body Armour':'Giáp thân','Helmet':'Mũ','Gloves':'Găng','Boots':'Giày','Shield':'Khiên','Ring':'Nhẫn','Belt':'Thắt lưng','Amulet':'Dây chuyền','One Hand Sword':'Kiếm một tay','Two Hand Sword':'Kiếm hai tay','One Hand Mace':'Chùy một tay','Two Hand Mace':'Chùy hai tay','Dagger':'Dao găm','Spear':'Giáo','Staff':'Pháp trượng','Quarterstaff':'Gậy võ','One Hand Axe':'Rìu một tay','Two Hand Axe':'Rìu hai tay','Claw':'Vuốt','Flail':'Chùy xích','Fishing Rod':'Cần câu','Wand':'Đũa phép','Sceptre':'Quyền trượng','Talisman':'Bùa biến hình','Bow':'Cung','Crossbow':'Nỏ','Quiver':'Bao tên','Focus':'Focus','Jewel':'Ngọc','Flask':'Bình','Charm':'Bùa'};
-const SG16=['weapon','off','helm','chest','glove','boots','amulet','ringA','ringB','belt','life','mana','weapon','off','quiver','focus','jewelA','jewelB','charmA','charmB','charmC'];
-const SL16=['Vũ khí','Tay phụ','Mũ','Giáp thân','Găng','Giày','Dây chuyền','Nhẫn trái','Nhẫn phải','Thắt lưng','Bình máu','Bình mana','Vũ khí','Tay phụ','Bao tên','Focus','Ngọc 1','Ngọc 2','Bùa 1','Bùa 2','Bùa 3'];
+const SG16=['weapon','off','helm','chest','glove','boots','amulet','ringA','ringB','belt','life','mana','weapon','off','quiver','focus','jewelA','jewelB','charmA','charmB','charmC','ringC','charmD','charmE','charmF'];
+const SL16=['Vũ khí','Tay phụ','Mũ','Giáp thân','Găng','Giày','Dây chuyền','Nhẫn trái','Nhẫn phải','Thắt lưng','Bình máu','Bình mana','Vũ khí','Tay phụ','Bao tên','Focus','Ngọc 1','Ngọc 2','Bùa 1','Bùa 2','Bùa 3','Nhẫn 3','Bùa 4','Bùa 5','Bùa 6'];
 const SIL16={weapon:'M13 16 31 3 25 17 12.5 29l-2-2z M7 24l8 7 M10 28l-6 6',off:'M19 4l13 5-2 15-11 10-11-10L6 9z M19 10v18',helm:'M6 21C6 9 12 5 19 5s13 4 13 16l-6 7-2-11-5 3-5-3-2 11z M15 13h8',chest:'M12 5l7 4 7-4 8 10-5 5-3-4v15H12V16l-3 4-5-5z',glove:'M10 18l-3-9q1-3 3 0l4 7-2-11q1-2 3 0l3 10V4q2-2 3 0l1 11 3-8q2-2 3 1l-2 14 5-5q3-1 3 2l-9 13H14L7 21q-3-7 3-3z',boots:'M11 5h16l-3 14 6 5 4 2v5H5v-5l9-6z M12 11h12',amulet:'M5 5q14 21 28 0 M19 14l6 8-6 9-6-9z',ring:'M12 12l4-5h6l4 5-7 6z M13 14a10 10 0 1 0 12 0',belt:'M4 15q15 5 30 0v9Q19 29 4 24z M15 17h9v8h-9z',life:'M14 4h10v4h-2v6q7 7 7 15 0 5-10 5t-10-5q0-8 7-15V8h-2z M13 25h12',mana:'M14 4h10v4h-2v6q7 7 7 15 0 5-10 5t-10-5q0-8 7-15V8h-2z M13 25h12',quiver:'M8 32l13-21 7 4-13 20z M21 12l7-9m-3 12 7-10',focus:'M19 4l11 13-11 17L8 17z M8 17h22 M19 4v30',jewel:'M11 8h16l6 8-14 17L5 16z M5 16h28l-6-8 M11 8l8 25 8-25',charm:'M17 4h4v6h-4z M12 10h14l4 13-11 10L8 23z M19 15v10m-5-5h10'};
 function sil16(k){
  const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
- k=k.replace(/[ABC]$/,'');s.setAttribute('viewBox','0 0 38 38');s.setAttribute('aria-hidden','true');s.classList.add('g16glyph');p.setAttribute('d',SIL16[k]||SIL16.jewel);s.append(p);return s;
+ k=k.replace(/[A-F]$/,'');s.setAttribute('viewBox','0 0 38 38');s.setAttribute('aria-hidden','true');s.classList.add('g16glyph');p.setAttribute('d',SIL16[k]||SIL16.jewel);s.append(p);return s;
 }
 function trimGearArt16(im,art){
  const w=im.naturalWidth,h=im.naturalHeight;if(w<8||h<8||w>256||h>256)return null;
@@ -134,7 +134,7 @@ function slotMatch16(i,r){
  const t=r.type,k=SG16[i];if(k==='weapon')return ['UniqueWeapons','BaseWeapons'].includes(r.group);
  if(k==='off')return ['Shield','Focus','Quiver','Sceptre','One Hand Sword','One Hand Mace','One Hand Axe','Flail','Claw','Dagger','Spear'].includes(t);
  if(k==='life'||k==='mana')return t==='Flask'&&r.sub===(k==='life'?'Life':'Mana');
- return t===({helm:'Helmet',chest:'Body Armour',glove:'Gloves',boots:'Boots',amulet:'Amulet',ringA:'Ring',ringB:'Ring',belt:'Belt',jewelA:'Jewel',jewelB:'Jewel',focus:'Focus',quiver:'Quiver',charmA:'Charm',charmB:'Charm',charmC:'Charm'})[k]
+ return t===({helm:'Helmet',chest:'Body Armour',glove:'Gloves',boots:'Boots',amulet:'Amulet',ringA:'Ring',ringB:'Ring',ringC:'Ring',belt:'Belt',jewelA:'Jewel',jewelB:'Jewel',focus:'Focus',quiver:'Quiver',charmA:'Charm',charmB:'Charm',charmC:'Charm',charmD:'Charm',charmE:'Charm',charmF:'Charm'})[k]
 }
 async function loadGear16(){
  if(!G16.loading)G16.loading=get('gear-catalog').then(rows=>{if(!Array.isArray(rows))throw Error('Dữ liệu trang bị không hợp lệ');const counts=new Map();for(const r of rows){r.rarity||='unique';counts.set(r.name,(counts.get(r.name)||0)+1)};rows.forEach(r=>r.dup=r.rarity==='unique'&&counts.get(r.name)>1);G16.library=rows;return rows}).catch(e=>{G16.loading=null;throw e});
@@ -147,26 +147,52 @@ function initGear16(){
  d.addEventListener('click',e=>{if(e.target===d&&e.clientX!==0){const q=d.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)d.close()}});
  d.addEventListener('close',()=>{if(d.open)return;const k=G16.slot;G16.slot=null;document.querySelector('#gearBoard [data-gear-slot="'+k+'"]')?.focus({preventScroll:true})});
 }
+// Use the existing exact-name game-art catalogue only for a recorded conditional item.
+let conditionalArt147;
+function sourceSlotArt147(tile,value){
+ if(!value)return;
+ conditionalArt147||=fetch('/buildArt43.json').then(r=>r.ok?r.json():null).catch(()=>null);
+ conditionalArt147.then(a=>{
+  if(!tile.isConnected||!a)return;
+  const src=(a.gear?.[value]||a.unique?.[value])?.[1];
+  if(typeof src!=='string'||src.length>250000||!/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(src))return;
+  const pic=tile.querySelector('.g16pic');if(!pic)return;
+  const im=make('img');im.alt=value;im.dataset.exactSourceArt='1';im.loading='eager';
+  im.onload=()=>{if(tile.isConnected&&im.naturalWidth)pic.replaceChildren(im)};im.src=src;
+ })
+}
 function gearTile16(i){
  const k=SG16[i],slot=GEAR[i],v=input16(i)?.value.trim()||'',r=matchRow16(v),t=btn('',()=>openGear16(i),'g16slot g16-'+k+(v?' g16used':'')),ord=Array.isArray(build?.gearPriority)?build.gearPriority.indexOf(slot):-1;
  t.dataset.gearSlot=i;t.setAttribute('aria-label',slot+' • '+(v||'Chọn trang bị bằng hình ảnh'));t.setAttribute('aria-haspopup','dialog');t.title=slot+(v?' · '+v:' · Chọn bằng hình ảnh');
- t.append(gearSprite16(r,k,''),make('small',SL16[i]));if(v)t.append(make('span',r?.name||v,'g16name'));if(ord>=0)t.append(make('b',String(ord+1),'g16ord'));return t;
+ t.append(gearSprite16(r,k,''),make('small',SL16[i]));if(i>=21&&!r&&v)sourceSlotArt147(t,v);if(v)t.append(make('span',r?.name||v,'g16name'));if(ord>=0)t.append(make('b',String(ord+1),'g16ord'));return t;
 }
 async function fillGear(){
  const b=$('gearBoard');if(!b||!document.getElementById('gear')||typeof GEAR==='undefined')return;
- initGear16();const rev=++gearRev;
+ initGear16();syncConditionalGear146(savedFields('gear'));const rev=++gearRev;
  const render=()=>{if(rev!==gearRev)return;const n=Object.keys(savedFields('gear')).length;
- const head=append(make('div',null,'g16head'),append(make('div'),make('div','EQUIPMENT  /  LOADOUT','eyebrow'),make('h3','Bộ trang bị')),make('small',n+' / '+GEAR.length+' ô đã điền','g16count'));
+ const head=append(make('div',null,'g16head'),append(make('div'),make('div','EQUIPMENT  /  LOADOUT','eyebrow'),make('h3','Bộ trang bị')),make('small',n+' / '+$('gear').querySelectorAll('input[data-key]').length+' ô đã điền','g16count'));
  const sw=make('div',null,'g16sets');sw.setAttribute('role','group');sw.setAttribute('aria-label','Bộ vũ khí');for(const n of [1,2]){const a=btn('Set '+n,()=>{G16.set=n;fillGear();requestAnimationFrame(()=>b.querySelector('.g16sets [aria-pressed="true"]')?.focus({preventScroll:true}))});a.setAttribute('aria-pressed',String(G16.set===n));sw.append(a)}
  const doll=make('div',null,'g16doll'),aux=make('div',null,'g16aux'),other=make('details',null,'g16manual');other.append(make('summary','Bao tên, Focus và ngọc'));const otherSlots=make('div',null,'g16extra');other.append(otherSlots);
  const loc=[G16.set===1?0:12,2,6,3,G16.set===1?1:13,7,8,4,9,5];loc.forEach(i=>doll.append(gearTile16(i)));[10,18,19,20,11].forEach(i=>aux.append(gearTile16(i)));[14,15,16,17].forEach(i=>otherSlots.append(gearTile16(i)));
- const pr=make('div',null,'g16priority');pr.append(make('strong','Ưu tiên trang bị'));const pp=(build?.gearPriority||[]).filter(s=>GEAR.includes(s));if(pp.length){pp.forEach((s,j)=>{const i=GEAR.indexOf(s),r=matchRow16(input16(i)?.value.trim()),a=btn('',()=>openGear16(i),'g16prio');a.title=(j+1)+'. '+s;a.setAttribute('aria-label','Ưu tiên '+a.title);a.append(gearSprite16(r,SG16[i],''),make('small',String(j+1)));pr.append(a)})}else pr.append(make('small','Chưa xếp ưu tiên. Mở một ô để đánh dấu.'));
- b.replaceChildren(head,make('p','Bấm vào một ô để xem ảnh và chỉ số các món cùng loại. Nhấp đúp ảnh để trang bị nhanh.','sub'),sw,doll,aux,pr,other);
+ const conditional=make('section',null,'g16conditional146'),extra=make('div',null,'g16conditionalGrid146');
+ const slots=EXTRA_GEAR146.map(s=>GEAR.indexOf(s)).filter(i=>input16(i));
+ conditional.hidden=!slots.length;
+ if(slots.length){
+  conditional.append(make('h4','Ô có điều kiện / Conditional slots'),make('small','Giữ đúng dữ liệu của từng mốc. Không coi ô có điều kiện là đang đeo hợp lệ nếu thiếu cơ chế mở khóa.'));
+  for(const i of slots){
+   const row=make('div',null,'g16conditionalRow146'),tile=gearTile16(i);
+   tile.title=GEAR[i]+' · '+slotInfo146(GEAR[i]);const info=append(make('div',null,'g16conditionalText148'),make('b',input16(i)?.value.trim()||'Chưa chọn / Empty'),make('small',slotInfo146(GEAR[i])));row.append(tile,info);extra.append(row)
+  }
+  conditional.append(extra)
+ }
+ const pr=make('div',null,'g16priority');pr.append(make('strong','Ưu tiên trang bị'));const pp=(build?.gearPriority||[]).filter(s=>GEAR.includes(s)&&input16(GEAR.indexOf(s)));if(pp.length){pp.forEach((s,j)=>{const i=GEAR.indexOf(s),r=matchRow16(input16(i)?.value.trim()),a=btn('',()=>openGear16(i),'g16prio');a.title=(j+1)+'. '+s;a.setAttribute('aria-label','Ưu tiên '+a.title);a.append(gearSprite16(r,SG16[i],''),make('small',String(j+1)));pr.append(a)})}else pr.append(make('small','Chưa xếp ưu tiên. Mở một ô để đánh dấu.'));
+ b.replaceChildren(head,make('p','Bấm vào một ô để xem ảnh và chỉ số các món cùng loại. Nhấp đúp ảnh để trang bị nhanh.','sub'),sw,doll,aux,conditional,pr,other);
  };
  render();if(!G16.library){try{await loadGear16();render()}catch(e){if(rev===gearRev)b.append(make('p','Chưa tải được thư viện. Bấm một ô để thử lại.'))}}
 }
 function setSlot16(i,v){const p=input16(i);if(!p)return;p.value=v;p.dispatchEvent(new Event('input',{bubbles:true}));p.dispatchEvent(new Event('change',{bubbles:true}));fillGear()}
 async function openGear16(i){
+ if(i>=21&&!input16(i))return;
  initGear16();const d=$('gearModal16'),k=SG16[i];G16.slot=i;G16.shown=30;G16.chosen=null;
  const title=make('h2',GEAR[i]);title.id='gearModalTitle16';
  const close=btn('Đóng ×',()=>d.close());const top=append(make('header',null,'g16header'),append(make('div'),make('small','THƯ VIỆN TRANG BỊ','eyebrow'),title),close);

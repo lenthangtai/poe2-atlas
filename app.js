@@ -21,7 +21,8 @@ function debounce(fn,ms=200){let t;return (...a)=>{clearTimeout(t);t=setTimeout(
 function download(name,text,mime){const u=URL.createObjectURL(new Blob([text],{type:mime})),a=make('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 const csv=rows=>'\ufeff'+rows.map(row=>row.map(v=>{let t=String(v??'');if(typeof v==='string'&&/^[\t\r\n =+\-@]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"'}).join(',')).join('\r\n');
 const STAGES=[['Cấp 1–23','Làm quen đòn chủ lực, nâng vũ khí khi tụt sát thương; kiểm tra yêu cầu gem.'],['Cấp 23–46','Cập nhật gem theo lộ trình, giữ đủ Life và kháng trong campaign.'],['Cấp 46–65','Hoàn thiện bộ gem và chuẩn bị trang bị trước khi vào bản đồ.'],['Early Endgame','Ưu tiên kháng, vũ khí và độ ổn định; ghi ngân sách theo slot.'],['Endgame','So sánh biến thể và Weapon Set với hướng dẫn theo đúng patch.']];
-const GEAR=['Vũ khí 1','Vũ khí 2 / khiên','Mũ','Giáp','Găng','Giày','Dây chuyền','Nhẫn 1','Nhẫn 2','Thắt lưng','Bình máu','Bình mana','Bộ vũ khí 2 · Tay chính','Bộ vũ khí 2 · Tay phụ','Bao tên','Focus','Jewel 1','Jewel 2','Charm 1','Charm 2','Charm 3'];
+const GEAR=['Vũ khí 1','Vũ khí 2 / khiên','Mũ','Giáp','Găng','Giày','Dây chuyền','Nhẫn 1','Nhẫn 2','Thắt lưng','Bình máu','Bình mana','Bộ vũ khí 2 · Tay chính','Bộ vũ khí 2 · Tay phụ','Bao tên','Focus','Jewel 1','Jewel 2','Charm 1','Charm 2','Charm 3','Nhẫn 3','Charm 4','Charm 5','Charm 6'];
+const EXTRA_GEAR146=GEAR.slice(21);
 const STATS=['Life','Mana','Spirit','Armour','Evasion','Energy Shield','Fire Res','Cold Res','Lightning Res','Chaos Res','DPS ghi tay','STR hiện tại','DEX hiện tại','INT hiện tại','Block','Accuracy','Critical Chance','Movement Speed'];
 const SKILLS=Array.from({length:16},(_,i)=>String(i+1));
 const SOURCE='https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter';
@@ -67,9 +68,41 @@ async function suggest(ip,list){
  const j=await get('search',{kind:list==='gemOptions'?'gem':'item',q:query});if(token!==detailsRequest)return;
  $(list).replaceChildren(...[...new Set(j.items.map(a=>a.name))].slice(0,15).map(a=>new Option(a)));
 }
+// Conditional slots are source-preserving planner entries, not a guarantee of equip legality.
+function canonicalGearSlot146(k){return ({'Ring3':'Nhẫn 3','Ring 3':'Nhẫn 3','Charm4':'Charm 4','Charm5':'Charm 5','Charm6':'Charm 6'})[k]||k}
+function normalizeExtraGear146(v){
+ const out={...(v||{})};
+ for(const [key,value] of Object.entries(v||{})){
+  const slot=canonicalGearSlot146(key);if(slot===key)continue;
+  if(out[slot]&&out[slot]!==value){say('Hai tên trùng ô '+slot+' có dữ liệu khác nhau; dùng ô chuẩn, kiểm tra ghi chú nguồn.');continue}
+  if(!out[slot])out[slot]=value;delete out[key]
+ }
+ return out
+}
+function ringUnlocked146(){return build?.class==='Huntress'&&build?.branch==='Ritualist'&&(selected instanceof Set?selected.has(34785):build.nodes?.includes(34785))}
+function slotInfo146(slot){
+ if(slot==='Nhẫn 3')return ringUnlocked146()?'Unfurled Finger đã chọn (+1 Ring Slot).':'Giữ dữ liệu nguồn · Cần Unfurled Finger của Ritualist để đeo nhẫn thứ 3.';
+ return 'Giữ ô nguồn có điều kiện · POE2 1.0 cho tối đa 6 Charm, nhưng cần đủ ô thực từ trang bị/rune/passive. Không xác nhận đang đeo hợp lệ.'
+}
+function syncConditionalGear146(values,replace=false){
+ const holder=$('gear');if(!holder)return;
+ const v=normalizeExtraGear146(values);
+ for(const slot of EXTRA_GEAR146){
+  let field=[...holder.querySelectorAll('input[data-key]')].find(e=>e.dataset.key===slot);
+  const show=Boolean(v[slot])||slot==='Nhẫn 3'&&ringUnlocked146();
+  if(replace&&field){field.closest('label')?.remove();field=null}
+  if(show&&!field){
+   mountFields('gear',[slot],'','gearOptions');
+   field=[...holder.querySelectorAll('input[data-key]')].find(e=>e.dataset.key===slot);
+   if(field){field.value=v[slot]||'';field.closest('label').classList.add('gearConditional146');field.closest('label').title=slotInfo146(slot)}
+  }else if(!show&&field&&!field.value.trim())field.closest('label')?.remove();
+  else if(field)field.closest('label').title=slotInfo146(slot)
+ }
+}
 function savedFields(id){return Object.fromEntries([...$(id).querySelectorAll('input')].map(e=>[e.dataset.key,e.value.trim()]).filter(a=>a[1]))}
 function writeFields(id,v){
  if(id==='gear'){
+  v=normalizeExtraGear146(v);syncConditionalGear146(v,true);
   for(const field of $('gear').querySelectorAll('input[data-key^="Jewel #"]'))field.closest('label').remove()
   const sockets=new Set([...(build.nodes||[]),...Object.values(build.weaponNodes||{}).flat()].filter(n=>nodeBy.get(n)?.[3]==='Jewel').map(n=>'Jewel #'+n))
   for(const slot of Object.keys(v||{}))if(/^Jewel #[0-9]+$/.test(slot))sockets.add(slot)
@@ -506,7 +539,7 @@ async function notes(){
 on('noteNew',()=>{notesId=null;$('noteTitle').value='';$('noteBody').value='';$('noteTitle').focus()});
 on('noteSave',async()=>{let a=await post('notes',{id:notesId,title:val('noteTitle'),body:val('noteBody')});notesId=a.id;await notes();say('Đã lưu ghi chú')});
 async function start(){
- controls15();setup15();initAtlasMore();mountFields('gear',GEAR,'','gearOptions');mountFields('skills',SKILLS,'Skill / nhóm ','gemOptions');mountFields('stats',STATS,'','');initPlanner();initTiers();initPhase16();
+ controls15();setup15();initAtlasMore();mountFields('gear',GEAR.slice(0,21),'','gearOptions');mountFields('skills',SKILLS,'Skill / nhóm ','gemOptions');mountFields('stats',STATS,'','');initPlanner();initTiers();initPhase16();
  $('logDay').value=date();craft();
  $('guideStages').replaceChildren(...STAGES.map(a=>append(make('div',null,'line'),make('strong',a[0]),make('p',a[1]))));
  document.querySelector('[data-page=build]').addEventListener('input',()=>{if(dbtree&&build.class)gather()});

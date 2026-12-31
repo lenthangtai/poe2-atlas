@@ -6,7 +6,7 @@
  const el=(tag,text,cls)=>make(tag,text,cls)
  const box=(cls,...xs)=>append(el('div',null,cls),...xs)
  const link=(url,name)=>{const x=el('a',name+' ↗');x.href=url;x.target='_blank';x.rel='noopener noreferrer';return x}
- const names={'Vũ khí 1':'Main hand','Vũ khí 2 / khiên':'Off hand','Bộ vũ khí 2 · Tay phụ':'Set 2 off hand','Bộ vũ khí 2 · Tay chính':'Set 2 main hand','Giáp':'Body armour','Mũ':'Helmet','Thắt lưng':'Belt','Găng':'Gloves','Giày':'Boots','Dây chuyền':'Amulet','Nhẫn 1':'Ring 1','Nhẫn 2':'Ring 2','Bình máu':'Life flask','Bình mana':'Mana flask'}
+ const names={'Vũ khí 1':'Main hand','Vũ khí 2 / khiên':'Off hand','Bộ vũ khí 2 · Tay phụ':'Set 2 off hand','Bộ vũ khí 2 · Tay chính':'Set 2 main hand','Giáp':'Body armour','Mũ':'Helmet','Thắt lưng':'Belt','Găng':'Gloves','Giày':'Boots','Dây chuyền':'Amulet','Nhẫn 1':'Ring 1','Nhẫn 2':'Ring 2','Nhẫn 3':'Ring 3','Ring3':'Ring 3','Ring 3':'Ring 3','Charm 4':'Charm 4','Charm 5':'Charm 5','Charm 6':'Charm 6','Bình máu':'Life flask','Bình mana':'Mana flask'}
  let feed,skillMap={},opened=null,backY=0,filter='',branch='',mode='',q='',limit=24,loading=false,prev=null,source127=''
  const selectedPhase=new Map()
  const lang=(vi,en)=>{const div=box('languages28');if(AtlasI18n.language!=='en')div.append(el('div',vi,'vi28'));if(AtlasI18n.language!=='vi'&&(vi!==en||AtlasI18n.language==='en'))div.append(el('div',en,'en28'));return div}
@@ -83,14 +83,22 @@
   }
   return drawer
  }
- const level=x=>allocated51(x)?t('Có điểm passive','Allocated tree'):x.phases?t('Có tệp xuất','Local export'):x.skills.length?t('Có ngọc · Chưa có điểm cây','Gems · No tree allocation'):t('Chỉ mục','Index only')
+ const level=x=>allocated51(x)?t('Có điểm passive','Allocated tree'):x.phases?t('Có tệp xuất','Local export'):Object.keys(x.webStages||{}).length?t('Có bảng ngọc nguồn đã lưu','Saved source gem tables'):x.skills.length?t('Ngọc tổng quan · Chưa xác minh mốc','Overview gems · stage unverified'):t('Chỉ mục','Index only')
  let art43={ids:{},imgs:[],art:{},gear:{},unique:{}}
  const weapon43={'One Hand Mace':'Chùy một tay','Two Hand Mace':'Chùy hai tay','One Hand Sword':'Kiếm một tay','Two Hand Sword':'Kiếm hai tay','One Hand Axe':'Rìu một tay','Two Hand Axe':'Rìu hai tay',Bow:'Cung',Spear:'Giáo',Crossbow:'Nỏ',Dagger:'Dao găm',Claw:'Vuốt',Flail:'Chùy xích',Staff:'Trượng',Talisman:'Bùa thú',Shield:'Khiên',Wand:'Đũa phép',Sceptre:'Quyền trượng',Quiver:'Bao tên',Focus:'Pháp khí'}
  function gearPic43(target,name){
-  const src=(art43.gear[name]||art43.unique[name])?.[1]
-  if(!src)return
+  const src=(art43.gear[name]||art43.unique[name])?.[1],proof=art43.gearArtEvidence145?.[name]
+  if(!src){
+   if(proof?.missing){target.dataset.gearArtMissing145='exact-variant';target.title=[target.title,t('Chưa có ảnh đúng biến thể trong kho hiện tại.','No verified image for the exact variant in the current library.')].filter(Boolean).join(' · ')}
+   return
+  }
   const img=el('img',null,'gear43')
   img.src=src;img.alt=name;img.loading='lazy';img.onerror=()=>img.remove()
+  if(proof&&!proof.missing){
+   img.dataset.gearArtName145=proof.currentName
+   img.dataset.gearArtMeta145=proof.metadata
+   img.title=proof.sourceName!==proof.currentName?t('Tên trong nguồn: '+proof.sourceName+' · Tên game 1.0: '+proof.currentName+' · Cùng ID/ảnh gốc, không đổi chỉ số nguồn.','Source name: '+proof.sourceName+' · Game 1.0 name: '+proof.currentName+' · Same base ID/art, source stats unchanged.'):t('Ảnh đúng vật phẩm: ','Exact game item art: ')+proof.currentName
+  }
   target.prepend(img)
  }
  const terms56={'maximum life':'máu tối đa','maximum mana':'năng lượng tối đa','maximum energy shield':'khiên năng lượng tối đa','maximum charges':'số lần tích trữ tối đa','fire resistance':'kháng lửa','cold resistance':'kháng lạnh','chaos resistance':'kháng hỗn mang','lightning resistance':'kháng sét','all elemental resistances':'tất cả kháng nguyên tố','armour':'giáp','evasion rating':'né tránh','accuracy rating':'độ chính xác','movement speed':'tốc độ di chuyển','attack speed':'tốc độ đánh','cast speed':'tốc độ thi triển','physical damage':'sát thương vật lý','cold damage':'sát thương lạnh','fire damage':'sát thương lửa','lightning damage':'sát thương sét','chaos damage':'sát thương hỗn mang','elemental damage':'sát thương nguyên tố','spell damage':'sát thương phép','strength':'sức mạnh','dexterity':'khéo léo','intelligence':'trí tuệ','all attributes':'mọi thuộc tính','critical hit chance':'tỉ lệ chí mạng','critical damage bonus':'sát thương chí mạng cộng thêm','rarity of items found':'độ hiếm của vật phẩm tìm được','mana regeneration rate':'tốc độ hồi năng lượng','spirit':'tinh thần (Spirit)','energy shield':'khiên năng lượng','stun threshold':'ngưỡng choáng','level of all melee skills':'cấp mọi kỹ năng cận chiến','level of all spell skills':'cấp mọi kỹ năng phép','level of all projectile skills':'cấp mọi kỹ năng đạn đạo','level of all minion skills':'cấp mọi kỹ năng triệu hồi'}
@@ -123,9 +131,9 @@
   grid.before(frame);frame.append(board,pane);pane.append(grid)
   grid.classList.add('grid77')
   const buttons=new Map()
-  const layout={'Vũ khí 1':[1,1,1,3],'Vũ khí 2 / khiên':[5,1,1,3],'Mũ':[3,1],'Giáp':[3,2,1,2],'Dây chuyền':[4,1],'Nhẫn 1':[2,2],'Nhẫn 2':[4,2],'Găng':[2,3],'Giày':[4,3],'Thắt lưng':[3,4],'Bình 1':[1,5],'Bình 2':[5,5],'Bình máu':[1,5],'Bình mana':[5,5],'Bộ vũ khí 2 · Tay chính':[1,4],'Bộ vũ khí 2 · Tay phụ':[5,4]}
+  const layout={'Vũ khí 1':[1,1,1,3],'Vũ khí 2 / khiên':[5,1,1,3],'Mũ':[3,1],'Giáp':[3,2,1,2],'Dây chuyền':[4,1],'Nhẫn 1':[2,2],'Nhẫn 2':[4,2],'Nhẫn 3':[2,4],'Ring3':[2,4],'Ring 3':[2,4],'Găng':[2,3],'Giày':[4,3],'Thắt lưng':[3,4],'Bình 1':[1,5],'Bình 2':[5,5],'Bình máu':[1,5],'Bình mana':[5,5],'Bộ vũ khí 2 · Tay chính':[1,4],'Bộ vũ khí 2 · Tay phụ':[5,4]}
   const flasks={'Bình 1':'Flask 1','Bình 2':'Flask 2'}
-  const label=key=>t(key,names[key]||flasks[key]||key)
+  const label=key=>t(canonicalGearSlot146(key),names[canonicalGearSlot146(key)]||flasks[key]||key)
   function pick(key){
    for(const [k,rows] of slots){
     buttons.get(k).setAttribute('aria-pressed',String(k===key))
@@ -142,8 +150,8 @@
   for(const [k,rows] of slots){
    const name=rows[0].dataset.name77
    const button=btn('',()=>pick(k),'item77')
-   const charm=k.match(/^Charm\s*([1-3])$/)
-   const [col,row,w=1,h=1]=layout[k]||(charm?[Number(charm[1])+1,5]:[])
+   const charm=k.match(/^Charm\s*([1-6])$/)
+   const [col,row,w=1,h=1]=layout[k]||(charm?(Number(charm[1])<=3?[Number(charm[1])+1,5]:[Number(charm[1])-2,6]):[])
    if(col){button.style.gridColumn=col+' / span '+w;button.style.gridRow=row+' / span '+h}
    button.title=label(k)+' · '+name
    button.setAttribute('aria-label',button.title)
@@ -258,9 +266,12 @@
     const [name,...lines]=opt.split('\n'),card=box('slot56'),heading=box('head56')
     card.dataset.slot77=slot;card.dataset.name77=name
     gearPic43(heading,name)
-    heading.append(box('name56',el('small',t(slot,names[slot]||slot)),el('b',name),el('small',range56(p.slotLevels?.[slot]?.[i]))))
+    heading.append(box('name56',el('small',t(canonicalGearSlot146(slot),names[canonicalGearSlot146(slot)]||slot)),el('b',name),el('small',range56(p.slotLevels?.[slot]?.[i]))))
     heading.append(priceTag49(name))
     card.append(heading)
+    const proof=art43.gearArtEvidence145?.[name];
+    if(proof?.currentName&&proof.currentName!==name)card.append(el('small',t('Tên trong game 1.0: ','Game 1.0 name: ')+proof.currentName,'gearArtNotice147'));
+    else if(proof?.missing)card.append(el('small',t('Chưa có ảnh đúng biến thể','Exact variant image not available'),'gearArtNotice147'));
     for(const line of lines.filter(Boolean)){
      const stat=line.replace(/^\d+\. /,'')
      card.append(lang(translate56(stat),stat))
@@ -926,7 +937,7 @@
   const active=new Set(groups.map(g=>g[0]))
   const has=(...names)=>names.every(n=>active.has(n))
   const panel=box('rotation86')
-  const head=el('h3',t('Tổng quan · Cách dùng kỹ năng','Overview · Using your skills')+(name?' · '+phaseName(name):''))
+  const head=el('h3',variant?.unverified?(web?.unassigned?t('Cách dùng ngọc tham khảo · chưa gắn mốc','Gem reference gameplay · stage unassigned'):t('Tổng quan bài hướng dẫn · chưa xác minh mốc','Guide overview · stage unverified')):t('Tổng quan · Cách dùng kỹ năng','Overview · Using your skills')+(name?' · '+phaseName(name):''))
   body.append(head,panel)
   rotations102(panel,p,active)
   const tactic=x.planner&&!p?.rotations?.length&&tactics104[x.url.split('?')[0].split('/').pop()]
@@ -1214,7 +1225,17 @@
  }
 
  function defaultPhase51(x){return Math.max(0,x.phases?.findIndex(hasPoints51)??0)}
- function stage(x){if(x.planner)return maxPhase46(x,selectedPhase.get(x.url)??0);return x.phases?.[Number(selectedPhase.get(x.url)??defaultPhase51(x))]}
+ function stage(x){
+  if(x.planner)return maxPhase46(x,selectedPhase.get(x.url)??0);
+  if(!x.phases?.length)return;
+  let value=selectedPhase.get(x.url)
+  if(typeof value==='string'&&(value.startsWith('listed:')||value.startsWith('act:'))){
+   const name=value.slice(value.indexOf(':')+1),i=x.phases.findIndex(p=>p.name===name);if(i>=0){value=i;selectedPhase.set(x.url,i);view44.delete(x.url)}
+  }else if(value===undefined&&typeof view44.get(x.url)==='number'){
+   const name=x.variants?.[view44.get(x.url)],i=x.phases.findIndex(p=>p.name===name);if(i>=0){value=i;selectedPhase.set(x.url,i);view44.delete(x.url)}
+  }
+  return x.phases[Number(value??defaultPhase51(x))]
+ }
  function steps48(x){
   return phaseRefs128(x).flatMap(([i,profile])=>optionRefs128(profile.steps).map(([j,v])=>{
    const snapshot=selections46.get(x.url+'#'+i)||{}
@@ -1242,21 +1263,24 @@
   }))
  }
  function draft(x,preview=null){
-  const chosen=stage(x)
+  const overview=preview?.overview===true;const chosen=overview?null:stage(x)
   const sample=preview?.suggestion
-  const web=preview?.web
+  const web=preview?.web,webRef=!!web?.unassigned
   const sourceOrder=phaseRefs128(x)
-  const arr=preview?.steps48?steps48(x):x.planner?sourceOrder.map(([i])=>maxPhase46(x,i)):web?orderGemStages127(Object.entries(x.webStages)).map(([,v])=>v):sample?paths44.map((_,i)=>({name:'Atlas · '+t('Hồi ','Act ')+(i+1),groups:i===0?x.skills:[],nodes:paths44.slice(0,i+1).flat()})):chosen?sourceOrder.map(([,a])=>a):[{name:t('Bảng ngọc công khai','Public gems'),groups:x.skills}]
+  const arr=overview?[{name:t('Ngọc tổng quan · chưa xác minh mốc','Overview gems · stage unverified'),groups:x.skills||[]}]:preview?.steps48?steps48(x):x.planner?sourceOrder.map(([i])=>maxPhase46(x,i)):webRef?[web]:web?orderGemStages127(Object.entries(x.webStages).filter(([,v])=>!v.unassigned)).map(([,v])=>v):sample?paths44.map((_,i)=>({name:'Atlas · '+t('Hồi ','Act ')+(i+1),groups:[],nodes:paths44.slice(0,i+1).flat()})):chosen?sourceOrder.map(([,a])=>a):[{name:t('Ngọc tổng quan · chưa xác minh mốc','Overview gems · stage unverified'),groups:x.skills||[]}];
   const phases=arr.map(a=>{
    const groups=a.groups.map(g=>g.map(support113).join(' + '))
    const note=[(x.provider||'Mobalytics')+' · '+x.author+' · '+(chosen?x.exported:x.date),x.title,x.url,
-    web?[a.url,...a.groups.map((g,i)=>g[0]+(a.levels[i]?' · '+a.levels[i]:'')+(a.weapons?.[i]?' · Set '+a.weapons[i]:''))].join('\n'):sample?t('Điểm mẫu Atlas, không phải điểm tác giả. Chỉ Hồi 1 có bảng ngọc đã xác minh.','Atlas example, not the author allocation. Only Act 1 has verified gems.'):chosen?t('Dữ liệu từ tệp xuất, kiểm tra giới hạn cấp và lựa chọn trang bị.','Export snapshot. Verify level ranges and gear options.'):t('Chỉ có nhóm kỹ năng công khai. Chưa nhập trang bị và cây passive.','Public skill groups only. No gear or passive tree imported.'),
-    ...(x.planner?[x.planner,t('Bộ đồ','Gear')+' · '+(a.set?.name||'—'),t('Cây','Tree')+' · '+(a.tree?.name||'—'),...a.groups.map((g,j)=>g.map((name,k)=>support113(name)+' '+(a.levels[j]?.[k]||'')+(a.quality[j]?.[k]?' / '+a.quality[j][k]+'%':'')).join(' + '))]:[]),
+    overview?t('Ngọc tổng quan của build, chưa xác minh theo mốc. Cấp 1 chỉ là mặc định chỉnh sửa. Không có trang bị hoặc passive được xác minh.','Guide-level overview gems, not verified for any stage. Level 1 is an editor default. No verified equipment or passives.'):web?[a.url,webRef?t('Bảng ngọc tham khảo đã lưu nhưng chưa khớp mốc của tác giả; không nhập cây và trang bị.','Saved gem reference; not matched to an author variant. Gear and tree excluded.'):'',...a.groups.map((g,i)=>g[0]+(a.levels?.[i]?' · '+a.levels[i]:'')+(a.weapons?.[i]?' · Set '+a.weapons[i]:''))].join('\n'):sample?t('Cây mẫu Atlas, không phải cây tác giả. Không tự ghép bảng ngọc hoặc trang bị vào mốc mẫu.','Atlas example tree, not author allocation. No gems or gear inferred for sample stages.'):chosen?t('Dữ liệu từ tệp xuất, kiểm tra giới hạn cấp và lựa chọn trang bị.','Export snapshot. Verify level ranges and gear options.'):t('Ngọc tổng quan của build, chưa xác minh theo mốc. Chưa nhập trang bị và cây passive.','Guide-level gem references, not verified by stage. Gear and passives missing.'),
+    ...(x.planner&&!overview?[x.planner,t('Bộ đồ','Gear')+' · '+(a.set?.name||'—'),t('Cây','Tree')+' · '+(a.tree?.name||'—'),...a.groups.map((g,j)=>g.map((name,k)=>support113(name)+' '+(a.levels[j]?.[k]||'')+(a.quality[j]?.[k]?' / '+a.quality[j][k]+'%':'')).join(' + '))]:[]),
+    ...(x.sourceImport133?.kind==='public-moba-planner-file'?[t('Bản xuất planner Mobalytics đúng biến thể: dữ kiện có ghi; các thông số đồ là mục tiêu, không xác nhận roll hiện có/cấp nhân vật hợp lệ.','Exact Mobalytics planner variant: recorded facts only; gear targets are not guaranteed player rolls or proof of level-legal allocation.'),a.sourceVariantId||'',a.sourceWarning||'']:[]),
+    ...(x.sourceImport133?.kind==='public-native-build'?[t('Bản xuất Endgame: dữ kiện đã ghi; không giả định cấp support, nhóm vũ khí, lựa chọn thuộc tính hay roll.','Native Endgame snapshot: recorded facts only, with no assumed support levels, weapon groups, attribute choices or rolls.')]:[]),
+    ...(x.sourceImport133?.kind==='public-planner-share'?[t('Từ planner công khai: phôi đồ và ngọc như nguồn ghi; chưa có affix, roll hoặc chất lượng hỗ trợ.','Public planner share: source bases and gems; missing affixes, rolls or support quality remain unknown.'),...a.groups.map((g,j)=>g[0]+(a.levels?.[j]?.[0]?' · Lv '+a.levels[j][0]:'')+(a.weapons?.[j]?' · Set '+a.weapons[j]:''))]:[]),
     ...(chosen&&!x.planner&&a.level===1&&!/^lvl\s*1\b/i.test(a.name)?[t('Tác giả chưa ghi cấp nhân vật. Hãy điều chỉnh cấp 1 mặc định theo nhân vật của bạn.','Character level unspecified. Replace the level 1 default with your current level.')]:[]),
     ...groups.slice(SKILLS.length).map(v=>'+ '+v),...Object.entries(a.details||{}).map(([k,v])=>k+'\n'+v.join('\n'))].join('\n')
-   const data={...blank(),class:a.class||x.class,branch:a.branch||x.branch,level:a.level||1,skills:Object.fromEntries(groups.slice(0,SKILLS.length).map((v,i)=>[String(i+1),v.slice(0,300)])),gear:a.gear||{},nodes:a.nodes||[],weaponNodes:a.weaponNodes||{},note:note.slice(0,10000),link:x.url}
-   const label=phaseName(a.name),sourceLabel=typeof a.name==='string'?a.name:''
-   const storedLabel=web&&label.length>60&&sourceLabel.length<=60?sourceLabel:label.slice(0,60)
+   const data={...blank(),class:a.class||x.class,branch:a.branch||x.branch,level:overview||webRef?1:a.level||1,skills:Object.fromEntries(groups.slice(0,SKILLS.length).map((v,i)=>[String(i+1),v.slice(0,300)])),gear:overview||webRef?{}:normalizeExtraGear146(a.gear||{}),nodes:overview||webRef?[]:a.nodes||[],weaponNodes:overview||webRef?{}:a.weaponNodes||{},passiveOptions:overview||webRef?{}:a.passiveOptions||{},note:note.slice(0,10000),link:x.url}
+   const label=(webRef?t('Ngọc tham khảo · ','Gem reference · '):'')+phaseName(a.name),sourceLabel=typeof a.name==='string'?a.name:''
+   const storedLabel=overview?t('Ngọc tổng quan (chưa xác minh)','Overview gems (unverified)').slice(0,60):((chosen&&x.sourceImport133?.kind==='public-moba-planner-file'||(web&&!webRef||chosen)&&label.length>60)&&sourceLabel.length>0&&sourceLabel.length<=60)?sourceLabel:label.slice(0,60)
    return {...pack16(storedLabel,structuredClone(data)),kind:'custom'}
   })
   if(x.planner)phases.forEach((phase,i)=>{
@@ -1266,20 +1290,24 @@
    }catch{say(t('Không lưu được chi tiết ngọc trên trình duyệt này.','Could not store jewel details in this browser.'))}
   })
   prev=structuredClone(gather())
-  const selected=preview?.steps48?arr.findIndex(a=>a.active48):x.planner?sourceOrder.findIndex(([i])=>i===(selectedPhase.get(x.url)??0)):web?arr.indexOf(web):sample?preview.act-1:chosen?arr.indexOf(chosen):0
+  const selected=overview?0:preview?.steps48?arr.findIndex(a=>a.active48):x.planner?sourceOrder.findIndex(([i])=>i===(selectedPhase.get(x.url)??0)):web?arr.indexOf(web):sample?preview.act-1:chosen?arr.indexOf(chosen):0
   const active=phases[Math.max(0,selected)]
-  switchBuild({...blank(),...structuredClone(active.data),title:((active.data.branch||x.branch)+' · '+x.title).slice(0,100),phases,activePhase:active.id})
-  if(preview&&!web&&!preview.steps48){go('tree');renderTree(true)}else{go('build');selectBuildPanel('skills')}
+  switchBuild({...blank(),...structuredClone(active.data),title:((overview?t('Ngọc tổng quan','Overview gems'):webRef?t('Ngọc tham khảo','Gem reference'):active.data.branch||x.branch)+' · '+x.title).slice(0,100),phases,activePhase:active.id})
+  if(preview&&!web&&!preview.steps48&&!overview){go('tree');renderTree(true)}else{go('build');selectBuildPanel('skills')}
   const restore=$('restore28');restore.hidden=false
   say(t('Đã mở bản nháp độc lập. Bấm Lưu build để giữ.','Independent draft opened. Save to keep it.'))
  }
  function patch65(x){
+  if(x.coverage133?.patchKnown===true&&x.coverage133.patchLabel)return x.coverage133.patchLabel;
+  if(x.coverage133?.patchKnown===false&&x.planner)return '';
   if(x.planner)return x.patch||''
   const version=x.title?.match(/^\[?(\d+\.\d+(?:\.\d+)?)\b(?=\]|\s|:|$)/)?.[1]
   return version&&!(x.patch===version||x.patch?.startsWith(version+' ')||x.patch?.startsWith(version+'.'))?version:x.patch||version||''
  }
  function version65(x){
   const v=patch65(x)
+  if(x.coverage133?.patchKnown===false&&x.planner)return t('Phiên bản nguồn chưa xác minh','Source patch unverified');
+  if(x.coverage133?.patchKnown===true&&v)return v;
   return v&&x.patch&&v!==x.patch?t('Bài gốc '+v+' · Danh mục '+x.patch,'Guide '+v+' · Catalog '+x.patch):v||'—'
  }
  const stageReady118=p=>(p.trees||[p]).some(tree=>hasPoints51(tree)&&!tree.missing)&&
@@ -1307,7 +1335,7 @@
   return panel
  }
  function complete65(x){
-  return !x.planner&&x.phases?.length&&x.phases.every(p=>hasPoints51(p)&&!p.missing&&p.groups?.length&&Object.keys(p.gear||{}).length)
+  return sourceId133(x)==='moba'&&x.phases?.length&&x.phases.every(p=>hasPoints51(p)&&!p.missing&&p.groups?.length&&Object.keys(p.gear||{}).length)
  }
  function status35(x){
   if(/^\(Outdated\)/i.test(x.title))return el('div',t('Tác giả đánh dấu bài này đã cũ. Kiểm tra lại trước khi áp dụng.','Marked outdated by the author. Check before using.'),'warning35')
@@ -1685,28 +1713,36 @@
  function tabs44(body,x,p){
   const lenek=x.url.endsWith('/lenek-flaming-warrior')
   const variants=x.variants||[],acts=variants.filter(v=>/^Act [1-6]$/i.test(v))
-  let sourceOptions=x.phases?[...(x.skills.length?[[-1,'']]:[]),...x.phases.map((a,i)=>[i,a.name])]:(acts.length||x.webStages)?variants.map((v,i)=>[i,v]):[]
+  let sourceOptions=x.phases?[...(!x.indexOnly133&&x.skills.length?[[-1,'']]:[]),...x.phases.map((a,i)=>[i,a.name])]:[...(!x.indexOnly133&&x.skills.length&&variants.length?[[-1,'']]:[]),...variants.map((v,i)=>[i,v])]
   const index=x.phases?(selectedPhase.get(x.url)??(x.planner?0:defaultPhase51(x))):view44.get(x.url)??0
   const webKey=view44.get(x.url)
   const extra=!p&&typeof webKey==='string'?x.webStages?.[webKey]:null
-  const label=extra?webKey:x.phases?(String(index).startsWith('act:')?index.slice(4):p?.name||''):variants[index],act=acts.includes(label)?Number(label.slice(4)):0
-  if(x.phases&&!x.planner&&acts.length){
-   if(sourceOptions[0]?.[0]===-1)sourceOptions.push(sourceOptions.shift())
-   for(const a of acts)if(!x.phases.some(ph=>ph.name===a))sourceOptions.push(['act:'+a,a])
+  const label=extra?webKey:x.phases?(String(index).startsWith('act:')?String(index).slice(4):String(index).startsWith('listed:')?String(index).slice(7):p?.name||''):variants[index]||'',act=acts.includes(label)?Number(label.slice(4)):0
+  if(x.phases&&!x.planner){
+   if(acts.length&&sourceOptions[0]?.[0]===-1)sourceOptions.push(sourceOptions.shift())
+   for(const v of [...new Set(variants)])if(!x.phases.some(ph=>ph.name===v))sourceOptions.push([(acts.includes(v)?'act:':'listed:')+v,v])
   }
-  const options=orderedStages128(sourceOptions,e=>e[1]).map(([i,raw])=>[i,i===-1?t('Bảng ngọc web','Web gems'):phaseName(raw)])
+  const statusFor=(i,raw)=>{
+   if(i===-1)return 'overview'
+   if(x.phases&&typeof i==='number'&&x.phases[i])return 'export'
+   if(x.webStages?.[raw]&&!x.webStages[raw].unassigned)return 'web'
+   return 'missing'
+  }
+  const options=orderedStages128(sourceOptions,e=>e[1]).map(([i,raw])=>[i,i===-1?t('Ngọc tổng quan · không theo mốc','Overview gems · no stage'):phaseName(raw),statusFor(i,raw)])
   if(options.length){
    const bar=box('stages44')
    bar.setAttribute('role','group')
    bar.setAttribute('aria-label',t('Mốc build','Build stages'))
-   for(const [i,name] of options){
+   for(const [i,name,status] of options){
     const b=btn(name,()=>{
      if(x.phases){selectedPhase.set(x.url,i);view44.delete(x.url)}else view44.set(x.url,i)
      paintDetails();restoreStage127('stage',String(i))
     })
-    b.dataset.stage=String(i)
+    b.dataset.stage=String(i);b.dataset.stageCoverage=status
     b.setAttribute('aria-pressed',String(i===index))
-    if(!x.phases&&x.webStages?.[variants[i]]){b.title=t('Đã lưu nhóm ngọc','Saved gem setup');b.append(el('span',' · '+x.webStages[variants[i]].groups.length+' ◆'))}
+    if(status==='missing'){b.title=t('Chỉ nhãn từ bài gốc; chưa có cấu hình mốc','Source label only; no saved variant setup');b.append(el('small',' · '+t('Chưa nhập','Not imported'),'stageMissing138'))}
+    if(status==='overview')b.title=t('Chỉ nhóm ngọc tổng quan; không suy ra cấu hình mốc','Guide-level gem references only; no inferred variant')
+    if(!x.phases&&status==='web'&&x.webStages?.[variants[i]]){b.title=t('Đã lưu nhóm ngọc','Saved gem setup');b.append(el('span',' · '+x.webStages[variants[i]].groups.length+' ◆'))}
     bar.append(b)
    }
    body.append(bar)
@@ -2973,9 +3009,9 @@
  }
  function detail(x){
   const p=stage(x),body=el('article',null,'panel detail28')
-  body.append(el('div',x.class+' · '+(p?.branch||x.branch||'—')+' · '+version65(x),'eyebrow'),el('h2',x.focus||x.title),lang(x.vi||x.title,x.title),el('p',x.author+' · '+(x.date||x.exported),'sub'),link(x.url,x.planner?'Maxroll':t('Nguồn Mobalytics','Mobalytics source')))
+  body.append(el('div',x.class+' · '+(p?.branch||x.branch||'—')+' · '+version65(x),'eyebrow'),el('h2',x.focus||x.title),lang(x.vi||x.title,x.title),el('p',x.author+' · '+(x.date||x.exported),'sub'),link(x.url,t('Nguồn ','Source ')+providerName133(x)))
   if(x.planner)body.querySelector('.languages28')?.remove()
-  if(!x.planner){
+  if(sourceId133(x)==='moba'&&!x.indexOnly133){
    const input=el('input'),note=el('small'),upload=el('details')
    input.type='file';input.accept='.build,.zip'
    input.setAttribute('aria-label',t('Tệp build của bài này','Export for this guide'))
@@ -3025,17 +3061,30 @@
    body.append(picker75)
    picker75.append(el('p',t('Tệp cục bộ và bảng ngọc trên web có thể khác phiên bản.','The local export and web setup may differ.')+' '+t('Ngày tệp','File date')+' '+x.exported,'sub'))
   }
-  const other44=!!v44.extra||(!p&&v44.act>1)||(!x.phases&&v44.options.length&&v44.index!==0)
-  const web=!p?x.webStages?.[v44.label]:null
-  const groups=web?.groups||(other44?[]:p?.groups||x.skills)
+  const web=!p?x.webStages?.[v44.label]:null,webRef133=!!web?.unassigned
+  const summaryOnly133=!p&&!web&&!x.indexOnly133
+  const other44=!p&&!web||webRef133
+  const groups=x.indexOnly133?[]:(p?.groups||web?.groups||[])
+  const overviewGroups133=!x.indexOnly133&&!groups.some(g=>g[0])?(x.skills||[]).filter(g=>g[0]):[]
+  const slots=p?.details||(!webRef133?web?.gear:null)||{};
+  const nodeIds=p?new Set([...p.nodes||[],...Object.values(p.weaponNodes||{}).flat()].filter(n=>nodeBy.has(+n))):new Set();
+  body.workflow133={kind:x.indexOnly133?'index':p?'export':webRef133?'webref':web?'web':'summary',rawLabel:web?.name||p?.name||v44.label||'',index:v44.index,webKey:v44.extra?view44.get(x.url):null,step:p?.step?.name,set:p?.set?.name,tree:p?.tree?.name,branch:p?.branch||x.branch,gearCount:Object.values(slots).filter(v=>Array.isArray(v)?v.some(Boolean):Boolean(v)).length,gemCount:webRef133?0:groups.filter(g=>g[0]).length,referenceGemRefs:webRef133?groups.filter(g=>g[0]).length:0,summaryOnly:summaryOnly133,summaryGemRefs:overviewGroups133.length,nodeCount:nodeIds.size,missing:p?.missing||0,suggestion:v44.suggestion,publicShare:!!(p&&x.sourceImport133?.kind==='public-planner-share'),publicNative:!!(p&&x.sourceImport133?.kind==='public-native-build'),mobaNative143:!!(p&&x.sourceImport133?.kind==='public-moba-planner-file'),sourceWarning:p?.sourceWarning,sourceLevelRange:p?.sourceLevelRange,sourceCounts:p?.sourceCounts,sourceVariantId:p?.sourceVariantId,sourceMissing:p?.sourceMissing};
+  if(x.indexOnly133){
+   const note=box('warning35 indexSource133',el('strong',t('Chỉ có thông tin bài gốc','Source listing only')),lang('Đã xác minh tiêu đề, lớp và nguồn. Chưa nhập build, ngọc hỗ trợ, trang bị hoặc ID passive. Các kỹ năng dưới đây chỉ được nhắc trong nguồn.','Title, class and source checked. No imported build, supports, gear or passive IDs. Skills below are references only.'));
+   const refs=box('combo88');
+   for(const g of x.skills||[])if(g[0])refs.append(box('chip88',icon(g[0]),el('span',g[0])));
+   if(refs.childElementCount)note.append(refs);note.append(link(x.url,t('Đọc bài gốc trên ','Read on ')+providerName133(x)));body.append(note)
+  }
+  if(summaryOnly133)body.append(box('warning35 missingStage138',el('strong',t('Chưa có cấu hình xác minh cho mốc này','No verified setup for this stage')),lang('Đây là nhãn giai đoạn được ghi từ bài gốc. Ngọc giới thiệu chung không phải cấu hình của mốc đang chọn; không tự điền trang bị, cấp hoặc điểm passive.','This is a stage label from the guide. Overview gems are not the selected variant; gear, level and passive points are not inferred.'),link(x.url,t('Kiểm tra bài gốc','Check the original guide'))));
+  if(webRef133)body.append(box('warning35 missingStage138',el('strong',t('Bảng ngọc tham khảo · chưa gắn mốc','Source gem reference · stage unassigned')),lang('Nhóm ngọc trong bảng này đã được lưu, nhưng chưa khớp với mốc tác giả. Không tự nhập trang bị hoặc điểm passive từ bảng khác.','The gem table was saved but not matched to an author variant. No equipment or passive allocation is borrowed from another table.')));
   if(web){
    body.append(link(web.url,phaseName(web.name)),el('small',t('Đã đối chiếu nhóm ngọc với bài gốc. Chưa có ID điểm passive.','Gem links checked against the guide. Passive IDs unavailable.')))
    if(web.capacity)body.append(el('p',t('Sức chứa ngọc hỗ trợ','Support gem capacity')+' · '+web.capacity))
   }
-  const facts=p||other44?null:x.facts
+  const facts=summaryOnly133?x.facts:null
   if(groups.length||p){
-   const importBtn=btn(web?t('Nhập các mốc đã xác minh','Import verified stages'):p?t('Mở các mốc trong Build của tôi','Open stages in My build'):t('Mở bản nháp kỹ năng','Open skill draft'),()=>draft(x,web?{web}:null),'primary')
-   body.append(importBtn,el('p',web?t('Nhập ngọc và trang bị từng mốc, chưa có điểm cây.','Imports gems and gear by stage without passive allocations.'):p?t('Nhập cây, đồ và ngọc từ tệp.','Imports exported tree, gear and gems.'):t('Chỉ điền lớp, chuyên chức và ngọc đang hiển thị. Không tự thêm đồ hoặc điểm passive.','Imports the displayed class, ascendancy and gems only. No guessed gear or passives.'),'sub'))
+   const importBtn=btn(webRef133?t('Mở bản nháp ngọc tham khảo','Open gem reference draft'):web?t('Nhập các mốc ngọc đã xác minh','Import verified gem stages'):t('Mở các mốc trong Build của tôi','Open stages in My build'),()=>draft(x,web?{web}:null),'primary')
+   body.append(importBtn,el('p',webRef133?t('Chỉ đưa bảng ngọc tham khảo này vào một bản nháp, không gán mốc hoặc sao chép đồ và cây khác.','Drafts this gem reference only, without assigning an author stage or copying gear or tree.'):web?t('Chỉ nhập các bảng đã khớp mốc; có trang bị nếu nguồn ghi, chưa có điểm cây.','Imports matched stage data, with equipment only where recorded; no passive allocation.'):t('Nhập các dữ kiện thật có trong từng mốc của tệp; phần thiếu vẫn trống.','Imports only data actually present in each exported stage; missing fields remain empty.'),'sub'))
    if(p&&!x.planner&&p.level===1&&!/^lvl\s*1\b/i.test(p.name))body.append(el('small',t('Tệp chưa ghi cấp nhân vật. Khi nhập, hãy đổi cấp 1 mặc định theo nhân vật của bạn.','Level not provided. After import, change the level 1 default to match your character.')))
    if(x.planner&&x.phases.some(a=>a.steps.length>1)){
     const total=x.phases.reduce((n,a)=>n+a.steps.length,0)
@@ -3050,15 +3099,17 @@
    for(const [,name] of variantRefs128(x))list.append(append(el('li'),lang(phaseVi38(name),name)))
    details.append(list);body.append(details)
   }
-  rotation86(body,x,p,web,groups,v44)
+  if(!x.indexOnly133)rotation86(body,x,p,web,groups,{...v44,unverified:summaryOnly133||webRef133})
   const startGems75=body.childElementCount
-  body.append(el('h3',t('Kỹ năng và ngọc gắn kèm','Skills and linked gems')+' · '+groups.length))
-  if(other44&&!web)body.append(el('p',t('Chưa có bảng ngọc riêng cho '+phaseVi38(v44.label)+'.','No saved gem setup for '+v44.label+'.')))
+  body.append(el('h3',(webRef133?t('Bảng ngọc tham khảo · chưa gắn mốc','Gem reference · stage unassigned'):t('Kỹ năng và ngọc gắn kèm của mốc','Skills and linked gems for this stage'))+' · '+groups.length))
+  if(!groups.length)body.append(el('p',t('Chưa có nhóm ngọc được xác minh cho mốc đang xem.','No verified gem groups for the selected stage.')))
   if(p&&!groups.length)reference122(body,x,p)
-  if(other44&&!web&&x.skills.length){
-   const ref=el('details',null,'variants38')
-   ref.append(el('summary',x.url.endsWith('/lenek-flaming-warrior')?t('So sánh với ngọc Hồi 1','Compare with Act 1 gems'):t('Xem bảng ngọc đã lưu riêng','View separately saved gems')))
-   for(const g of x.skills)ref.append(gemLine(g))
+  if(overviewGroups133.length){
+   const ref=el('details',null,'variants38 overviewGems138');ref.open=true
+   ref.append(el('summary',t('Ngọc tổng quan của build · Chưa xác minh theo mốc','Guide-level overview gems · Stage unverified')+' · '+overviewGroups133.length),
+    lang('Các nhóm tham khảo này thuộc phần giới thiệu chung. Không phải nhóm ngọc, cấp, bộ vũ khí hay cấu hình của mốc đang chọn. Không tính vào dữ liệu/giá mốc.','These references belong to the guide overview. They do not establish the selected stage’s gems, levels, weapon sets or setup, and are excluded from stage counts and prices.'))
+   for(const g of overviewGroups133)ref.append(gemLine(g))
+   ref.append(btn(t('Mở bản nháp ngọc tổng quan (không theo mốc)','Open overview gem draft (no stage)'),()=>draft(x,{overview:true}),'overviewDraft138'),el('small',t('Bản nháp độc lập chỉ chứa ngọc; trang bị, điểm passive và cấp thật chưa xác minh.','Independent gem-only draft; gear, passive points and actual character level are unverified.')))
    body.append(ref)
   }
   if(groups.some(g=>g.length>1)){
@@ -3072,16 +3123,22 @@
    toggle.setAttribute('aria-expanded','false')
    body.append(toggle,el('p',t('Hiệu ứng tham khảo theo dữ liệu Path of Building. Bản cũ có thể khác.','Effects reference Path of Building data. Older patches may differ.'),'sub'))
   }
-  groups.forEach((g,i)=>body.append(gemLine(g,web?.levels[i]??p?.levels?.[i]?.[0],p?.levels?.[i],p?.quality?.[i],web?.weapons?.[i],p?.ranges?.[i])))
+  groups.forEach((g,i)=>body.append(gemLine(g,web?.levels[i]??p?.levels?.[i]?.[0],p?.levels?.[i],p?.quality?.[i],web?.weapons?.[i]??p?.weapons?.[i],p?.ranges?.[i])))
   const gems75=[...body.children].slice(startGems75)
   const gear75=body.childElementCount
   body.append(el('h3',t('Trang bị','Equipment')+(x.planner?' · '+phaseName(p.set.name||p.name):'')))
-  if(!web)author120(body,x,p)
-  const bases43=web?gear46(body,web):equipment43(body,other44?{...x,gear:[],facts:null}:x,p,groups)
-
-  if(v44.suggestion&&other44)for(const base of ['Wooden Club','Felled Greatclub']){
-   bases43.push(base)
-   const item=box('equip43',el('b',t('Ví dụ loại chùy','Example mace type')+' · '+base));gearPic43(item,base);body.append(item)
+  if(p&&Object.keys(p.gear||{}).some(k=>EXTRA_GEAR146.includes(canonicalGearSlot146(k))))body.append(box('warning35 sourceConditional146',el('strong',t('Ô trang bị có điều kiện của bản xuất','Conditional equipment slots in the export')),lang('Giữ nguyên nhẫn thứ 3 hoặc Charm 4–6 khi bản xuất ghi. Nhẫn 3 cần Unfurled Finger của Ritualist. Bản 1.0 cho tối đa 6 Charm; số ô thực tùy trang bị, rune và passive. Không mặc định mọi ô trong bản kế hoạch đều đeo hợp lệ.','Preserves recorded Ring 3 or Charms 4–6. Ring 3 requires Ritualist’s Unfurled Finger. Patch 1.0 permits up to six charms, but actual capacity depends on gear, runes and passives. A planner export is not proof of legal equipment.'),link('https://pathofexile2.com/community/post/683/comment/1569','GGG · 1.0')))
+  if(p&&x.sourceImport133?.kind==='public-moba-planner-file')body.append(lang('Tên đồ/phôi và các dòng số thực sự có ghi trong tệp nguồn là mục tiêu của bản hướng dẫn; không phải roll được bảo đảm trên nhân vật của bạn. Ô và chỉ số thiếu vẫn không xác minh.','Item/base names and recorded numerical source stats are guide targets, not guaranteed rolls on your character. Missing slots and stats remain unverified.'))
+  if(p)author120(body,x,p)
+  const bases43=p?equipment43(body,x,p,groups):web&&!webRef133?gear46(body,web):[]
+  const generalGear138=el('details',null,'guideGearRef138')
+  if(!p&&(!web||webRef133)){
+   body.append(el('p',t('Chưa có trang bị theo từng ô đã xác minh cho mốc này. Không lấy trang bị từ mốc khác.','No verified equipment by slot for this stage. No equipment is borrowed from other variants.')))
+   if(!x.indexOnly133&&(x.gear?.length||facts?.slots?.length)){
+    generalGear138.append(el('summary',t('Trang bị tác giả đề cập chung · không xác định mốc','Gear mentioned in the guide · stage unverified')))
+    for(const n of x.gear||[]){const item=box('equip43',el('b',n),el('small',t('Tham khảo chung, chưa có vị trí/mốc','Guide reference, slot/stage unverified')));gearPic43(item,n);generalGear138.append(item)}
+    body.append(generalGear138)
+   }
   }
   if(x.planner)body.append(itemGrid46(p))
   else if(p)gear56(body,p)
@@ -3104,7 +3161,7 @@
    body.append(notes)
   }
   if(p)loadout77(body,p)
-  prices49(body,x,p,web,groups,other44)
+  if(p||(web&&!webRef133))prices49(body,x,p,web,groups,other44);else body.append(el('h3',t('Giá trang bị và ngọc','Gear and gem prices')),el('p',t('Chưa có cấu hình đúng mốc để tính giá.','No verified stage loadout to price.')))
   const equipment75=body.children[gear75]
   body.append(...gems75)
   const passive75=el('h3',t('Cây passive','Passive tree'))
@@ -3139,19 +3196,26 @@
   }
   if(facts?.slots?.length){
    const viTerms={'wand':'Đũa phép','ring':'Nhẫn','rings':'Nhẫn','amulet':'Dây chuyền','belt':'Thắt lưng','boots':'Giày','gloves':'Găng','helmet':'Mũ','helm':'Mũ','body armour':'Giáp thân','chest':'Giáp thân','shield':'Khiên','quiver':'Bao tên','bow':'Cung','staff':'Trượng','weapon':'Vũ khí','focus':'Pháp khí','crossbow':'Nỏ','sceptre':'Quyền trượng','jewel':'Ngọc','jewels':'Ngọc','+levels':'+cấp','+level':'+cấp','spell damage':'sát thương phép','cast speed':'tốc độ thi triển','attack speed':'tốc độ đánh','critical hit chance for spells':'tỉ lệ chí mạng phép','critical hit chance':'tỉ lệ chí mạng','crit chance':'tỉ lệ chí mạng','crit damage':'sát thương chí mạng','maximum life':'máu tối đa','maximum mana':'năng lượng tối đa','life regeneration':'hồi máu','mana regeneration':'hồi năng lượng','energy shield':'khiên năng lượng','movement speed':'tốc độ di chuyển','elemental resistance':'kháng nguyên tố','elemental resistances':'kháng nguyên tố','chaos resistance':'kháng hỗn mang','resistances':'kháng','rarity':'độ hiếm','accuracy':'độ chính xác','evasion':'né tránh','armour':'giáp','physical damage':'sát thương vật lý','elemental damage':'sát thương nguyên tố','spirit':'tinh thần','strength':'sức mạnh','dexterity':'khéo léo','intelligence':'trí tuệ','mana':'năng lượng','life':'máu'}
-   const sheet=box('gearSheet30',el('h4',t('Chỉ số được đề cập theo vị trí','Stats mentioned by slot')))
+   const sheet=box('gearSheet30',el('h4',t('Chỉ số đề cập chung · không xác định mốc','Guide-wide stats · stage unverified')))
    for(const [slot,...stats] of facts.slots)sheet.append(lang(viTerms[slot]+' — '+stats.map(k=>viTerms[k]||k).join(', '),slot+' — '+stats.join(', ')))
-   body.querySelector('.price49').previousElementSibling.before(sheet)
+   if(generalGear138.isConnected||body.contains(generalGear138))generalGear138.append(sheet)
   }
-  if(facts?.treeTags?.length)body.append(el('p',t('Đề cập trong phần cây passive','Mentioned in the passive section')+' · '+facts.treeTags.join(' · ')))
+  if(facts?.treeTags?.length)body.append(el('p',t('Tác giả đề cập chung · Không phải điểm passive của mốc','Guide mentions · Not the allocation for this stage')+' · '+facts.treeTags.join(' · ')))
   if(x.planner)body.append(el('p',phaseName(p.tree.name||p.name)+' · '+t('Điểm chung','Shared nodes')+' '+p.nodes.length+' · '+Object.entries(p.weaponNodes).filter(([,v])=>v.length).map(([k,v])=>'W'+k+' '+v.length).join(' · '),'treeLabel47'))
-  tree44(body,x,p,v44)
-  if(p||v44.suggestion){
-   const open=btn(p?t('Điền cây và ngọc từ tệp','Load tree and gems from export'):t('Mở cây mẫu Atlas · Hồi '+v44.act,'Open Atlas example · Act '+v44.act),()=>draft(x,v44),'primary fill45')
-   body.append(open,el('p',t('Mở bản nháp riêng. Chỉ ghi vào thư viện khi bạn lưu.','Opens a separate draft. Save to keep it in your library.'),'sub'))
-   if(v44.suggestion&&v44.act>1)body.append(el('small',t('Mốc này chưa có ngọc xác minh. Chọn Hồi 1 trong bản nháp để xem nhóm ngọc đã lưu.','This stage has no verified gems. Select Act 1 in the draft to see saved links.')))
+  if(nodeIds.size)tree44(body,x,p,v44)
+  else{
+   body.append(el('p',t('Chưa có ID điểm passive được xác minh ở mốc này. Không hiển thị một cây trống như cây của tác giả.','No verified passive node IDs for this stage. A blank class tree is not presented as the author’s allocation.')))
+   if(v44.suggestion){
+    const sample=el('details',null,'sampleTree138');sample.append(el('summary',t('Xem riêng cây mẫu của Atlas (không phải cây tác giả)','View Atlas sample tree (not the author allocation)')),lang('Cây minh họa độc lập; không có ngọc hoặc trang bị của tác giả.','Independent example tree; no author gems or equipment.'))
+    sample.addEventListener('toggle',()=>{if(sample.open&&!sample.querySelector('canvas'))tree44(sample,x,null,v44)});body.append(sample)
+   }
   }
-  extra43(body,web?{...x,url:web.url}:x,p,bases43)
+  if(p||v44.suggestion){
+   const open=btn(p?t('Mở bản nháp từ dữ liệu có trong tệp','Open draft from recorded export data'):t('Mở cây mẫu Atlas · Hồi '+v44.act,'Open Atlas example · Act '+v44.act),()=>draft(x,v44),'primary fill45')
+   body.append(open,el('p',t('Mở bản nháp riêng. Chỉ ghi vào thư viện khi bạn lưu.','Opens a separate draft. Save to keep it in your library.'),'sub'))
+   if(v44.suggestion)body.append(el('small',t('Đây là cây mẫu Atlas, không tự gắn ngọc hoặc đồ của tác giả vào bất kỳ hồi nào.','This is an Atlas sample, with no author gems or gear assigned to any act.')))
+  }
+  if(p)extra43(body,x,p,bases43)
   if(feed.archives?.[x.url])body.append(archived37(x))
   if((!p||v44.act)&&(!v44.options.length||v44.act||x.phases)&&x.quests36?.length&&feed.questData36){
    const quests=v44.act?x.quests36.filter(id=>feed.questData36.rows[id][0]==='Act '+v44.act):x.quests36
@@ -3162,6 +3226,226 @@
  const byId=id=>root.querySelector('#'+id)
  let libraryView
  const trail32=[]
+ // A reader-first workflow: original UI, existing source data and actions only.
+ const trackKey133='atlas-build-reader-tracks-v1';
+ function trackRead133(){
+  try{const v=JSON.parse(localStorage.getItem(trackKey133));return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}
+ }
+ function trackWrite133(v){
+  try{localStorage.setItem(trackKey133,JSON.stringify(v));libraryView=null;return true}catch{return false}
+ }
+ function trackChoice133(x,meta){
+  const label=meta.rawLabel||'';
+  return {kind:meta.kind,rawLabel:label,stageIndex:meta.index,webKey:meta.webKey||null,step:meta.step||null,set:meta.set||null,tree:meta.tree||null}
+ }
+ function trackingStage133(x,meta){
+  return JSON.stringify([meta.kind,meta.rawLabel||String(meta.index??''),meta.webKey||'',meta.step||'',meta.set||'',meta.tree||''])
+ }
+ function applyTrackedChoice133(x,c){
+  if(!c||typeof c!=='object')return;
+  if(c.webKey&&Object.hasOwn(x.webStages||{},c.webKey)){
+   if(x.phases){selectedPhase.set(x.url,-1);view44.set(x.url,c.webKey)}
+   else{const i=x.variants?.indexOf(c.rawLabel);view44.set(x.url,i>=0?i:c.webKey)}
+   return
+  }
+  if(x.phases){
+   const found=x.phases.findIndex(p=>p.name===c.rawLabel);
+   if(found>=0){
+    selectedPhase.set(x.url,found);view44.delete(x.url);
+    if(x.planner){
+     const st={},p=x.phases[found];
+     for(const [field,old] of [['steps',c.step],['sets',c.set],['trees',c.tree]]){
+      const j=p[field].findIndex(v=>v.name===old);if(j>=0)st[field]=j;
+     }
+     selections46.set(x.url+'#'+found,st)
+    }
+   }else if(c.stageIndex===-1){
+    selectedPhase.set(x.url,-1);view44.delete(x.url)
+   }else if(typeof c.stageIndex==='string'&&((c.stageIndex.startsWith('act:')&&x.variants?.includes(c.stageIndex.slice(4)))||(c.stageIndex.startsWith('listed:')&&x.variants?.includes(c.stageIndex.slice(7))))){
+    selectedPhase.set(x.url,c.stageIndex);view44.delete(x.url)
+   }
+  }else{
+   if(c.stageIndex===-1)view44.set(x.url,-1);else{const i=x.variants?.indexOf(c.rawLabel);if(i>=0)view44.set(x.url,i)}
+  }
+ }
+ function trackedPanel133(all){
+  const saved=trackRead133();
+  const rows=all.filter(x=>saved[x.url]?.choice).sort((a,b)=>(saved[b.url]?.updated||0)-(saved[a.url]?.updated||0));
+  if(!rows.length)return null;
+  const panel=box('trackedPanel133 panel',el('h3',t('Build đang theo dõi','Tracked builds')+' · '+rows.length),el('small',t('Mở lại mốc đã xem; chỉ lưu trên trình duyệt này.','Resume the last viewed variant; saved in this browser only.')));
+  const strip=box('trackedList133');
+  for(const x of rows){
+   const r=saved[x.url],choice=r.choice;
+   const open=btn('',()=>{trail32.length=0;libraryView={revision:feed.revision,locale:AtlasI18n.language,nodes:[...root.childNodes]};backY=scrollY;applyTrackedChoice133(x,choice);opened=x.url;paintDetails();window.scrollTo(0,0)},'trackedBuild133');
+   open.dataset.trackedGuide=x.url;
+   const stageName=choice.rawLabel?phaseName(choice.rawLabel):t('Bảng đang xem','Current setup');
+   open.append(el('b',t(x.vi||x.title,x.title)),el('small',x.class+' · '+stageName),el('span',t('Tiếp tục →','Resume →')));
+   strip.append(open)
+  }
+  panel.append(strip);return panel
+ }
+ function readerTracking133(x,meta,quick){
+  const stageKey=trackingStage133(x,meta),wrap=box('trackWrap133'),button=btn('',toggle,'trackToggle133');
+  const tasks=box('trackTasks133'),s=el('small','','trackMsg133');s.setAttribute('role','status');
+  function rememberCurrent(){
+   const all=trackRead133(),r=all[x.url];
+   if(r){all[x.url]={...r,choice:trackChoice133(x,meta),updated:Date.now()};trackWrite133(all)}
+  }
+  function toggle(){
+   const all=trackRead133();
+   if(all[x.url])delete all[x.url];
+   else all[x.url]={choice:trackChoice133(x,meta),updated:Date.now(),checked:{}};
+   if(!trackWrite133(all)){s.textContent=t('Trình duyệt không cho lưu dữ liệu theo dõi.','Browser storage is unavailable.');return}
+   render()
+  }
+  function render(){
+   const r=trackRead133()[x.url];
+   button.textContent=r?t('★ Đang theo dõi build','★ Tracking build'):t('☆ Theo dõi build','☆ Track build');
+   button.setAttribute('aria-pressed',String(!!r));tasks.replaceChildren();
+   if(!r){tasks.hidden=true;return}
+   tasks.hidden=false;
+   const active=Array.isArray(r.checked?.[stageKey])?r.checked[stageKey]:[];
+   const available=quick.filter(row=>row.count>0);
+   const progress=el('strong',active.filter(k=>available.some(o=>o.key===k)).length+' / '+available.length);
+   progress.setAttribute('aria-live','polite');
+   tasks.append(box('trackProgress133',el('b',t('Checklist mốc hiện tại','Current variant checklist')),progress));
+   for(const q of quick){
+    const label=el('label',null,'trackTask133'),input=el('input');
+    input.type='checkbox';input.disabled=q.count===0;input.checked=q.count>0&&active.includes(q.key);
+    input.onchange=()=>{
+     const all=trackRead133(),r=all[x.url];if(!r)return;
+     const rows=new Set(Array.isArray(r.checked?.[stageKey])?r.checked[stageKey]:[]);
+     if(input.checked)rows.add(q.key);else rows.delete(q.key);
+     all[x.url]={...r,checked:{...r.checked,[stageKey]:[...rows]},updated:Date.now(),choice:trackChoice133(x,meta)};
+     if(!trackWrite133(all)){s.textContent=t('Không lưu được.','Could not save.');return}
+     progress.textContent=available.filter(o=>rows.has(o.key)).length+' / '+available.length;
+    };
+    label.append(input,document.createTextNode(q.name+(q.count===0?' · '+t('Thiếu dữ liệu','Data missing'):'')));tasks.append(label)
+   }
+   tasks.append(el('small',t('Đánh dấu đã xem hoặc chuẩn bị trong game. Không kiểm tra tài khoản game, không tự sửa Build của tôi.','Mark what you have reviewed or prepared in-game. Not synced to the game and does not edit My build.')));
+  }
+  rememberCurrent();render();wrap.append(button,tasks,s);return wrap
+ }
+ function buildReader133(article,x,layout,reader,jumps){
+  const meta=article.workflow133||{},top=box('readerQuick133'),rail=box('readerNav133'),stageLine=box('readerStage133'),stageSelect=el('select');
+  const hero=article.querySelector(':scope > .hero75')||article;
+  const overview=article.querySelector(':scope > .rotation86')?.previousElementSibling;
+  const end=article.querySelector(':scope > .atlas115');
+  const quest=article.querySelector(':scope > .quest36');
+  const sections=[['overview',t('Tổng quan','Overview'),hero],['gameplay',t('Cách chơi','Gameplay'),overview],['gear',t('Trang bị','Equipment'),article.querySelector('[data-section75=gear]')],['gems',t('Kỹ năng','Skills'),article.querySelector('[data-section75=gems]')],['passive',t('Cây passive','Passive tree'),article.querySelector('[data-section75=passive]')],['quests',t('Nhiệm vụ','Quests'),quest],['endgame',t('Endgame','Endgame'),end]].filter(row=>row[2]);
+  function jump(key){
+   const target=sections.find(row=>row[0]===key)?.[2];
+   if(!target)return;
+   const y=target.getBoundingClientRect().top+scrollY-top.getBoundingClientRect().height-12;
+   window.scrollTo({top:Math.max(0,y),behavior:'auto'});
+  }
+  const navButtons=sections.map(([key,name])=>{
+   const b=btn(name,()=>jump(key));
+   b.dataset.readerSection=key;b.setAttribute('aria-label',name);rail.append(b);return b
+  });
+  const currentSection=()=>{
+   const threshold=top.getBoundingClientRect().bottom+24;
+   return sections.filter(row=>row[2].getBoundingClientRect().top<=threshold).at(-1)?.[0]||'overview'
+  };
+  const refresh=()=>{
+   if(!top.isConnected)return;
+   const key=currentSection();
+   for(const b of navButtons)b.setAttribute('aria-current',b.dataset.readerSection===key?'location':'false');
+  };
+  const options=[];
+
+  for(const [selector,key,title] of [['button[data-stage]','stage',t('Mốc build','Build variants')],['button[data-web-stage]','webStage',t('Bảng ngọc gốc · chỉ ngọc','Source setups · gems')]]){
+   const found=[...jumps.querySelectorAll(selector)];
+   if(!found.length)continue;
+   const group=el('optgroup');group.label=title;
+   for(const b of found){
+    const value=key+':'+b.dataset[key],opt=el('option',b.textContent);
+    opt.value=value;options.push({value,button:b,group:key});group.append(opt)
+   }
+   stageSelect.append(group);
+  }
+  const selected=options.find(v=>v.group==='webStage'&&v.button.getAttribute('aria-pressed')==='true')||options.find(v=>v.button.getAttribute('aria-pressed')==='true');
+  const sourceActive=meta.rawLabel?phaseName(meta.rawLabel):t('Bảng lưu chung','Saved setup');
+  if(!selected&&options.length){
+   const opt=el('option',sourceActive);opt.value='';opt.disabled=true;stageSelect.prepend(opt);stageSelect.value=''
+  }else if(selected)stageSelect.value=selected.value;
+  const label=el('label',null,'readerStageLabel133');label.append(el('small',t('Giai đoạn / biến thể','Stage / variant')));
+  function switchStage(value){
+   const oldKey=currentSection(),v=options.find(o=>o.value===value);
+   if(!v)return;
+   v.button.click();
+   requestAnimationFrame(()=>{
+    const newTop=root.querySelector('.readerQuick133');
+    newTop?.workflowJump133?.(oldKey);newTop?.querySelector('select')?.focus({preventScroll:true});
+   })
+  }
+  if(options.length){
+   stageSelect.setAttribute('aria-label',t('Chọn mốc dùng chung','Select shared build stage'));
+   stageSelect.onchange=()=>switchStage(stageSelect.value);
+   label.append(stageSelect);
+   const siblings=selected?options.filter(v=>v.group===selected.group):[];
+   const j=siblings.indexOf(selected);
+   const prev=btn('‹',()=>switchStage(siblings[j-1]?.value)),next=btn('›',()=>switchStage(siblings[j+1]?.value));
+   prev.title=prev.getAttribute('aria-label')||t('Mốc trước','Previous stage');prev.setAttribute('aria-label',prev.title);
+   next.title=t('Mốc tiếp','Next stage');next.setAttribute('aria-label',next.title);
+   prev.disabled=j<=0;next.disabled=j<0||j>=siblings.length-1;
+   stageLine.append(prev,label,next)
+  }else{label.append(el('b',sourceActive));stageLine.append(label)}
+  const focus=btn('',()=>{
+   layout.classList.toggle('readerFocus133');if(layout.classList.contains('readerFocus133')){layout.classList.remove('readerTocOpen133');top.querySelector('.readerTocBtn133')?.setAttribute('aria-expanded','false')}syncFocus();
+   try{localStorage.setItem('atlas-reader-focus133',String(layout.classList.contains('readerFocus133')))}catch{}
+  },'readerFocusBtn133');
+  function syncFocus(){
+   const on=layout.classList.contains('readerFocus133');focus.textContent=on?t('Thoát tập trung','Exit focus'):t('Tập trung','Focus mode');focus.setAttribute('aria-pressed',String(on))
+  }
+  try{layout.classList.toggle('readerFocus133',localStorage.getItem('atlas-reader-focus133')==='true')}catch{}
+  syncFocus();
+  const back=btn(t('← Thư viện','← Library'),()=>jumps.querySelector('[data-back88]')?.click(),'readerBack133');
+  const menu=btn('☰',()=>{
+   const show=layout.classList.toggle('readerTocOpen133');menu.setAttribute('aria-expanded',String(show));
+   if(show){layout.classList.remove('readerFocus133');syncFocus();try{localStorage.setItem('atlas-reader-focus133','false')}catch{};requestAnimationFrame(()=>jumps.scrollIntoView({block:'start'}))}
+   else requestAnimationFrame(()=>top.scrollIntoView({block:'start'}))
+  },'readerTocBtn133');
+  menu.title=t('Mở hoặc đóng mục lục đầy đủ','Show or hide full table of contents');menu.setAttribute('aria-label',menu.title);menu.setAttribute('aria-expanded','false');
+  const closeToc=btn(t('Ẩn mục lục ×','Hide contents ×'),()=>menu.click(),'readerTocClose133');jumps.prepend(closeToc);
+  const modeRow=box('readerMode133',back,menu,el('span',x.class+' · '+(meta.branch||x.branch||'—'),'readerClass133'),focus);
+  top.append(modeRow,stageLine,rail);top.workflowJump133=jump;reader.prepend(top);
+  const quick=[
+   {key:'gear',name:t('Trang bị','Equipment'),count:meta.gearCount||0,unit:t('ô có dữ liệu','known slots')},
+   {key:'gems',name:t('Kỹ năng','Skills'),count:meta.gemCount||0,unit:t('nhóm ngọc','gem groups')},
+   {key:'passive',name:t('Cây passive','Passive tree'),count:meta.nodeCount||0,unit:t('nút từ bản xuất','exported nodes')}
+  ];
+  const cards=box('readerCoverage133');
+  for(const v of quick){
+   const card=btn('',()=>jump(v.key),'coverageCard133');
+   card.dataset.readerCoverage=v.key;card.dataset.count=String(v.count);
+   card.append(el('b',v.name),el('strong',v.count>0?v.count+' '+v.unit:t('Chưa có','Missing')),el('small',v.count>0?t('Xem đúng mốc đã chọn','View selected variant'):v.key==='passive'&&meta.suggestion?t('Chỉ cây mẫu Atlas','Atlas example only'):t('Nguồn chưa có dữ liệu riêng ở mốc này','No saved source data for this variant')));
+   cards.append(card)
+  }
+  const data=box('readerData133',el('b',meta.kind==='webref'?t('Bảng ngọc tham khảo · chưa gắn mốc','Gem reference · stage unassigned'):t('Dữ liệu của mốc đang xem','Data for the selected variant')),el('small',meta.kind==='export'?t('Từ bản xuất đúng mốc; không đảm bảo đủ mọi ô.','From the selected export; not a completeness guarantee.'):meta.kind==='web'?t('Bảng gốc đã khớp mốc; không lấy cây từ mốc khác.','Saved setup matched to this stage; no borrowed allocation.'):meta.kind==='webref'?t('Đã lưu bảng tham khảo nhưng không có dữ liệu xác minh theo mốc.','Saved gem reference but no stage-specific allocation.'):t('Chỉ mục/tóm tắt đã lưu; chưa xác minh cấu hình mốc này.','Listing or overview only; no verified setup for this stage.'),'readerSource133'),cards);
+  if(meta.summaryOnly)data.append(el('small',meta.summaryGemRefs?t('Có '+meta.summaryGemRefs+' nhóm ngọc tổng quan của build, chưa xác minh theo mốc. Trang bị và cây passive cũng chưa có dữ liệu mốc.','There are '+meta.summaryGemRefs+' guide-level overview gem groups, not verified by stage. Equipment and passive allocations for this stage are also missing.'):t('Không có dữ liệu trang bị, ngọc hoặc passive riêng cho mốc đang chọn.','No stage-specific equipment, gems or passive allocations are saved.'),'readerMissing133'));
+  else if(meta.summaryGemRefs)data.append(el('small',t('Mốc này chưa có ngọc xác minh. '+meta.summaryGemRefs+' nhóm ngọc tổng quan được hiển thị riêng bên dưới, không gộp vào mốc.','No verified gems for this stage. '+meta.summaryGemRefs+' overview groups are shown separately below and are excluded from this stage.'),'readerMissing133'));
+  if(meta.referenceGemRefs)data.append(el('small',t(meta.referenceGemRefs+' nhóm ngọc trong bảng tham khảo chưa gắn với một mốc.','The '+meta.referenceGemRefs+' gem groups belong to an unassigned reference table.'),'readerMissing133'));
+  if(meta.publicShare)data.append(el('small',t('Từ chia sẻ planner công khai: giữ đúng phôi/vị trí trang bị, cấp ngọc chính và tên ngọc hỗ trợ đã ghi; chưa có dòng trang bị, roll, cấp/chất lượng hỗ trợ nếu nguồn không cung cấp.','From a public planner share: known gear bases/slots, active gem levels and support names only; no assumed item modifiers, rolls, support levels or quality.'),'readerSourceLimits135'));
+  if(meta.mobaNative143){
+   const info=box('mobaNative143',lang('Bản xuất planner Mobalytics đúng biến thể: giữ tên đồ, các dòng số được ghi, ngọc chính/hỗ trợ và điểm nguồn. Các dòng trang bị là mục tiêu bản hướng dẫn; không bảo đảm roll hiện có hoặc điểm hợp lệ ở cấp nhân vật. Không tự bổ sung lựa chọn thuộc tính.','Exact Mobalytics planner variant: recorded item names, numerical stats, active/support links and source nodes. Item stats are guide targets, not guaranteed player rolls or level-legal allocations. Unrecorded attribute choices are not inferred.'));
+   if(meta.sourceVariantId){info.dataset.sourceVariantId=String(meta.sourceVariantId)}
+   if(Number.isInteger(meta.sourceCounts?.gearStatLines))info.append(el('small',t('Dòng chỉ số trang bị thực sự ghi trong nguồn: ','Numerical item stat lines recorded in source: ')+meta.sourceCounts.gearStatLines))
+   if(typeof meta.sourceWarning==='string'&&meta.sourceWarning){
+    const [lo,hi]=Array.isArray(meta.sourceLevelRange)?meta.sourceLevelRange:[null,null];
+    const vi=lo===1&&hi===22&&Number.isInteger(meta.sourceCounts?.uniqueAll)?'Lưu ý: bản xuất nguồn có '+meta.sourceCounts.uniqueAll+' ID điểm passive khác nhau dưới nhãn Lv1–22. Đây là bản kế hoạch; không chứng minh đủ điểm hợp lệ ở cấp 22.':lo===30&&hi==null?'Lưu ý: nhãn Lv30+ không cho biết cấp thực tế của nhân vật trong bản xuất.':'Cảnh báo từ bản xuất nguồn: '+meta.sourceWarning;
+    info.prepend(box('warning35 nativeLevelWarning143',lang(vi,meta.sourceWarning)))
+   }
+   data.append(info)
+  }
+  if(meta.publicNative)data.append(el('small',t('Bản xuất nhân vật cuối game của nguồn: giữ dữ kiện được ghi, không tự suy ra mốc leveling, roll hay lựa chọn không được xuất.','Native endgame snapshot: recorded facts only; no invented leveling stages, rolls or unexported choices.'),'readerSourceLimits135'));
+  if(meta.missing)data.append(el('small',t('Điểm không khớp trong bản xuất: ','Unmatched exported nodes: ')+meta.missing,'readerMissing133'));
+  const sourceHeader=[...article.children].slice(0,[...article.children].indexOf(hero)).filter(n=>['P','DETAILS'].includes(n.tagName));
+  hero.after(data,...sourceHeader,readerTracking133(x,meta,quick));
+  return {refresh,jump}
+ }
+
+
  function paintDetails(){
   const x=feed.items.find(r=>r.url===opened)
   if(!x)return
@@ -3227,11 +3511,13 @@
     if(i>=0&&key!==undefined){e.preventDefault();buttons[key]?.focus()}
    }
   }
+  layout.classList.add('readerEnhanced133');
+  const newReader=buildReader133(article,x,layout,reader,jumps);
   root.replaceChildren(layout)
   const refresh75=()=>{
    if(!reader.isConnected)return
    const i=Math.max(0,heads.findLastIndex(h=>h.getBoundingClientRect().top<innerHeight*.34))
-   buttons.forEach((b,j)=>b.setAttribute('aria-current',i===j?'location':'false'))
+   buttons.forEach((b,j)=>b.setAttribute('aria-current',i===j?'location':'false'));newReader.refresh()
   }
   if(root.watch75)root.watch75.disconnect()
   root.watch75=new IntersectionObserver(refresh75,{rootMargin:'0px 0px -66% 0px'})
@@ -3240,20 +3526,20 @@
  }
  function mapping116(video){
   const panel=box('mapping116',el('h4',t('Trước khi mở bản đồ','Before opening a map')))
-  panel.append(lang('Đặt Waystone vào Map Device, xem số lượt hồi sinh, ô Tablet và cảnh báo điểm Atlas bị vô hiệu. Chọn số dòng trên đá để tra các mốc tham khảo. Nếu khác, dùng số trong game.','Insert the Waystone in your Map Device. Check revives, Tablet slots and any disabled Atlas bonuses. Pick a modifier count below for reference. The in-game preview takes priority.'))
+  panel.append(lang('Đặt Waystone vào Map Device, xem số lượt hồi sinh, ô Tablet và cảnh báo điểm Atlas bị vô hiệu. Bảng bên dưới chỉ là mốc minh họa từ nguồn hướng dẫn, chưa xác minh đủ mọi số trên 1.0.1. Đừng dùng thay cho tooltip của chính viên đá.','Insert the Waystone in your Map Device. Check revives, Tablet slots and any disabled Atlas bonuses. The table below contains guide examples, not fully verified 1.0.1 counts. Do not substitute it for the actual stone preview.'))
   const choices=box('actions'),readout=box('risk116')
   readout.setAttribute('aria-live','polite')
   const limits=[[0,5,0],[2,4,1],[4,2,2],[5,1,2],[6,0,3]]
   for(const [mods,lives,slots] of limits){
    const b=btn(t(mods+' dòng',mods+' mods'),()=>{
     for(const child of choices.children)child.setAttribute('aria-pressed',String(child===b))
-    readout.replaceChildren(el('strong',t('Hồi sinh dự kiến','Expected revives')+' · '+lives),el('strong',t('Ô Tablet','Tablet slots')+' · '+slots))
+    readout.replaceChildren(el('strong',t('Hồi sinh (mốc tham khảo)','Revives (reference only)')+' · '+lives),el('strong',t('Ô Tablet (tham khảo)','Tablet slots (reference)')+' · '+slots))
     readout.append(lives===0?lang('Chết một lần là hết lượt theo bảng này. Đổi đá nếu đang làm nhiệm vụ quan trọng hoặc chưa quen trùm.','This setup allows no deaths. Switch stones for important quests or unfamiliar bosses.'):lives<3?lang('Ít lượt thử lại. Kiểm tra các dòng tăng sát thương, tốc độ quái và giảm hồi phục trước khi thêm Tablet.','Limited retries. Check enemy damage, speed and recovery penalties before adding a Tablet.'):lang('Phù hợp để học đường đi. Các bản đồ đặc biệt có thể giới hạn lượt riêng.','Useful for learning a route. Special maps may have separate restrictions.'))
    })
    b.dataset.mods=String(mods);choices.append(b)
   }
   choices.firstChild.click()
-  panel.append(choices,readout,el('small',t('Với đá 1 hoặc 3 dòng, xem trực tiếp trên Map Device. Bản đồ đặc biệt có thể ghi đè các mốc trên.','For 1 or 3 modifiers, check the Map Device directly. Special maps can override these benchmarks.')),link('https://mgn.gg/poe2/endgame','MGN · Atlas 1.0'))
+  panel.append(choices,readout,el('small',t('Đọc số lượt hồi sinh và ô Tablet thật trên Map Device với mọi viên đá, nhất là đá 1/3 dòng. Master và map đặc biệt có thể thay đổi điều kiện.','Read actual revivals and slots on the Map Device for every stone, including 1/3 modifiers. Masters and special maps may change the rules.')),link('https://mgn.gg/poe2/endgame','MGN · Atlas 1.0'))
   function note(vi,en,rows,sec){
    const d=el('details')
    d.append(el('summary',t(vi,en)))
@@ -3262,7 +3548,7 @@
   }
   note('Thiếu đá, săn mảnh hoặc chuẩn bị đánh trùm','Waystone shortage, fragments and bosses',[
    [t('Sắp hết đá','Low on stones'),'Giữ một viên dự phòng ở bậc bạn chạy ổn. Kiểm tra Doryani trước khi ghép ba viên cùng bậc ở Forgemaster’s Bench. Nếu chỉ còn ba viên, cân nhắc chạy từng viên để tìm thêm đá thay vì đổi lấy một lần thử duy nhất.','Keep a spare at a tier you can clear. Check Doryani before combining three equal tiers at the Forgemaster’s Bench. With only three left, running them separately gives you more attempts to rebuild your supply.'],
-   ['Crisis Fragment · Origin Cradle · Origin Spark','Khi săn mảnh, xem dòng tăng rơi Waystone trên chính viên đá. Theo video 1.0, không cộng dòng cùng tên trên Tablet vào cơ hội rơi mảnh. Trước khi đi, kiểm tra phần thưởng của nút trên Atlas.','For fragments, inspect Waystone drops on the stone itself. The 1.0 video excludes the equivalent Tablet bonus from fragment chances. Check the Atlas node reward before committing.'],
+   ['Crisis Fragment · Origin Cradle · Origin Spark','Khi săn mảnh, xem dòng tăng rơi Waystone trên chính viên đá. GGG 1.0 xác nhận không cộng dòng cùng tên trên Tablet vào cơ hội rơi mảnh. Trước khi đi, kiểm tra phần thưởng của nút trên Atlas.','For fragments, inspect Waystone drops on the stone itself. GGG 1.0 excludes the equivalent Tablet bonus from fragment chances. Check the Atlas node reward before committing.'],
    ['Burning Monolith → Origin Tower','Đánh Arbiter of Ash ở Burning Monolith trước. Với Arbiter of Divinity, kiểm tra nhiệm vụ ở Origin Tower sau khi hoàn thành hai Halls. Chọn đá ít dòng nguy hiểm và luyện kỹ năng né trên trùm thường trước.','Face the Arbiter of Ash at the Burning Monolith first. After both Halls, check the Origin Tower quest for the Arbiter of Divinity. Choose manageable modifiers and practice dodging on regular bosses.']
   ],185)
   note('Chọn cơ chế theo điểm mạnh của build','Match mechanics to your build',[
@@ -3353,146 +3639,287 @@
   abyss:['https://poe2db.tw/us/Abyss','PoE2DB · Abyss'],
   expedition:['https://poe2db.tw/us/Expedition','PoE2DB · Expedition'],
   breach:['https://poe2db.tw/us/Breach','PoE2DB · Breach'],
-  delirium:['https://poe2db.tw/us/Delirium','PoE2DB · Delirium']
+  delirium:['https://poe2db.tw/us/Delirium','PoE2DB · Delirium'],
+  keywords:["https://poe2db.tw/us/Keywords","PoE2DB · Revival availability"],
+  monolith:["https://poe2db.tw/us/The_Burning_Monolith","PoE2DB · Burning Monolith (level 74)"],
+  origin:["https://poe2db.tw/us/The_Origin_Tower","PoE2DB · Origin Tower (level 79)"],
+  keys:["https://poe2db.tw/us/Pinnacle_Keys","PoE2DB · Pinnacle Keys"],
+  core:["https://poe2db.tw/us/Origin_Core","PoE2DB · Origin Core"],
+  castles:["https://pathofexile2.com/news/13210","GGG · Faction castle data"],
+  hotfix:["https://pathofexile2.com/community/post/25208","GGG · 1.0.1 Hotfix 3"],
+  maji:["https://poe2db.tw/us/Legacy_of_the_Maji","PoE2DB · Legacy of the Maji"],
+  abyssal:["https://poe2db.tw/us/Abyssal_Power","PoE2DB · Abyssal Power"],
+  grandexp:["https://poe2db.tw/us/The_Grand_Expedition","PoE2DB · The Grand Expedition"],
+  keepers:["https://poe2db.tw/us/Keepers_of_the_Flame","PoE2DB · Keepers of the Flame"],
+  reflection:["https://poe2db.tw/us/Strange_Reflection","PoE2DB · Strange Reflection"],
+  simulacrum:["https://poe2db.tw/us/Simulacrum","PoE2DB · Simulacrum"],
+  fate:["https://poe2db.tw/us/Fate_of_the_Vaal","PoE2DB · Fate of the Vaal"],
+  patch0c:["https://pathofexile2.com/news/12865","GGG · 1.0.0c"],
+  hotfix5:["https://pathofexile2.com/community/post/26966","GGG · 1.0.1 Hotfix 5 (Temple)"],
+  hotfix6:["https://pathofexile2.com/community/post/33477","GGG · 1.0.1 Hotfix 6 (Ritual)"],
+  hotfix8:["https://pathofexile2.com/community/post/35082","GGG · 1.0.1 Hotfix 8 (Sevira)"],
+  extra:["https://poe2db.tw/us/Extra_Content","PoE2DB · Extra Content"],
+  azmeri:["https://poe2db.tw/us/Azmeri_Spirit","PoE2DB · Azmeri Spirit"],
+  circle:["https://poe2db.tw/us/Summoning_Circle","PoE2DB · Summoning Circle"],
+  corr:["https://poe2db.tw/us/Corrupted_Nexus","PoE2DB · Corrupted Nexus"],
+  citadel:["https://poe2db.tw/us/Citadel","PoE2DB · Citadel"],
+  city:["https://poe2db.tw/us/City","PoE2DB · City"],
+  factionevent:["https://pathofexile2.com/news/30150","GGG · Faction event 26/12/2026"]
  };
  const endgamePlans131=[
   {
    goal:['Mục tiêu: từ nhân vật vừa xong Act 6 đến Atlas đã mở, có đường đi và còn Waystone để chạy tiếp.','Goal: move from a completed Act 6 campaign to an open Atlas, with a route and spare Waystones.'],
    steps:[
-    ['a','Nhận nhiệm vụ đầu Endgame','Start the Endgame quest','Đến Ziggurat Refuge, nói chuyện với Doryani theo Legacy of the Precursors. Nhận và dùng vật phẩm thưởng nhiệm vụ (kể cả sách điểm nếu có); đừng đi vào Atlas khi nhật ký vẫn báo chưa nói chuyện với NPC.','Go to Ziggurat Refuge and speak to Doryani for Legacy of the Precursors. Claim and use your quest rewards, including any skill book; resolve pending NPC dialogue before entering the Atlas.'],
+    ["a","Nhận nhiệm vụ đầu Endgame","Start the Endgame quest","Mở World Map Act 6 và đến Ziggurat Refuge. Gặp Doryani để bắt đầu Legacy of the Precursors, nhận Book of Specialisation và kiểm tra Map Device. Dùng sách; nhận Waystone miễn phí từ Doryani trước khi vào map.","Travel to the Ziggurat Refuge from the Act 6 world map. Speak to Doryani for Legacy of the Precursors, receive and use the Book of Specialisation, inspect the Map Device and claim the free Waystone."],
     ['b','Chuẩn bị nhân vật','Prepare your character','Mở bảng Character. Ưu tiên kháng lửa, băng, sét tiến đến 75% (giới hạn mặc định), bổ sung máu hoặc Energy Shield, giày tốc chạy, bình hồi phục, Charm chống trạng thái và kỹ năng đánh boss. Kiểm tra kháng Chaos riêng.','Open the Character panel. Aim towards 75% fire, cold and lightning resistance (default cap), adequate life or Energy Shield, movement-speed boots, flasks, ailment charms and a way to kill bosses. Check chaos resistance separately.'],
     ['c','Mở map đầu tiên','Open the first map','Mở Map Device, chọn ô kề vị trí xuất phát có đường nối đang khả dụng. Đặt Waystone bậc thấp, đã nhận diện, đọc các dòng trên đá và số lượt hồi sinh, rồi kích hoạt. Vào cổng; đừng dùng hết đá dự phòng ngay lượt đầu.','Open the Map Device, select a reachable node connected to your starting location, insert an identified low-tier Waystone, check its modifiers and revival allowance, and activate. Enter the portal; keep a spare stone.'],
     ['d','Hoàn thành ô bản đồ','Complete a map node','Tìm boss và hạ nó; kiểm tra thông báo Map Complete hoặc mục tiêu riêng của bản đồ. Không cần giết hết mọi quái thường chỉ để nối đường. Quay lại Atlas, xác nhận đường sang ô kế tiếp đã mở.','Find the boss and defeat it; check the completion notice or the map-specific objective. You do not need to kill every ordinary monster simply to travel. Return to the Atlas and verify the next connection is open.'],
-    ['e','Mở Tháp và vùng sương mù','Reveal the fog with a Tower','Tìm Precursor Tower gần nhất, nối dần các ô đến tháp. Trong bản đồ tháp, hạ boss rồi tương tác Precursor Beacon ở cuối khu để mở vùng Atlas xung quanh. Quay lại tìm Ancient Gateway và các ô có dấu thưởng điểm.','Connect reachable maps towards a Precursor Tower. In its map, defeat the boss and activate the Precursor Beacon at the end to reveal the surrounding Atlas. Return to find the Ancient Gateway and marked reward nodes.'],
-    ['f','Đánh dấu hai nhánh song song','Mark the two parallel routes','Khi đủ an toàn, ghé Hilda ở trại hướng tây nam để mở nhánh Master (bước 7). Nếu đang ở league Conquerors, nhận việc với Varric ngay tại Refuge rồi đánh dấu The Last Bastion hướng đông (bước 5); hai nhánh này có thể làm trước khi đánh các Arbiter.','When safe, visit the camp southwest of the start for Hilda (step 7). In the Conquerors league, talk to Varric at the Refuge and mark The Last Bastion to the east (step 5); these branches can advance before the Arbiters.']
+    ["map-return","Báo cáo map đầu và nhận mục tiêu Tower","Report the first map and obtain the Tower objective","Khi đã hoàn thành map đầu, trở lại Ziggurat Refuge và nói chuyện với Doryani. Nếu không thấy Tower theo nhiệm vụ, kiểm tra đoạn hội thoại còn thiếu. Đây là bước riêng trước khi tìm Precursor Tower.","Once the first map is complete, return to the Refuge and talk to Doryani. If the Tower objective does not appear, check for unfinished dialogue. This precedes travelling to a Precursor Tower."],
+    ["e","Mở Tháp và vùng sương mù","Reveal the fog with a Tower","Sau map đầu, về gặp Doryani trước khi đi Precursor Tower được đánh dấu. Hoàn thành Tower, gặp Doryani theo nhật ký và bật Precursor Beacon. Từ vùng vừa mở, tìm Ancient Gateway; vị trí từng map và đường đi thuộc Atlas riêng của bạn.","After your first map, speak to Doryani before following the marked Precursor Tower. Complete the Tower, speak to Doryani as prompted, and activate the Precursor Beacon. Find the Ancient Gateway in the newly revealed area; exact connections depend on your own Atlas."],
+    ["f","Các nhánh song song (không bắt buộc)","Parallel branches (optional)","Ghé Hilda’s Campsite ở tây nam để mở Master, tìm Corrupted Nexus hoặc anomaly map. Nếu chơi Conquerors, gặp Varric tại Refuge rồi đánh dấu The Last Bastion ở phía đông. Có thể đi các nhánh này, farm hoặc làm cơ chế trước khi đánh Arbiter; không phải điều kiện mở Arbiter.","Visit Hilda’s Campsite southwest of the start, a Corrupted Nexus or an anomaly map to progress Masters. In Conquerors, meet Varric at the Refuge and mark the Last Bastion to the east. These branches and farming can advance before the Arbiters and are not prerequisites for them."]
    ],
    ready:['Đã hạ được boss map thường, mở đường đến Gateway hoặc Tower và giữ được đá cho lượt sau. Không cần đợi hoàn thiện toàn bộ trang bị.','You can defeat regular map bosses, have a route to a Gateway or Tower, and retain stones for the next run. Perfect gear is not required.'],
    traps:[['Thiếu sát thương hoặc bị chết liên tục: lùi bậc đá, chỉnh kháng/cơ chế hồi phục và thử lại trên map thường.','If damage or survival is poor, lower the tier, adjust resistances and recovery, and practise on ordinary maps.'],['Map chưa mở đường: xem mục tiêu còn thiếu; ở Tower, boss chết chưa đủ nếu Beacon chưa kích hoạt.','If the path stays closed, inspect unfinished objectives. At a Tower, boss death alone is not enough until the Beacon is activated.']],
-   refs:['ggg','maps','precursors']
+   refs:["ggg","maps","precursors","stones"]
   },
   {
    goal:['Mục tiêu: tăng bậc Waystone ổn định, không bị cạn đá; chỉ thêm độ khó khi phần thưởng đáng với rủi ro.','Goal: climb Waystone tiers without exhausting your supply; add difficulty only for worthwhile rewards.'],
    steps:[
-    ['a','Hiểu bậc đá và độ khó','Understand tiers and difficulty','Bậc Waystone quyết định cấp quái trong map. T1 là điểm bắt đầu; tăng từng bậc khi boss hiện tại dễ xử lý. Đá bậc cao không tự động tốt hơn nếu chết giữa lượt hoặc tốn quá nhiều thời gian.','Waystone tier sets the monster level. Start with T1 and climb when your current bosses are manageable. A higher tier is not an upgrade if you lose runs or take much longer.'],
+    ["a","Hiểu bậc đá và cấp quái","Understand tiers and area levels","Waystone T1 mở khu cấp 65; T6=70, T11=75, T14=78, T15=79, T16=80 theo dữ liệu đá. Cấp thật có thể tăng bởi modifier. Lên bậc khi đã ổn định, không dùng T15/T16 chỉ vì có đá.","A T1 Waystone opens level 65; T6=70, T11=75, T14=78, T15=79 and T16=80 in base stone data. Modifiers may raise the actual area level. Climb only when current tiers are stable."],
+    ["same-tier","Giữ đá cùng bậc: mục tiêu Rare cuối","Sustain the current tier: final Rare","Sau khi mở đường bằng cách hạ boss, nếu còn sức hãy dọn các Rare trong map. Tooltip Map Objective Waystone Drops ghi Rare cuối có cơ hội rơi đá bằng bậc map đang chạy; tách điều này khỏi cơ hội nâng bậc từ Powerful Boss cuối. Dùng thêm modifier trên đá chỉ khi build xử lý được.","After opening the route by defeating the boss, clear remaining Rares if safe. Map Objective Waystone Drops lists a chance for the final Rare to drop an equal-tier stone. This is separate from the higher-tier chance on the final Powerful Boss. Add stone modifiers only when the build can handle them."],
     ['b','Chọn Powerful Map Boss để lên bậc','Target Powerful Map Bosses to climb','Đọc tooltip ô Atlas và tìm Powerful Map Boss. Boss Powerful cuối cùng trong map mới có cơ hội rơi Waystone cao hơn bậc đang chạy; không phải bảo đảm. Dòng tăng cơ hội rơi Waystone giúp cơ hội này. Nếu đã có Overseer Tablet, kiểm tra có thể dùng cho ô mục tiêu hay không.','Inspect the Atlas node for a Powerful Map Boss. Only the final Powerful boss can drop a higher-tier stone; the chance is not guaranteed. Waystone-drop modifiers can help. If available, check whether an Overseer Tablet can affect the target map.'],
 
     ['c','Sửa đá vừa đủ, đừng cố sáu dòng','Craft stones to a safe modifier count','Đá Normal có thể dùng Transmutation rồi Augmentation để lấy dòng Magic; Orb of Alchemy nâng Normal thành Rare. Chỉ thêm dòng khi kiểm tra được rủi ro: giảm hồi phục, giảm sát thương thực tế, quái mạnh hoặc gây trạng thái. Càng nhiều dòng thì số lượt hồi sinh thông thường càng giảm.','Use Transmutation and Augmentation to turn a normal stone into a magic one; Alchemy upgrades a normal stone to rare. Add further modifiers only after checking recovery penalties, damage counters, dangerous monsters and ailments. More modifiers generally reduce revivals.'],
-    ['d','Chèn Tablet tại Map Device','Insert Tablets at the Map Device','Chọn đúng loại Tablet theo mục tiêu: tăng cấp quái (Irradiated), trùm mạnh (Overseer) hoặc cơ chế farm. Xem số ô được mở, số lần sử dụng và tác dụng thật sự trên bản đồ đang chọn. Không cộng Tablet vào mục tiêu nếu map đặc biệt không cho phép.','Use the relevant Tablet for your goal: Irradiated for area level, Overseer for a powerful boss, or a league Tablet. Check available slots, uses and the selected map preview. Do not assume Tablets apply to special maps.'],
+    ["d","Chèn Tablet tại Map Device","Insert Tablets at the Map Device","Dùng Tablet phù hợp: Irradiated tăng cấp khu, Overseer hướng đến Powerful Boss, loại khác thêm cơ chế. Số ô và số lượt hồi sinh phải lấy từ Map Device hiện tại. Nếu map đã thất bại, tooltip hiện hành không cho chèn Tablet khi thử lại; các bản đồ riêng có thể có luật khác.","Choose Tablets for your goal: Irradiated for area level, Overseer for Powerful Bosses, and league Tablets for mechanics. Read slots and revivals in the live Map Device. Current map-node data disables Tablets on retrying failed maps; special areas can have separate rules."],
+    ["fail-retry","Map thường thất bại: mất những gì?","What is lost after a normal map fails?","Map thường có thể mở lại; dữ liệu Map Node ghi rõ thử lại không còn nội dung bổ sung, Essence, Shrine, Strongbox, trạng thái Corrupted và ô Tablet. Đây không phải hoàn lại lượt farm ban đầu. Sáu map đặc biệt không cho làm lại nếu chết; xem cảnh báo dưới các tab.","An ordinary failed map may be reopened, but current Map Node text removes extra content, Essences, Shrines, Strongboxes, corruption and Tablet use on retry. It does not restore the original run. Six special maps cannot be redone upon death; see the warning under these tabs."],
     ['e','Giữ nguồn dự phòng','Maintain a reserve','Khóa lại vài viên bạn chạy chắc tay. Khi thiếu đá, xem hàng của Doryani và cân nhắc Forgemaster’s Bench: ba viên cùng bậc để ghép lên bậc tiếp theo. Tránh đổi toàn bộ kho lấy chỉ một lượt thử.','Keep several stones at a reliable tier. If running low, inspect Doryani’s stock and consider combining three equal-tier stones at the Forgemaster’s Bench. Do not turn your entire reserve into a single attempt.'],
-    ['f','Tăng độ khó sau khi đã ổn định','Increase difficulty after stable clears','Khi đã chạy đều bậc hiện tại, chọn một map trùm mạnh để thử bậc cao hơn. Dành đá đơn giản cho mục tiêu nhiệm vụ quan trọng. T15/T16, corruption và nhiều dòng mạnh là giai đoạn đầu tư sau khi nhân vật đã đủ sức; xem yêu cầu tên khu trực tiếp thay vì mặc định mọi map cùng điều kiện.','After repeatable clears, test the next tier on a powerful boss. Reserve manageable stones for important quests. Treat T15/T16, corruption and difficult modifiers as later investments; read the named area’s actual entry requirement.']
+    ['f','Tăng độ khó sau khi đã ổn định','Increase difficulty after stable clears','Khi đã chạy đều bậc hiện tại, chọn một map trùm mạnh để thử bậc cao hơn. Dành đá đơn giản cho mục tiêu nhiệm vụ quan trọng. T15/T16, corruption và nhiều dòng mạnh là giai đoạn đầu tư sau khi nhân vật đã đủ sức; xem yêu cầu tên khu trực tiếp thay vì mặc định mọi map cùng điều kiện.','After repeatable clears, test the next tier on a powerful boss. Reserve manageable stones for important quests. Treat T15/T16, corruption and difficult modifiers as later investments; read the named area’s actual entry requirement.'],
+    ["fragments","Săn mảnh Pinnacle đúng nguồn","Farm Pinnacle fragments with the right bonus","GGG 1.0: Ancient, Faded, Weathered Crisis Fragment, Origin Cradle và Origin Spark tăng tỷ lệ theo dòng Waystone-found trên chính viên Waystone. Dòng Waystones trên Tablet không còn tăng cơ hội rơi các mảnh này; Ancient Modifier cũng không xuất hiện ở City Biomes.","GGG 1.0: the drop chances of the three Crisis Fragments and Origin Cradle/Spark use the Waystone-found bonus on the stone itself, not the Tablet version of that bonus. City biomes no longer roll Ancient Modifiers."]
    ],
    ready:['Chạy liên tiếp được vài map ở bậc hiện tại, không cạn đá và đã biết những modifier nào build của mình không xử lý được.','You can complete several maps at your current tier, retain spare stones and identify modifiers your build cannot handle.'],
    traps:[['Không có Waystone cao hơn sau khi hạ boss là bình thường: đây là cơ hội rơi, không phải phần thưởng chắc chắn mỗi lượt.','A higher-tier stone is not a guaranteed boss reward.'],['Map chết rồi chạy lại có thể mất Tablet/cơ chế bổ sung; đừng đánh giá lợi nhuận mà bỏ chi phí đá, craft và lượt thất bại.','A failed map may lose its optional content or Tablet access. Include stones, crafting and failed attempts in your cost estimate.']],
-   refs:['powerful','stones','maps','ggg']
+   refs:["powerful","stones","maps","ggg","keywords","tree"]
   },
   {
    goal:['Mục tiêu nhiệm vụ Legacy of the Precursors: đi qua Ancient Gateway, hoàn thành cả hai Enigma Chamber và mở trận Arbiter of Ash tại Burning Monolith.','Story target: cross the Ancient Gateway, finish both Enigma Chambers and unlock the Arbiter of Ash at the Burning Monolith.'],
    steps:[
-    ['a','Mở Ancient Gateway','Unlock Ancient Gateway','Dò đường từ Tower đến Ancient Gateway. Đi theo nhật ký nhiệm vụ, khám phá khu, dùng các cần gạt theo bộ đếm của game, đến bệ trung tâm, gọi và nói chuyện với Doryani rồi kích hoạt Precursor Beacon. Quay về Atlas để xác nhận đường vào pháo đài.','Travel from the Tower to the Ancient Gateway. Follow the quest counter for the levers, reach the central platform, summon and speak to Doryani, then activate the Precursor Beacon. Verify fortress access on the Atlas.'],
+    ["a","Mở Ancient Gateway","Unlock Ancient Gateway","Dò đường từ Tower đến Ancient Gateway. Dùng đủ bốn cần gạt, đến bệ trung tâm, gọi và nói với Doryani, rồi bật Precursor Beacon. Quay lại Atlas để xác nhận lối vào pháo đài.","Reach Ancient Gateway from the revealed Tower. Activate four levers, go to the central platform, summon and speak with Doryani, then activate the Precursor Beacon. Verify fortress access on the Atlas."],
     ['b','Tới Burning Monolith','Reach the Burning Monolith','Trong pháo đài, đến Burning Monolith theo tên khu. Nói chuyện với Doryani để nhận hướng đi Western Gateway và Eastern Gateway. Khi chọn mỗi ô, đọc bậc Waystone tối thiểu hiển thị.','Inside the fortress, locate the Burning Monolith by name. Speak to Doryani for the western and eastern gateway objectives. Read the entry-tier requirement on each target node.'],
-    ['c','Nhánh Tây: Western Enigma Chamber','Western route: Western Enigma Chamber','Ở Western Gateway, mở các cần gạt, lên bệ trung tâm và hạ Precursor Separator. Đi thang máy, bật Beacon; tiếp tục Western Enigma Chamber. Hạ Count Geonor, quay về Ancient Enigma theo nhật ký và nhặt Ancient Crisis Fragment khi game cho phép.','In the Western Gateway, solve the lever objective, defeat Precursor Separator, ride the elevator and activate the Beacon. Go to Western Enigma Chamber, defeat Count Geonor, follow the return objective to the Ancient Enigma and collect the Ancient Crisis Fragment.'],
-    ['d','Nhánh Đông: Eastern Enigma Chamber','Eastern route: Eastern Enigma Chamber','Tương tự ở Eastern Gateway, hạ Precursor Refiner rồi bật Beacon phía sau thang máy. Vào Eastern Enigma Chamber, thắng Doryani, Royal Thaumaturge và lấy Weathered Crisis Fragment theo mục tiêu. Hai nhánh có thể xử lý theo thứ tự nhiệm vụ cho phép.','At the Eastern Gateway, defeat Precursor Refiner and activate the Beacon beyond the elevator. Enter the Eastern Enigma Chamber, defeat Doryani, Royal Thaumaturge and claim the Weathered Crisis Fragment as prompted. Follow whichever route the quest allows.'],
-    ['e','Mở trận và đánh Arbiter of Ash','Unlock and defeat the Arbiter of Ash','Trở lại Burning Monolith với vật phẩm và tiến độ của cả hai nhánh. Nói chuyện với Doryani, kích hoạt Sealed Passageway rồi vào arena. Giữ kỹ năng né cho dấu hiệu tấn công lớn của boss; ưu tiên sống để quan sát đòn trước khi tăng sát thương.','Return to the Monolith after both branches, with the required items and quest progress. Speak to Doryani, activate the Sealed Passageway and enter the arena. Save dodge for telegraphed attacks; learn the encounter before pushing damage.'],
-    ['f','Hoàn tất sự kiện sau trận','Finish the post-boss objective','Sau khi thắng, kiểm tra Fourth Edict rồi dùng thang máy và nói chuyện với Doryani nếu nhật ký yêu cầu. Đừng rời đi ngay khi thấy boss chết: nhiệm vụ chưa chuyển bước thì Origin Tower có thể chưa được mở.','After victory, inspect the Fourth Edict and follow the elevator and Doryani dialogue prompts. Do not leave immediately after the boss dies; the Origin Tower may remain locked until the quest advances.']
+    ["c","Nhánh Tây: Western Enigma Chamber","Western route: Western Enigma Chamber","Gạt đủ bốn cần ở Western Gateway, hạ Precursor Separator ở bệ trung tâm, đi thang máy và bật Beacon. Vào Western Enigma Chamber; thắng Count Geonor. Quay về Ancient Enigma, nhặt Ancient Crisis Fragment theo nhật ký.","Activate four levers in Western Gateway, defeat Precursor Separator, take the elevator and activate the Beacon. Enter Western Enigma Chamber and defeat Count Geonor. Return to the Ancient Enigma and collect the quest's Ancient Crisis Fragment."],
+    ["d","Nhánh Đông: Eastern Enigma Chamber","Eastern route: Eastern Enigma Chamber","Gạt đủ bốn cần ở Eastern Gateway, hạ Precursor Refiner, đi thang máy và bật Beacon. Vào Eastern Enigma Chamber thắng Doryani, Royal Thaumaturge; trở lại Ancient Enigma nhặt Weathered Crisis Fragment. Chọn nhánh theo các đường đã mở.","Activate four levers in Eastern Gateway, defeat Precursor Refiner, take the elevator and activate the Beacon. Defeat Doryani, Royal Thaumaturge at Eastern Enigma Chamber, then return to the Ancient Enigma for Weathered Crisis Fragment. Follow whichever route is available."],
+    ["missing-fragment","Nếu đã hạ boss nhưng chưa lấy mảnh","If a quest fragment was missed","Nhật ký riêng có hướng dẫn mở instance mới của Western hoặc Eastern Enigma bằng Waystone nếu đã thắng nhưng còn thiếu vật phẩm. Làm đúng mục tiêu quest, không mua phiên bản Pinnacle Key cùng tên.","The quest has explicit instructions to create a new instance of the relevant Western or Eastern Enigma with a Waystone if the boss was defeated but the quest item is missing. Follow that objective, not a bought Pinnacle Key of the same name."],
+    ["e","Mở trận và đánh Arbiter of Ash","Unlock and defeat the Arbiter of Ash","Về Burning Monolith với hai mục tiêu Enigma đã hoàn tất. Theo Doryani để kích hoạt Sealed Passageway và vào arena. Dữ liệu khu nhiệm vụ ghi cấp 74, không nhận/mất XP và hồi sinh không giới hạn. Đọc tooltip khi vào; giữ kỹ năng né cho dấu hiệu tấn công lớn.","Return to the Burning Monolith after both Enigma objectives. Follow Doryani's instructions to activate the Sealed Passageway and fight. Quest-area data lists level 74, no XP gain/loss and unlimited revivals. Check the area tooltip and save dodges for major attacks."],
+    ["f","Hoàn tất sự kiện sau trận","Finish the post-boss objective","Sau khi thắng, tương tác Fourth Edict, dùng thang máy đi lên; triệu hồi và nói chuyện với Doryani. Nếu nhật ký yêu cầu trở xuống, dùng lại thang máy. Bám mục tiêu tiếp theo tại Origin Tower; không rời đi khi còn việc ở Monolith.","After the kill, inspect the Fourth Edict, ascend using the elevator, summon and speak to Doryani. If the quest directs you below, use the elevator again. Confirm the Origin Tower objective before leaving the Monolith."],
+    ["citadels","Săn bộ 3 Crisis Fragment tại Citadel","Farm three Crisis Fragments at Citadels","Để đánh lại Ash, dò City và các Citadel trên Atlas. Dùng Waystone T15+ theo tooltip: Iron (Ezomyte) → Ancient; Copper (Faridun) → Faded; Stone (Vaal) → Weathered. Mỗi loại cho một mảnh tương ứng, dòng Waystone-drop trên đá tạo cơ hội nhận thêm. Đừng nhầm mảnh farm với bộ 2 mảnh quest Enigma.","For repeat Ash, find the cities and their Citadels. The listed requirement is T15+: Iron (Ezomyte) gives Ancient, Copper (Faridun) gives Faded, Stone (Vaal) gives Weathered. Waystone drop chance on the stone can yield more fragments. Do not confuse these repeat keys with the two quest Enigma fragments."],
+    ["city-power","City và Fragments of Precursor Power","Cities and Fragments of Precursor Power","Nếu có sức mạnh đánh boss, dọn thêm ô City trước khi vào Citadel: cứ hai map trong City sẽ nạp Fragment of Precursor Power cho Citadel gần nhất. Hạ Citadel Boss để đổi các Fragment thành modifier ở map ngoài City gần đó. Boss có trạng thái Pinnacle of Power mạnh gấp đôi Effectiveness, rơi gấp đôi Crisis Fragment và thêm Lineage Support; đọc tooltip trước khi mạo hiểm.","When ready for bosses, clear more City nodes before their Citadel: each pair of completed City maps adds a Fragment of Precursor Power to the nearest Citadel. Defeat its boss to apply the associated modifiers to nearby non-City maps. Pinnacle of Power bosses have double Effectiveness and Crisis Fragment drops, plus an extra Lineage Support. Check the actual node first."],
+    ["repeat-ash","Phân biệt trận cốt truyện và đánh lại","Distinguish story and repeat Ash","Tuyến nhiệm vụ trên dùng 2 mảnh Ancient và Weathered. Danh mục Pinnacle Keys còn có 3 mảnh Ancient/Faded/Weathered gắn cửa Burning Monolith để đánh lại; tách chúng khỏi Quest Items cùng tên. Kiểm tra cửa/trận đang mở và không mua mảnh thứ ba thay cho quest. Ba chìa Calamity Primary, Secondary và Tertiary cũng có tooltip dùng tại cửa Burning Monolith; xem đúng cửa và điều kiện trong game.","The storyline above uses two quest fragments, Ancient and Weathered. The separate repeat Pinnacle Key entries are Ancient, Faded and Weathered Crisis Fragments for the Burning Monolith door; distinguish them from identically named Quest Items. Check the door and encounter before buying a key. Primary, Secondary and Tertiary Calamity Fragments are also listed for a Monolith door; read the specific door and condition in game."]
    ],
    ready:['Legacy of the Precursors đã xác nhận Arbiter of Ash và chỉ mục tiêu tiếp theo tại Origin Tower.','Legacy of the Precursors has recorded the Arbiter of Ash kill and points you towards the Origin Tower.'],
 
    traps:[['Mảnh không nhặt được: kiểm tra đã trực tiếp hạ boss của nhánh nhiệm vụ và hoàn thành tương tác Ancient Enigma. Dữ liệu phiên bản có thể khác giữa trận cốt truyện và trận farm.','If a fragment cannot be claimed, verify participation in the quest boss kill and the Ancient Enigma interaction. Story and repeat-boss entry requirements can differ.'],['Đừng mua nhầm vật phẩm farm Arbiter để thay cho một mục tiêu nhiệm vụ chưa làm. Đọc tên chính xác trong nhật ký và trên Map Device.','Do not substitute a repeat-boss fragment for unfinished story progression. Check the exact item and area names in the quest and Map Device.']],
-   refs:['precursors','stones','ggg']
+   refs:["precursors","stones","ggg","monolith","keys","citadel","city"]
   },
   {
    goal:['Mục tiêu: lấy đủ Origin Spark và Origin Cradle, hợp thành Origin Core, thắng Arbiter of Divinity và trả nhiệm vụ cuối tuyến Precursor.','Goal: obtain Origin Spark and Origin Cradle, create an Origin Core, defeat the Arbiter of Divinity and turn in the Precursor storyline.'],
    steps:[
     ['a','Nhận nhiệm vụ tại Origin Tower','Accept the Origin Tower objective','Sau Arbiter of Ash, theo đường nhiệm vụ đến Origin Tower. Khám phá khu, gọi Doryani và nói chuyện để nhận hai Halls. Đây là hai mục tiêu riêng, không phải một map có hai tên.','After the Arbiter of Ash, follow the quest to the Origin Tower. Explore, summon Doryani and take the two Hall objectives. They are separate areas.'],
     ['b','Patriarch Halls: lấy Origin Spark','Patriarch Halls: obtain Origin Spark','Mở The Patriarch Halls bằng Waystone phù hợp yêu cầu. Hạ Phyx, Sentinel of the Spark; tương tác Ancient Curiosity và nhặt Origin Spark. Kiểm tra vật phẩm nằm trong kho trước khi rời.','Open The Patriarch Halls with a Waystone meeting its requirement. Defeat Phyx, Sentinel of the Spark, activate the Ancient Curiosity and collect the Origin Spark before leaving.'],
-    ['c','Matriarch Halls: lấy Origin Cradle','Matriarch Halls: obtain Origin Cradle','Làm The Matriarch Halls riêng: thắng Phya, Sentinel of the Cradle, kích hoạt Ancient Curiosity và lấy Origin Cradle. Chọn map ít dòng nguy hiểm; hai Halls là khu đặc biệt, xem số lượt thử hiện trên giao diện.','Run The Matriarch Halls separately: defeat Phya, Sentinel of the Cradle, activate the Ancient Curiosity and collect the Origin Cradle. Prefer manageable modifiers and check the special area’s actual revival limit.'],
+    ["c","Matriarch Halls: lấy Origin Cradle","Matriarch Halls: obtain Origin Cradle","Thắng Phya, Sentinel of the Cradle ở The Matriarch Halls, kích hoạt Ancient Curiosity và nhặt Origin Cradle. Cả hai Halls thuộc sáu map GGG 1.0 nêu không được làm lại khi chết; chọn đá an toàn, đừng nhầm với luật hồi sinh của trận Divinity.","Defeat Phya, Sentinel of the Cradle in The Matriarch Halls; activate the Ancient Curiosity and collect Origin Cradle. Both Halls are among the six maps GGG 1.0 says cannot be redone upon death. Choose safe stones and do not assume Divinity's revival rules apply."],
+    ["missed-origin","Thiếu vật phẩm dù đã thắng Hall","If a Hall victory did not grant its quest item","Nếu bạn đã hạ boss hợp lệ mà chưa nhặt Spark hoặc Cradle, đọc mục tiêu Ancient Curiosity; quest có thể hướng dẫn mở instance Hall tương ứng bằng Waystone. Đây là hướng dẫn thu vật phẩm sau khi thắng, không có nghĩa được làm lại map đã mất vì chết.","If you defeated the Hall boss but missed Spark or Cradle, check the Ancient Curiosity objective. The quest may direct you to create a new instance of the appropriate Hall with a Waystone. This recovery after a victory does not mean a Hall lost through death can be redone."],
     ['d','Chế tạo Origin Core','Create the Origin Core','Đưa cả hai vật phẩm về Doryani tại Origin Tower. Đặt chúng vào Precursor Reactor, kích hoạt và nhặt Origin Core sau khi nhận mục tiêu mới. Nếu thiếu vật phẩm, kiểm tra từng Hall đã ghi nhận phần thưởng.','Return with both items to Doryani at the Origin Tower. Insert them in the Precursor Reactor, activate it, and collect the Origin Core when prompted. If an item is missing, verify that Hall’s reward objective.'],
-    ['e','Mở và đánh Arbiter of Divinity','Open and defeat the Arbiter of Divinity','Leo tháp, đặt Origin Core theo nhật ký, vào trận. Dữ liệu khu nhiệm vụ cho phép hồi sinh không giới hạn, không mất/nhận kinh nghiệm; vẫn cần build đủ sát thương đơn mục tiêu và hồi phục. Trận farm sau đó có thể có điều kiện khác.','Ascend the tower and place the Origin Core. The quest area lists unlimited revivals and no experience gain or loss, but you still need sufficient single-target damage and recovery. Repeat farming can have different rules.'],
-    ['f','Trả nhiệm vụ, kiểm tra điểm và phần mở khóa','Turn in the quest and inspect unlocks','Nói chuyện với Doryani sau khi thắng, quay về Refuge nếu được yêu cầu. Mở cây Atlas kiểm tra điểm thưởng và nodes mới đủ điều kiện. Không mặc định thắng Divinity sẽ tự đầy toàn bộ cây Atlas trong 1.0.','Speak to Doryani after victory and return to the Refuge when prompted. Open the Atlas tree to inspect rewarded points and new eligible nodes; the Divinity kill does not automatically fill the 1.0 tree.']
+    ["e","Mở và đánh Arbiter of Divinity","Open and defeat the Arbiter of Divinity","Leo tháp và đặt Origin Core. Dữ liệu khu nhiệm vụ Origin Tower: cấp 79, không nhận/mất XP, hồi sinh không giới hạn. Kiểm tra Master Doryani và Head of the Snake trước nếu đang học Pinnacle; không mặc định mọi trận farm đều cùng luật.","Ascend the tower and place Origin Core. The Origin Tower quest area is level 79, has no XP gain/loss and unlimited revivals. Check Doryani and Head of the Snake if learning Pinnacles; do not assume repeat fights share every rule."],
+    ["f","Trả nhiệm vụ, kiểm tra điểm và phần mở khóa","Turn in the quest and inspect unlocks","Sau thắng Divinity, nói với Doryani ở tháp, về Ziggurat Refuge rồi gặp Doryani theo nhật ký. Nhận và dùng sách/Phần thưởng Atlas nếu hiện; danh mục quest gồm Vanquisher’s Book of Knowledge V. Kiểm tra số điểm Core thực nhận, đừng mặc định đã đầy 75.","After Divinity, speak to Doryani in the tower, return to Ziggurat Refuge and talk to him as prompted. Claim any displayed Atlas reward/book; the quest data includes Vanquisher’s Book of Knowledge V. Verify how many Core points you actually received rather than assuming all 75."],
+    ["repeat-divinity","Origin Core để farm lại Divinity","Origin Core for repeat Divinity","Origin Core có bản Pinnacle Keys giao dịch riêng, khác bản Quest Items. Dữ liệu công thức tại The Origin Tower ghi 1 Origin Spark + 1 Origin Cradle cho 1 Origin Core; đọc đúng loại item và điều kiện cửa trước khi đầu tư.","Origin Core has a separate tradeable Pinnacle Key version and a Quest Items version. Current recipe data at The Origin Tower lists one Origin Spark plus one Origin Cradle for one Core. Check the item variant and encounter door before investing."]
    ],
    ready:['Quest đã hoàn tất hoặc hiện đúng phần thưởng cuối. Bạn đã mở đường đến phần farm Pinnacle boss và có thể tiếp tục thu các điểm Atlas còn thiếu.','The quest is marked complete or has its final reward ready. You can pursue repeatable Pinnacle bosses and missing Atlas points.'],
    traps:[['Có Spark mà thiếu Cradle (hoặc ngược lại): quay đúng Hall, không lặp sai map. Nếu NPC không nhận, kiểm tra mục tiêu Ancient Curiosity.','If one item is missing, return to its specific Hall and inspect the Ancient Curiosity objective.'],['Bản đồ Hall và trận trùm Origin Tower không dùng chung luật hồi sinh. Hãy đọc cảnh báo mỗi khu thay vì áp quy tắc của trận Divinity cho toàn tuyến.','The Hall maps and the Origin Tower fight do not necessarily share revival rules; inspect each warning.']],
-   refs:['precursors','stones','ggg']
+   refs:["precursors","stones","ggg","origin","core","keys"]
   },
   {
    goal:['Nhánh Conquerors of Wraeclast (league): mở căn cứ, xây đội, giải cứu các Commander, hoàn thành The Sovereign of Silas và mở chiến tranh phe toàn Atlas. Nên khởi động nhánh này từ đầu Endgame.','Conquerors league branch: establish a stronghold, build an army, free commanders, finish The Sovereign of Silas and unlock faction conquest. Start it early.'],
    steps:[
     ['a','Gặp Varric và chiếm Last Bastion','Meet Varric and claim The Last Bastion','Trong league Conquerors, gặp Varric ở Ziggurat Refuge. Theo dấu nhiệm vụ về lâu đài bỏ hoang phía đông, nối các map tới The Last Bastion và nhận quyền căn cứ. Nếu chơi ngoài league này, kiểm tra có nhiệm vụ tương ứng hay không.','In Conquerors, meet Varric in the Ziggurat Refuge, follow the quest east to the abandoned Last Bastion and claim the stronghold. Check availability if playing outside this league.'],
     ['b','Chọn phe và xây đội quân','Choose a faction and build an army','Giao diện phe cho chọn Ezomyte, Karui hoặc Maraketh. Đọc kiểu lính và công trình trước khi chốt; chọn theo lối chơi, không theo lời đồn vật phẩm độc quyền. Dành War Supplies cho tuyển quân và nâng sản xuất cần thiết, kiểm tra vàng trước khi chi.','Choose Ezomyte, Karui or Maraketh after comparing units and buildings. Select for the way you play, not alleged exclusive loot. Reserve War Supplies for recruitment and useful production upgrades, and check gold costs.'],
-    ['c','Thắng Besieged Village','Win the Besieged Village','Chuẩn bị đội theo sức mạnh đối phương hiển thị, cân bằng tuyến trước và đánh xa. Trong nhiệm vụ đầu, hạ quân địch, chỉ huy và Bortol, Raider Captain; nhặt Hutch Key, mở Treasury để ghi nhận tiến độ. Kiểm tra biểu tượng vật tư trên map trước khi rời.','Prepare against the displayed enemy army power, balancing durable and ranged units. In the first mission, defeat the opposing troops, commander and Bortol, Raider Captain; use the Hutch Key to claim the treasury and inspect remaining map supplies.'],
+    ["supplies-recruit","Thu Supplies, Gold và tuyển Veteran/Elite","Collect supplies, gold and Veteran/Elite troops","Trong map Endgame, hạ boss và tìm checkpoint để hiện Supplies cùng nội dung map. Sau Conquerors Mission, mở cache cuối trận (Gold dành cho chủ map). Bản 1.0.0c giảm nửa Gold tuyển/nâng lính Endgame. Tìm Recruitment Outpost trên Atlas: Veteran có thêm 50% Army Power, Elite thêm 100% so với chuẩn. Chừa quân dự phòng, đừng chỉ nhìn tổng vàng.","After defeating the Endgame map boss and discovering checkpoints, check the revealed Supplies. Open the cache after a Conquerors Mission; its gold is reserved for the map owner. Patch 1.0.0c halved endgame recruitment/upgrade gold costs. Find Recruitment Outposts: Veterans have 50% more Army Power, Elites 100% more. Keep troop reserves instead of watching gold alone."],
+    ["c","Thắng Besieged Village","Win the Besieged Village","Chuẩn bị đội đúng sức mạnh địch hiển thị. Hạ lính, chỉ huy và Bortol, Raider Captain; theo quest lấy Hutch Key và mở Treasury khi mục tiêu yêu cầu; có thể diễn ra sau khi trở về Last Bastion.","Prepare against the displayed enemy army power. Defeat the troops, enemy commander and Bortol, Raider Captain; follow the quest to take the Hutch Key and loot the Treasury when prompted, including on return to Last Bastion."],
 
-    ['d','Ba lâu đài và các Warlord','Three castles and their Warlords','Hoàn thành Rathmire Castle, Lazarin Castle và Morukoa Castle theo các mục tiêu hiện có; không bắt buộc đi đúng một thứ tự. Tiếp tục các trận Frozen Lake, hạ Warlords tương ứng Eldra, Rithva, Laukoto, dùng Vault Keys mở kho và giải cứu tù nhân. Đừng bỏ qua Signets hoặc hội thoại Althea, Vandros, Castrian.','Finish Rathmire, Lazarin and Morukoa castles as their objectives become available. Continue the Frozen Lake battles, defeat Eldra, Rithva and Laukoto, unlock vaults and release prisoners. Complete the signet and Althea, Vandros and Castrian dialogue objectives.'],
+    ["d","Ba lâu đài, trở về căn cứ","Three castles, then return to the stronghold","Hạ các Castle Lords của Rathmire Castle, Lazarin Castle và Morukoa Castle ở bất kỳ thứ tự cho phép. Về The Last Bastion theo nhật ký trước khi đến Frozen Lake; không bỏ qua bước hội thoại và kho thưởng của căn cứ.","Defeat the three Castle Lords of Rathmire, Lazarin and Morukoa in any available order. Return to The Last Bastion when prompted before the Frozen Lake; do not skip the stronghold dialogue and treasury."],
+    ["frozen","Frozen Lake: Warlords và giải cứu Commander","Frozen Lake: warlords and commander rescue","Đánh lính và từng Warlord: Eldra (Rathmire), Rithva (Lazarin), Laukoto (Morukoa). Nhặt Vault Key tương ứng, mở Vault, loot Treasury, thả tù nhân và gặp Althea, Vandros, Castrian; nhận đủ Signets theo quest.","Defeat the troops and each warlord: Eldra at Rathmire, Rithva at Lazarin and Laukoto at Morukoa. Loot the corresponding Vault Key, open the vault, claim the treasury, free the prisoner, then speak to Althea, Vandros and Castrian; collect the quest Signets."],
     ['e','Giao map cho Commander','Delegate maps to commanders','Khi giải cứu và mở được Commander, cấp quân và Waystone rồi chọn hàng đợi map bằng giao diện riêng. Ưu tiên những nhiệm vụ đủ sức mạnh và còn quân dự phòng, theo dõi kết quả sau khi bạn chạy map khác. Patch 1.0.1 giảm chi phí power và cho hàng đợi tự chạy tiếp khi lại đủ điều kiện.','Once commanders are unlocked, assign troops, Waystones and maps through their panel. Queue feasible missions and retain reserves while you run other maps. Patch 1.0.1 reduces power costs and lets stalled queues resume automatically when eligible.'],
-    ['f','Thu ba Signet và đánh Sevira','Collect three signets and defeat Sevira','Tập hợp Sevira’s First, Second và Third Signet, thắng trận quân đội của Sevira, đi The Sanguar Sanctuary, gọi Varric, giao Signets cho Bloodbound Guardians theo nhật ký và hạ Sevira, Sovereign of Silas. Nhặt chìa khóa, kiểm tra Treasury và Golden Crown, nhận thưởng từ Althea.','Collect Sevira’s three signets, win her army battle, enter the Sanguar Sanctuary, summon Varric and use the Bloodbound Guardians as instructed. Defeat Sevira, check the vault and Golden Crown, then claim Althea’s reward.'],
-    ['g','Siege, ảnh hưởng phe và phần thưởng','Siege, faction influence and rewards','Sau tuyến cốt truyện, mở Atlas kiểm tra lâu đài thuộc phe nào, lực lượng cần thiết, đường đến và thưởng hiện tại. Chiếm thành đối phương để mở điểm xuất phát mới và lợi ích phe, gồm độ hiếm vật phẩm; không xem đây là mức tăng cố định. Từ 1.0.1 có nút Reattempt Battle khi quân bị hạ, khôi phục đội cho lượt thử lại.','After the story, inspect castle ownership, the army requirement, connected routes and current rewards. Capturing enemy castles can unlock new travel starts and faction benefits such as rarity, not a guaranteed fixed bonus. Since 1.0.1, a Reattempt Battle control restores troops when retrying a wiped army.']
+    ["f","Thu ba Signet và mở Sanguar Sanctuary","Collect three signets and open Sanguar Sanctuary","Giữ Sevira’s First, Second và Third Signet, thắng trận lính của Sevira, đến Sanguar Sanctuary. Mở Treasury khi yêu cầu, gọi Varric và đưa Signets cho Bloodbound Guardians. Nếu mất mảnh quest, nhật ký cho phép nói với Varric để thu hồi. Đến gặp Sevira, chứng kiến và nói với Althea trước trận.","Keep the three quest Signets, defeat Sevira’s army and enter Sanguar Sanctuary. Loot the treasury when prompted, summon Varric and hand the Signets to the Bloodbound Guardians. If a quest Signet is missing, the quest directs you to recover it from Varric. Approach Sevira, witness Althea and speak to her before the fight."],
+    ["sevira-fight","Sevira: luật chiến đấu 1.0.1","Sevira: 1.0.1 encounter rules","Hạ Sevira, Sovereign of Silas. GGG 1.0.1 tăng máu boss 50%, thêm Corrupted Blood vào một số skill, chỉnh sát thương; hồi sinh không giới hạn và không thể tạm dừng trong trận. Kiểm tra giải/chống Corrupted Blood và đòn boss. Hotfix 8 sửa cấp Sevira tăng 1 sau lần hạ đầu tiên; cũng chỉnh sát thương Oriana và Eldra. Sau trận lấy Sanguar Vault Key, vào Treasury và kiểm tra Golden Crown.","Defeat Sevira, Sovereign of Silas. GGG 1.0.1 raises her life by 50%, adds Corrupted Blood to some skills and revises damage; the fight has unlimited revivals and cannot be paused. Prepare Corrupted Blood mitigation and watch boss attacks. Hotfix 8 fixes the one-level increase after Sevira's first kill and adjusts Oriana and Eldra damage. Afterwards collect the Sanguar Vault Key and investigate the Golden Crown in the treasury."],
+    ["sovereign-turn-in","Trả nhiệm vụ và nhận Forgemark","Turn in and claim the Forgemark","Nói với Althea trong Sanctuary, nhận lựa chọn thưởng hiển thị (Sovereign Iron, Undying Hide hoặc Eternal Gold); về Last Bastion và lấy kho Treasury cuối. Chỉ sau khi quest ghi hoàn thành mới đánh dấu xong tuyến cốt truyện.","Speak to Althea within the Sanctuary and claim the reward choice shown (Sovereign Iron, Undying Hide or Eternal Gold); return to Last Bastion and loot the final treasury. Mark the story complete only when the quest confirms it."],
+    ["g","Siege, ảnh hưởng phe và phần thưởng","Siege, faction influence and rewards","Sau quest, kiểm tra phe sở hữu, lực lượng, đường và thưởng của thành. Chiếm thành có thể mở điểm xuất phát mới. Patch 1.0.1 có Reattempt Battle khôi phục quân khi thử lại sau khi quân bị hạ. Trạng thái thành dùng chung khác bản đồ Atlas cá nhân của bạn.","After the quest, check ownership, troop strength, route and current rewards. Capturing castles can open new starting locations. Patch 1.0.1 adds Reattempt Battle, restoring troops for a retry after a wipe. Shared faction castle state differs from your personal Atlas."],
+    ["sanguar-craft","Kho Conquerors và vật liệu Sanguar","Conquerors treasuries and Sanguar materials","Chiếm thành hoặc hoàn tất nhiệm vụ, mở Treasury theo mục tiêu. Bản 1.0.0c đổi Crimson Copper/Leather/Silver thành Sanguar Resin/Thread/Oil. Đọc công dụng từng vật phẩm trước khi dùng: hệ Reforging có thể thay modifier không mong muốn thành modifier fractured ngẫu nhiên, không bảo đảm trúng dòng cần. Không đánh đồng ba tên cũ với vật liệu mới.","On victory, claim the relevant Treasury. In 1.0.0c Crimson Copper/Leather/Silver were renamed to Sanguar Resin/Thread/Oil. Read each item’s actual crafting restrictions: reforging replaces unwanted modifiers with random fractured modifiers, not a guaranteed desired roll. Distinguish legacy names and the current materials."],
+    ["faction-live","Xem chiến tranh phe đang diễn ra","Check the current faction war","Mở giao diện phe trong game và kiểm tra thành có thể tấn công, chủ sở hữu, yêu cầu Siege Weapon trên popup, biểu tượng ngai vàng minimap. GGG cung cấp API công khai trạng thái thành; nguồn đó có lịch sử chiếm, phe sở hữu, cờ Blood Moon/đang bị tấn công. Sự kiện 26/12/2026: Karui chiếm Weapon of Mass Corruption, Weylin Acropolis bị phá và vùng corruption tại đó có 100% monster effectiveness. Đây là sự kiện đã ghi nhận, không phải dự báo tình trạng thành hôm nay.","Check the in-game faction panel for eligible targets, ownership, siege-weapon requirements and the throne minimap icon. GGG's public castle-state API reports ownership, capture times and flags such as Blood Moon/under attack. On 26 Dec 2026, Karui won the Weapon of Mass Corruption and Weylin Acropolis became a corruption zone with 100% monster effectiveness. This is a dated event, not a prediction of current ownership."],
+    ["beckon","Farm Warlords và đánh lại Sevira (T15+)","Repeat Warlords and Sevira (T15+)","GGG 1.0.1: Beckon Warlord chỉ khả dụng trên map T15 trở lên. Tách khỏi ba trận Frozen Lake cốt truyện; đủ bậc không bảo đảm thấy nút ngay. Lượt đánh lại cần bộ Signets giao dịch tương ứng, không phải mảnh quest cũ. Nếu đủ điều kiện không hiện, kiểm tra hotfix và tiến độ.","GGG 1.0.1 restricts Beckon Warlord to maps of tier 15 or above. This is separate from the three Frozen Lake story fights; tier alone does not guarantee a Beckon prompt. Rematches require the corresponding tradeable Signets, not old quest items. Check quest progress and hotfixes if the eligible control is missing."]
    ],
    ready:['Varric đã mở căn cứ; nhánh nâng cao hoàn thành khi The Sovereign of Silas được trả và giao diện chiến tranh phe xuất hiện. Bạn vẫn có thể chạy map thường trong lúc tuyển quân.','Varric has established the base. The advanced branch is complete when The Sovereign of Silas is turned in and the faction-war panel becomes available. Ordinary mapping can run in parallel.'],
    traps:[['Không thấy Conquerors: kiểm tra league, nhật ký và chính NPC Varric ở Refuge. Không giả định mọi nhân vật Standard có cùng cơ chế của challenge league.','If Conquerors is absent, check the league, quest and Varric at the Refuge; do not assume every Standard character has the challenge-league mechanic.'],['Đừng chi hết tài nguyên vào nâng công trình, bỏ quên lính hoặc giao map quá sức cho Commander. Các chỉ số lực lượng, tiền và thưởng trong game mới là quyết định cuối.','Do not spend all resources on buildings, neglect troops or queue missions beyond a commander’s strength. Use the actual displayed power, costs and rewards.']],
-   refs:['ggg','patch','sovereign']
+   refs:["ggg","patch","sovereign","keys","castles","hotfix","patch0c","hotfix8","factionevent"]
   },
   {
    goal:['Chọn một cơ chế khớp build, mở cây điểm riêng và tăng lợi nhuận thực sau khi trừ chi phí. Thử một cơ chế mỗi lượt để thấy nguyên nhân thành công hoặc thất bại.','Choose a mechanic your build can handle, unlock its separate tree and improve returns after costs. Test one mechanic at a time.'],
    steps:[
-    ['a','Ritual — build trụ tốt trong phạm vi nhỏ','Ritual — confined-area survivability','Tìm ô có bàn thờ. Hạ quái trong vòng, kích hoạt Altar để đánh lại lấy Tribute. Làm các bàn thờ còn lại, xem Favours trước khi tiêu; dùng Defer cho món chưa đủ Tribute nếu có lợi. Theo mục tiêu Aoife/Caer Tarth, dùng điểm Ritual để tối ưu cơ chế, không cộng nhầm vào cây chính.','Find an altar map. Kill enemies inside the ring, activate the altar and defeat the revived enemies for Tribute. Inspect all Favours, defer worthwhile items if necessary, then follow Aoife/Caer Tarth and use the Ritual tree.'],
+    ['a','Ritual — build trụ tốt trong phạm vi nhỏ','Ritual — confined-area survivability','Tìm ô có bàn thờ. Hạ quái trong vòng, kích hoạt Altar để đánh lại lấy Tribute. Làm các bàn thờ còn lại, xem Favours trước khi tiêu; dùng Defer cho món chưa đủ Tribute nếu có lợi. Hotfix 6 sửa lỗi Couch Co-op cho người không sở hữu instance Reroll Ritual; chủ instance là người thao tác. Theo mục tiêu Aoife/Caer Tarth, dùng điểm Ritual để tối ưu cơ chế, không cộng nhầm vào cây chính.','Find an altar map. Kill enemies inside the ring, activate the altar and defeat the revived enemies for Tribute. Inspect all Favours, defer worthwhile items if necessary. Hotfix 6 prevents non-instance owners from incorrectly rerolling Ritual rewards in couch co-op. Follow Aoife/Caer Tarth and use the Ritual tree.'],
+    ["ritual-story","Ritual: Legacy of the Maji","Ritual: Legacy of the Maji","Nói Aoife, hoàn thành mọi Ritual trong một map, đến Caer Tarth. Dùng Tribute để lấy An Audience with the King; dùng vật phẩm mở Crux of Nothingness trên Atlas, đánh King in the Mists. Về Caer Tarth với Head of the King và theo quest Incomplete Effigy.","Speak to Aoife, complete all Rituals in one map, then travel to Caer Tarth. Spend Tribute to obtain An Audience with the King, use it to reveal Crux of Nothingness and defeat the King in the Mists. Return to Caer Tarth with Head of the King and follow the Incomplete Effigy objective."],
+    ["ritual-bodach","Ritual: mở Bodach, boss cuối tuyến","Ritual: unlock the Bodach","Đặt Head of the King vào Effigy, chọn 5 map bằng Effigy; hoàn thành Ritual trong Rite of the Nameless maps. Trả các bộ phận quest vào Effigy, làm Rite of the Nameless, vào vùng Darkness và hạ The Bodach. Về nói Aoife để hoàn tất.","Place the Head on the Effigy, select five maps with it and complete Rituals in the Rite of the Nameless maps. Return the required quest body parts, perform the rite, enter the Darkness and defeat the Bodach. Speak to Aoife to finish."],
     ['b','Breach — build dọn diện rộng','Breach — wide area clear','Dọn vùng quanh điểm mở Breach, kích hoạt rồi di chuyển cùng vùng lan, ưu tiên nhóm đông nhưng giữ lối thoát. Đừng đứng lại nhặt từng món trong lúc cơ chế còn hoạt động. Theo NPC/nhiệm vụ Breach để mở khu và cây điểm riêng; giữ Catalysts và phần thưởng phục vụ trang bị.','Clear the room before activating Breach, move with its expanding zone, target dense packs and keep escape space. Avoid stopping for minor loot during the encounter. Follow the Breach quest and separate tree; inspect catalysts and equipment-related rewards.'],
+    ["breach-story","Breach: Keepers of the Flame / Hive Colony","Breach: Keepers of the Flame / Hive Colony","Ổn định Breach, đánh Hiveborn, gặp Ailith, đến Monastery of the Keepers. Nhận Wombgift và nuôi trong Genesis Tree; hoàn thành 5 lần Stabilise Breaches, nhận Breachstone mở Breach City rồi làm Hive Colony. Theo Ailith vượt Hive Fortress, thắng It That Was Esh và It That Was Tul.","Stabilise a Breach, defeat the Hiveborn and meet Ailith at the Monastery. Grow her Wombgift in the Genesis Tree, complete five Breach stabilisations, obtain the Breachstone to reveal Breach City and advance Hive Colony. Follow Ailith through Hive Fortress and defeat It That Was Esh and It That Was Tul."],
+    ["breach-xesht","Breach: từ Breachlord Sac đến Xesht","Breach: Breachlord Sac to Xesht","Về Monastery, tìm lối kín sau Genesis Tree, nhận Breachlord Sac và đưa cho Dreamer theo nhật ký. Vào Twisted Domain cùng Ailith, thắng Xesht, We That Are One, quay lại trả quest cho Dreamer/Ailith.","Return to the Monastery, find the hidden path beyond Genesis Tree and obtain the Breachlord Sac. Give it to the Dreamer as directed, enter the Twisted Domain with Ailith, defeat Xesht, We That Are One, and return to turn in the quest."],
     ['c','Expedition — đọc điều kiện từng Remnant','Expedition — read every Remnant','Xem phần mô tả của Remnants trước khi đặt dây nổ. Chọn đường phủ phần thưởng phù hợp và tránh dòng miễn nhiễm với sát thương chính của build; Remnant đã kích hoạt ảnh hưởng các đợt sau. Sau khi dọn xong, nhặt tài nguyên, kiểm tra NPC/Logbook và nhánh Expedition.','Read Remnants before placing explosives. Route towards relevant rewards, avoid immunity to your main damage type, and account for preceding Remnant effects. Collect rewards, inspect Logbooks and pursue the Expedition quest/tree.'],
-    ['d','Delirium — build vừa chạy vừa dọn quái','Delirium — mobile clearing','Định hướng đường đi trước khi qua Mirror; bám sương trong khi dọn quái. Khi bị tăng độ khó và địch trụ quá lâu, giảm bậc/cường độ ở lượt sau. Kiểm tra vật phẩm cảm xúc (Distilled Emotions) để chế tác amulet; theo dõi các map và mục tiêu Delirium riêng.','Plan a clear route before entering the Mirror; fight while staying with the fog. If monsters become too durable, reduce tier or intensity next time. Inspect Distilled Emotions for amulet crafting and progress the Delirium route.'],
+    ["expedition-story","Expedition: Grand Expedition và bốn Logbook","Expedition: Grand Expedition and four logbooks","Gặp Farrow tại Refuge, đến Ruins of Kingsmarch, nói Dannig/Makoru. Dùng từng Logbook quest trên Atlas mở đảo, cứu Gwennen rồi lần lượt theo nhiệm vụ hạ Medved, Vorana, Uhtred và Olroth. Mỗi vòng trở về Kingsmarch nhận Logbook/nói đúng NPC trước khi mở đảo kế.","Find Farrow in the Refuge and travel to Ruins of Kingsmarch to meet Dannig and Makoru. Use the quest logbooks on the Atlas to reveal islands. Rescue Gwennen and progress through Medved, Vorana, Uhtred and Olroth, returning to Kingsmarch to obtain the next logbook and dialogue each time."],
+    ["expedition-aberration","Expedition: Triskelion và The Aberration","Expedition: Triskelion and the Aberration","Sau Olroth, lấy Shattered Triskelion từ Dannig, theo quest nhận The Triskelion Reforged. Gặp Makoru trên Aurora May đi Verisium Crater/Fallen Star. Mở Barrier bằng Triskelion Flame, kiểm tra Meteor, đánh The Aberration. Đừng áp dụng quy tắc 3 điểm Pinnacle chung cho Expedition (GGG 1.0 ngoại lệ).","After Olroth, recover the Shattered Triskelion from Dannig and obtain the Reforged version. Speak to Makoru aboard Aurora May to reach the Verisium Crater/Fallen Star. Dispel the barrier with the Triskelion Flame, investigate the meteor and defeat the Aberration. Expedition is exempt from the generic three-point Pinnacle change in 1.0."],
+    ["d","Delirium — build vừa chạy vừa dọn quái","Delirium — mobile clearing","Định hướng trước khi qua Mirror, vừa di chuyển vừa dọn quái, giảm bậc/cường độ nếu địch quá trâu. Theo dữ liệu 1.0, vật liệu anoint amulet tên Liquid Emotions; xem Decanter of Madness. Đừng dùng hướng dẫn Distilled Emotions cũ cho toàn bộ hệ này.","Plan your route through the Mirror and clear while staying mobile. Lower tier or intensity if enemies become too durable. Current data calls the amulet-anointment materials Liquid Emotions; use the Decanter of Madness rather than assuming older Distilled Emotions guides still apply."],
+    ["delirium-story","Delirium: Strange Reflection / Grand Mirror","Delirium: Strange Reflection / Grand Mirror","Cứu Elder Madox, đến Withered Willow, lấy Delirium Tablet; thắng 5 Delirious Map Bosses. Quay lại nhận Liquid Emotions/amulet và anoint tại Decanter. Tìm Grand Mirror, hạ hai Twinned Delirious Bosses và tương tác Strange Mirror để tiến quest.","Free Elder Madox, visit Withered Willow, receive Delirium Tablet and defeat five Delirious Map Bosses. Return for Liquid Emotions and amulet anointment at the Decanter. Investigate the Grand Mirror, defeat the twinned bosses and use the Strange Mirror to progress."],
+    ["delirium-raven","Delirium: Simulacrum và Raven Trickster","Delirium: Simulacrum and Raven Trickster","Vào Simulacrum of Delusion theo quest, sống qua thử thách, tương tác Mirror và lấy Raven’s Reflection. Về Willow, đặt Reflection vào Mirror, vào Paracosm, thắng Raven Trickster rồi báo Madox. Vật phẩm Simulacrum farm có tooltip dùng lên một map ít nhất 100% Deliriousness; không nhầm với arena quest.","Enter the quest's Simulacrum of Delusion, survive its challenge, interact with the Mirror and collect Raven’s Reflection. Return to the Willow, place the Reflection in its mirror, enter the Paracosm, defeat the Raven Trickster and report to Madox. The repeat Simulacrum item targets a map with at least 100% Deliriousness; distinguish it from the quest arena."],
     ['e','Abyss — build xử lý từng đợt quái','Abyss — controlled pack clearing','Theo vết nứt tới các điểm Abyss; hạ đám quái khi vết nứt dừng. Không lao vào hai cơ chế cùng lúc nếu hồi phục yếu. Nhặt xương/vật liệu chế tác và tiến độ Abyss; khi mở khu vực Depths hoặc boss theo nhiệm vụ, đọc điều kiện vào và chuẩn bị riêng.','Follow the fissure to its Abyss encounters and clear each pack. Avoid overlapping mechanics if recovery is weak. Collect bone/crafting rewards and Abyss progress; inspect entry conditions for later Depths or boss encounters.'],
+    ["abyss-story","Abyss: Abyssal Power / các Abyssal Wounds","Abyss: Abyssal Power / Abyssal Wounds","Gặp Lurking Creature tại Well of Souls; đóng Northern Wounds, vào Dark Domain hạ Vandroth, Blackblooded Enslaver. Tiếp tục Southern và Eastern Wounds theo nhật ký, vào Lightless Void và hạ Tasgul, Swallower of Light, nhặt Kulemak’s Invitation.","Meet the Lurking Creature in the Well of Souls, close Northern Wounds and defeat Vandroth, Blackblooded Enslaver in the Dark Domain. Follow the Southern and Eastern Wounds objectives, enter the Lightless Void, defeat Tasgul, Swallower of Light and collect Kulemak’s Invitation."],
+    ["abyss-kulemak","Abyss: Vessel of Kulemak","Abyss: Vessel of Kulemak","Mang Kulemak’s Invitation về Well of Souls, nói Lurking Creature. Thắng Vessel of Kulemak rồi quay về báo nhiệm vụ. Đây là Pinnacle cuối tuyến Abyss; không dừng checklist ở mở Abyssal Depths.","Bring Kulemak’s Invitation to the Well of Souls and speak to the Lurking Creature. Defeat the Vessel of Kulemak and report back. This is the Abyss storyline's Pinnacle encounter, not merely opening Abyssal Depths."],
 
-    ['f','Vaal Temple — giai đoạn nâng cao','Vaal Temple — advanced option','Khi dọn map ổn định, tìm cơ chế Temple đang khả dụng trong phiên bản của bạn. Xem chuỗi nhiệm vụ, phòng và thưởng trước khi quyết định nối/mở rộng đường trong đền; đừng đặt phòng rủi ro chỉ vì muốn đủ ô. Patch 1.0.1 có thay đổi passive Secrets of the Ancients Temple.','Once mapping is stable, inspect the available Temple mechanic and its quests, rooms and rewards before growing your route. Avoid risky rooms simply to fill slots. Patch 1.0.1 changes Secrets of the Ancients Temple.'],
+    ["f","Vaal Temple — Fate of the Vaal","Vaal Temple — Fate of the Vaal","Triệu hồi Doryani và Alva, cấu hình đường/phòng với Temple Console và vào Atziri’s Temple. Tìm Xipocado, Royal Architect; muốn mở Royal Access Chamber, quest yêu cầu thắng Architect trong Temple cấp 75 trở lên. Dùng Xipocado’s Console để đặt phòng hạn chế và Royal Access Chamber khi đủ điều kiện.","Summon Doryani and Alva, configure the rooms using the Temple Console and enter Atziri’s Temple. Defeat Xipocado, Royal Architect; the quest requires a level 75+ Temple kill to open the Royal Access Chamber. Use Xipocado’s Console to place restricted rooms and the chamber when eligible."],
+    ["temple-atziri","Temple: đánh Atziri và The Fell Serpent","Temple: Atziri and the Fell Serpent","Dùng Royal Access Chamber đến phòng Atziri, gặp Doryani, thắng Atziri, the Red Queen. Vào Cradle, theo Atziri và thắng Atziri, the Fell Serpent; lấy Medallion mở Atziri’s Vault. Lưu ý Hotfix 5: hiệu ứng mới của Secrets of the Ancients tăng ô Restricted Room theo Terraforming Research Room đang bị tạm tắt, chưa thấy GGG bật lại tính đến 31/12/2026. Không xây lộ trình dựa trên ô thưởng này.","Use the Royal Access Chamber to reach Atziri, speak to Doryani and defeat Atziri, the Red Queen. Enter the Cradle and defeat Atziri, the Fell Serpent; collect the Medallion to open Atziri’s Vault. Hotfix 5 temporarily disables the new Secrets of the Ancients restricted-room placement effect tied to Terraforming Research Rooms; no re-enable was found through 31 Dec 2026. Do not plan around that bonus."],
+    ["league-points","Điểm thưởng Pinnacle và cây từng cơ chế","Pinnacle rewards and separate mechanic trees","GGG 1.0 giảm thưởng khi thắng League Pinnacle Boss từ 6 xuống 3 điểm cây tương ứng; Expedition không đổi. Đọc các điều kiện mở khóa trên từng node; các bước Ritual/Breach/Delirium/Expedition/Abyss/Temple độc lập. Không cần hoàn thành mọi nhánh trước khi farm một nhánh.","GGG 1.0 changes league Pinnacle rewards from six to three points in the corresponding tree, except Expedition. Inspect individual node prerequisites; Ritual, Breach, Delirium, Expedition, Abyss and Temple routes are independent. You do not need to finish them all before farming one."],
+    ["extra-essence","Essence: giải phóng quái, lấy nguyên liệu craft","Essence: release monsters and craft","Tìm tinh thể giam quái, rê/chạm xem các Essence và rủi ro trước khi phá phong ấn. Dọn vùng xung quanh, giải phóng rồi hạ quái để lấy Essence; nâng cấp độ khó bằng cây chỉ sau khi đủ sức. Dò Edict's Aftermath, Essence Dowsing để ưu tiên loại Essence, Crystalline Overgrowth (khu 70+, sau một Gateway) cho các mục tiêu cao hơn. Không giả định Vaal Orb luôn nâng Essence.","Find crystallised monsters and inspect their Essence types and risk before releasing them. Clear nearby packs and defeat the released monster for the crafting rewards. Inspect Edict's Aftermath and Essence Dowsing to target essences; Crystalline Overgrowth applies in level 70+ areas after a gateway. Raise difficulty only when stable; a Vaal Orb is not a guaranteed upgrade."],
+    ["extra-strongbox","Strongbox: chọn thùng, đọc modifier, mở thưởng","Strongbox: choose, prepare and loot","Tìm thùng, đọc loại và modifier trước khi mở. Nếu thùng cho phép craft, cân nhắc Transmutation/Augmentation/Alchemy tùy độ hiếm và ngân sách; chuẩn bị né hoặc chống hiệu ứng nguy hiểm khi mở. Hạ toàn bộ pack bảo vệ để lấy đồ; Cartographer's Strongbox cho Waystone, Treasured Caches tăng cơ hội gặp Strongbox nhưng thêm pack. Một số thùng mở lại được, không áp dụng mặc định mọi thùng.","Identify the box type and modifiers before opening. If crafting is allowed, choose Transmutation/Augmentation/Alchemy for the rarity and budget. Prepare for ambush effects, defeat guarding packs and collect rewards. Cartographer's Strongboxes drop Waystones; Treasured Caches adds a Strongbox chance and more guards. Some reopen effects apply only to eligible boxes."],
+    ["extra-shrine","Shrine: nhận buff tạm thời rồi tận dụng map","Shrine: claim a temporary buff and keep clearing","Khi thấy Shrine, dọn tất cả quái đang hưởng hiệu ứng quanh nó, rồi tương tác để nhận buff. Xem icon và thời gian thật; chạy phần map khó khi buff hữu ích còn tác dụng. Scattered Relics ưu tiên Shrine; đừng nhầm buff Shrine là chỉ số nhân vật vĩnh viễn. Patch 1.0.1 có thêm Romira's Swarming/Reaping cho hệ Vampiric Shrine.","Defeat the monsters worshipping a Shrine, then interact to gain its temporary effect. Read the buff icon and duration and use it for the harder remaining packs. Scattered Relics targets Shrine content. Do not treat this temporary buff as permanent character stats. 1.0.1 adds Romira's Swarming and Reaping to the Vampiric Shrine system."],
+    ["extra-rogue","Rogue Exile: đấu đối thủ dùng skill/trang bị","Rogue Exile: encounter a hostile character","Gặp Rogue Exile, đánh như mục tiêu riêng: dọn quái thường trước, giữ khoảng trống né skill và đừng chồng cơ chế khác khi chưa quen. Fellow Outcasts tăng cơ hội gặp và rơi thêm Waystone; Well-equipped Opponents chọn thiên hướng Strength/Dexterity/Intelligence; Legendary Duels (70+, sau Gateway) nhắm nhóm Unique. Không coi một món Unique cụ thể là phần thưởng chắc chắn.","Treat a hostile Rogue Exile as a focused fight: clear ordinary packs, keep dodge space and avoid overlapping mechanics until familiar. Fellow Outcasts targets Exiles and extra Waystones; Well-equipped Opponents chooses an attribute focus; Legendary Duels (70+, after a Gateway) targets unique types. No specific unique drop is guaranteed."],
+    ["extra-azmeri","Azmeri Spirit: dẫn wisp và tăng thưởng","Azmeri Spirit: follow wisps and improve rewards","Tiếp cận wisp Azmeri; wisp chạy qua quái thường/Magic để Influence và nhập vào Rare/Unique thành Possessed. Đi theo tuyến đến mục tiêu, tránh bị chặn bởi nhiều pack mạnh cùng lúc. Tìm Delwyn's Tracking. On the Wind (1.0.1, có điều kiện 70+/Gateway) còn có lựa chọn giam spirit tự nhiên trong brambles đến khi thả. Đọc hiệu ứng hiện tại trước khi chạy.","Approach an Azmeri wisp; it influences ordinary/magic monsters and possesses a rare or unique target. Follow thoughtfully and avoid stacking dangerous packs. Check Delwyn's Tracking. On the Wind in 1.0.1 includes a brambles option for natural spirits, unlocked under its level/Gateway rules. Read the current option before mapping."],
+    ["extra-circle","Summoning Circle: gọi boss và kích hoạt Rune","Summoning Circle: summon bosses and reactivate runes","Dọn khu vực Circle và bật checkpoint trước. Tương tác Circle gọi boss, hạ boss. Nếu map có thêm Circle, tìm Reactivation Rune thay vì tìm nhiều vòng riêng; kích hoạt Rune rồi quay lại vòng. GGG 1.0: Rune chỉ tạo checkpoint khi checkpoint của Circle đã kích hoạt. Xem Blood on the Stones/Energised Runes nếu muốn tăng nội dung và rủi ro.","Clear the circle and activate its checkpoint first. Interact to summon and defeat the boss. Additional circles in the same map become Reactivation Runes; use those and return to the circle. In 1.0 the Rune checkpoint requires the Circle checkpoint to be activated. Review Blood on the Stones/Energised Runes for optional difficulty and extra content."],
+    ["corruption-route","Corrupted Nexus → Cleansed: farm nhóm riêng","Corrupted Nexus → Cleansed: separate farm route","Tìm vùng Corruption trên Atlas, lần theo đến Corrupted Nexus, hạ Corrupted Boss và báo Doryani theo quest. Các map lân cận đã có Coalesced Corruption chuyển thành Cleansed; kiểm tra modifier mới trước khi mở. Healing the Land cho cơ hội mục tiêu Fracturing Orb ở Cleansed từ cấp 75+ theo cây. Đừng mua đá cao chỉ để chạy Nexus: ưu tiên hoàn thành an toàn.","Find a corruption region and route to its Corrupted Nexus. Defeat the Corrupted Boss and report to Doryani if prompted. Nearby nodes with Coalesced Corruption become Cleansed; inspect their changed modifiers. The Healing the Land passive can target Fracturing Orb rewards in level 75+ Cleansed areas. Use a safe stone rather than forcing high tiers."],
+    ["sanguar-content","Nội dung Sanguar mới ở 1.0.1","New Sanguar content in 1.0.1","Nếu gặp biến thể Sanguar, đọc kỹ modifier quái: 1.0.1 thêm Essence of the Sanguar, Bloodbound Essence và modifier Sanguar cho boss được Circle triệu hồi. Cùng patch thay Armaments of Evil (Abyss) thành lựa chọn cho Rare Tier 5: một Desecrated Modifier, cơ hội 10% có hai, hoặc socket tối đa. Mở tooltip từng lựa chọn, không giả định được nhận cả ba.","Inspect Sanguar monster modifiers when those variants appear: 1.0.1 adds Essence of the Sanguar, Bloodbound Essence, and a Sanguar modifier on bosses summoned by its circle. That patch also changes Abyss Armaments of Evil to a choice for Tier 5 Rares: one Desecrated modifier, a 10% chance of two, or maximum sockets. Inspect the selected option; they are not all granted together."],
     ['g','Đo kết quả rồi đầu tư có chủ đích','Measure runs before investing','Ghi ít nhất vài lượt tương đương: bậc map, loại Tablet, chi phí đá/craft, thời gian từ mở đến cất đồ, lần chết và số vật phẩm thực nhận. So sánh theo thời gian và chi phí; tập trung điểm cây cơ chế đã chứng minh phù hợp thay vì nâng đồng loạt.','Record several comparable runs: tier, Tablets, map/crafting cost, opening-to-stashing time, deaths and actual retained loot. Compare costs and time; specialise in the tree that fits your build rather than upgrading everything at once.']
    ],
    ready:['Đã hoàn thành mục tiêu mở cơ chế bạn chọn và có lượt farm ổn định; mở thêm cơ chế khi đã kiểm soát rủi ro và chi phí.','You have unlocked your chosen mechanic and can clear it reliably; add another once risk and cost are under control.'],
    traps:[['Nhiều vật phẩm trên đất không đồng nghĩa nhiều giá trị. Loại món, mức có thể bán và thời gian nhặt mới cho thấy hiệu quả.','More drops do not automatically mean better value; consider what can be used or sold and the time spent looting.'],['Điểm riêng của Ritual/Breach/Expedition/Abyss/Delirium/Temple không phải điểm Core Atlas. Đọc tiêu đề cây và mục tiêu mở khóa.','Mechanic-tree points are not Core Atlas points. Check the selected tree and its unlock objective.']],
-   refs:['ggg','patch','ritual','abyss','expedition','breach','delirium']
+   refs:["ggg","patch","ritual","maji","abyss","abyssal","expedition","grandexp","breach","keepers","delirium","reflection","simulacrum","fate","hotfix5","hotfix6","extra","azmeri","circle","corr","tree","keywords"]
   },
   {
    goal:['Mục tiêu: thu điểm Atlas chính, mở và dùng đúng Master; tăng phần thưởng từ những loại map mình đã dọn ổn định. Master có thể phát triển song song ngay từ bước 1.','Goal: collect core Atlas points, unlock the appropriate Atlas Master and improve rewards from maps you already clear. Master progression can run in parallel from step 1.'],
    steps:[
-    ['a','Phân biệt ba hệ thống điểm','Distinguish three progression systems','Cây Core Atlas 1.0 cần 75 điểm để đầy. Điểm đến từ map có dấu thưởng trong pháo đài và mục tiêu nhiệm vụ, không tự nhận khi giết boss mọi map thường. Cây từng cơ chế và lựa chọn Master có tiến độ riêng. Mở màn hình đúng cây trước khi phân bổ.','The 1.0 core tree requires 75 points. Marked fortress maps and quest objectives award core progress, not ordinary map bosses by default. League tree points and master mission choices are separate systems.'],
+    ["a","Phân biệt ba hệ thống điểm","Distinguish three progression systems","Core Atlas 1.0 đầy ở 75 điểm. Điểm chỉ từ map đánh dấu trong pháo đài hoặc quest; số điểm sẵn có nhiều hơn nhu cầu nên phần lớn map thưởng là tùy chọn. GGG đã bỏ cơ chế tự hoàn thành map pháo đài để cấp điểm. Cây từng cơ chế và Master có tiến độ riêng.","Core Atlas 1.0 caps at 75 points. Only marked fortress maps and quest objectives grant these points; there are more points available than needed, so most such maps are optional. Automatic fortress-map completion for points was removed. League trees and Masters progress separately."],
     ['b','Thu điểm ở ô có icon và ưu tiên duy trì đá','Collect marked rewards and sustain stones','Rê/chạm ô Atlas, đọc phần thưởng điểm, điều kiện để có Ancient Modifier và yêu cầu map; xử lý các ô dễ trên đường làm nhiệm vụ trước. Khi thiếu đá, xem Eons of Domination, Eons of Contamination và Eons of Escalation trên cây thật để tận dụng thưởng Waystone theo điểm mạnh build.','Inspect Atlas node tooltips for point rewards, ancient modifiers and actual requirements. Do reachable easy objectives along your quest route first. For stone sustain, inspect the Eons of Domination, Contamination and Escalation nodes and select bonuses suited to your build.'],
-    ['c','Hilda — săn quái và Powerful Boss','Hilda — hunts and powerful bosses','Đến Hilda’s Campsite ở tây nam điểm xuất phát. Nhận mục tiêu Hilda’s Hunting, theo các Great Beast được đánh dấu và về báo cáo khi yêu cầu. Mighty Prey là lựa chọn T1 có 25% cơ hội nâng boss map thành Powerful, hữu ích lúc leo Waystone nhưng cần đủ sức đánh boss.','Visit Hilda’s Campsite southwest of the start, follow Hilda’s Hunting and the marked Great Beasts, and report back as prompted. Mighty Prey is a T1 choice with a 25% chance to upgrade a map boss to Powerful; useful for climbing stones if your build can handle the fight.'],
+    ["c","Hilda — săn 4 Great Beast và Powerful Boss","Hilda — four Great Beasts and powerful bosses","Đến trại Hilda tây nam, nhận Hilda’s Hunting. Săn bốn Great Beasts được đánh dấu và về báo cáo để mở các hàng Master. Mighty Prey (T1) có 25% cơ hội nâng boss thành Powerful, giúp leo Waystone nhưng tăng độ khó.","Visit Hilda's camp southwest of the start and accept Hilda’s Hunting. Hunt four marked Great Beasts and report to unlock Master rows. Mighty Prey (T1) gives a 25% chance to upgrade a boss to Powerful, useful for tiers but harder to defeat."],
     ['d','Doryani — Corruption Nexus và hồi sinh','Doryani — corruption and revivals','Tìm Corrupted Nexus và hoàn thành mục tiêu thanh tẩy để mở Doryani’s Science. Mở các hàng lựa chọn theo nhiệm vụ. Stitch the Flesh cho thêm một lượt hồi sinh map trong giới hạn sáu; dùng khi học map. Đọc kỹ Head of the Snake: đây là lựa chọn đánh Pinnacle không hồi sinh, không phải nâng an toàn.','Complete a Corruption Nexus objective to unlock Doryani’s Science. Advance its mission rows. Stitch the Flesh adds a map revival up to six and is useful while learning; Head of the Snake disables Pinnacle revivals and is not a safety upgrade.'],
-    ['e','Jado — các bản đồ dị thường','Jado — anomaly maps','Khởi động Jado’s Spycraft bằng anomaly map gần vùng xuất phát. Theo dấu The Sealed Vault, The Jade Isles, Sacred Reservoir và Derelict Mansion; hạ Deadly Map Bosses theo nhật ký. Chọn phần thưởng liên quan Spirit/Strongbox phù hợp, kiểm tra điều kiện map đặc biệt trước khi mở.','Start Jado’s Spycraft through the nearby anomaly map. Track the Sealed Vault, Jade Isles, Sacred Reservoir and Derelict Mansion Deadly Map Bosses. Select spirit or strongbox bonuses suited to your build and inspect special-map restrictions.'],
-    ['f','Kích hoạt Master và hoàn thiện cây','Activate a master and finish the tree','Mỗi Master có lựa chọn theo từng hàng; mở hàng bằng nhiệm vụ, chọn perk và kiểm tra Master đang hoạt động trước khi mở map. Sau khi ổn định Waystone, chọn một cơ chế như Shrine, Essence hay Strongbox theo điểm mạnh build. Cây 75 điểm cuối cùng có thể đầy; các nút nhiều lựa chọn vẫn cần đặt đúng hiệu ứng.','Unlock each master’s choice rows through missions, select perks and verify which master is active before opening. Once Waystones are stable, focus on shrines, essences or strongboxes that suit you. The core tree can reach all 75 points, while multi-choice nodes still need the intended effect.']
+    ["e","Jado — bốn Deadly Map Boss","Jado — four Deadly Map Bosses","Khởi động Jado’s Spycraft, theo mục tiêu bốn map The Sealed Vault, The Jade Isles, Sacred Reservoir và Derelict Mansion. Hạ 4 Deadly Map Bosses, bật đúng lựa chọn Master. Đây đều là map GGG nêu không cho lặp khi chết; đừng ghép đá quá khó.","Progress Jado’s Spycraft through the four maps: The Sealed Vault, The Jade Isles, Sacred Reservoir and Derelict Mansion. Defeat the four Deadly Map Bosses to advance choices. All four are listed by GGG as maps that cannot be redone after death; select safe Waystones."],
+    ["f","Kích hoạt Master và hoàn thiện cây","Activate a master and finish the tree","Mỗi Master có 4 hàng lựa chọn, mỗi hàng 3 perk (12 lựa chọn / Master); chọn một perk mỗi hàng đã mở. Ba bộ lựa chọn giữ riêng, đổi Master đang hoạt động bằng quick select giữa các map. Kiểm tra Master đang bật trước khi mở; chuyển đổi không phải phân bổ lại Core Atlas.","Each Master has four rows with three perks per row (twelve choices per Master); select one from each unlocked row. All three setups remain separately saved; switch the active Master through quick select between maps. Verify your active Master before opening; it is distinct from reallocating Core points."],
+    ["core-milestones","Điểm có nhưng perk chưa chạy: kiểm tra mốc","Points allocated but a bonus is inactive","Rê/chạm node Core và so yêu cầu với cấp khu. Ví dụ Crystalline Overgrowth/Legendary Duels áp dụng khu 70+ và sau một Gateway; Overlord's Domain đòi Western Enigma, Overlord's Influence đòi Eastern Enigma; Heart of Corruption áp dụng khu 75+ sau Burning Monolith. Có điểm chưa chắc hiệu lực ở map thấp; chọn đúng phương án multichoice và không nhầm với cấp nhân vật.","Inspect the Core node requirement against area level. For example Crystalline Overgrowth/Legendary Duels apply in 70+ areas after a Gateway; Overlord's Domain needs Western Enigma, Overlord's Influence needs Eastern Enigma; Heart of Corruption applies in 75+ areas after Burning Monolith. Allocation alone does not activate it at low map levels; select its choice and use area level, not character level."],
+    ["master-pinnacle","Đọc lựa chọn Master theo luật Pinnacle","Read Master options against Pinnacle rules","Không bật Head of the Snake nếu muốn hồi sinh ở Pinnacle; GGG 1.0 xác nhận không được hồi sinh khi hiệu ứng áp dụng. Ví dụ Doryani Stitch the Flesh tăng một hồi sinh tối đa 6. Jado Stolen Relics tạo Ornate Strongbox theo 1.0, không phải Strongbox thường. Dùng tooltip để quyết định thay vì chạy theo một set perk cố định.","Do not enable Head of the Snake when you want revivals during Pinnacles; GGG 1.0 confirms its effect forbids them. Doryani’s Stitch the Flesh adds one revival up to six. In 1.0 Jado's Stolen Relics creates an Ornate rather than ordinary Strongbox. Choose perks according to your actual objectives."]
    ],
    ready:['Bạn xem được bao nhiêu điểm Core đang thiếu, biết Master nào đang hoạt động và chọn đúng perk cho lượt chạy. Tiếp tục thu ô thưởng và nhiệm vụ chưa hoàn thành.','You can identify missing core points and the current master, with a suitable perk selected. Continue remaining marked maps and quest rewards.'],
    traps:[['Không thấy thưởng điểm: không phải mọi icon/cơ chế đều là điểm cây chính; đọc tooltip và tiến độ nhiệm vụ.','Not every mechanic icon gives core points. Read the reward tooltip and associated quest.'],['Một số lựa chọn tăng thưởng bằng cách tăng nguy hiểm. Tránh bật nhầm Head of the Snake khi đang học Pinnacle boss.','Some choices trade safety for rewards; avoid enabling Head of the Snake while learning Pinnacle bosses.']],
-   refs:['ggg','masters','tree','stones','patch']
+   refs:["ggg","masters","tree","stones","patch","corr"]
   }
  ];
- function endgamePlan131(i,key){
-  const p=endgamePlans131[i],storageKey=key+':detail131:'+i;
-  const checked=new Set();
+ const taskItems137={"1":["Orb of Alchemy","Nâng đá thường thành Rare","Upgrade a normal stone to rare"],"2":["Exalted Orb","Ví dụ vật phẩm để ghi chi phí/loot","Example item for recording costs/loot"],"4":["Chaos Orb","Ví dụ vật phẩm để ghi chi phí/loot","Example item for recording costs/loot"],"5":["Divine Orb","Ví dụ vật phẩm để ghi chi phí/loot","Example item for recording costs/loot"],"10":["Orb of Augmentation","Thêm modifier cho đồ Magic","Add a modifier to Magic gear"],"17":["Fracturing Orb","Ví dụ loot Cleansed cấp 75+ với điều kiện Healing the Land; không phải perk Master","Example level-75+ Cleansed loot with Healing the Land; not a Master perk"],"32":["Orb of Transmutation","Nâng đá thường thành Magic","Upgrade a normal stone to magic"],"39":["Vaal Orb","Vật phẩm Corrupt; không bảo đảm nâng bậc","Corruption item; no guaranteed tier upgrade"],"44":["An Audience with the King","Vật phẩm mở Crux of Nothingness","Item revealing the Crux of Nothingness"],"46":["Breachlord Sac","Vật phẩm cho Dreamer trong quest","Quest item given to the Dreamer"],"48":["Ancient Crisis Fragment","Ảnh mảnh Ancient; kiểm tra Quest Items/Pinnacle Keys","Ancient fragment art; check Quest Items/Pinnacle Key"],"51":["Faded Crisis Fragment","Mảnh cửa đánh lại; không bắt buộc tuyến 2 Enigma","Repeat-door fragment; not required for the two-Enigma story"],"52":["Kulemak's Invitation","Vật phẩm mở tuyến Vessel of Kulemak","Item for the Vessel of Kulemak quest"],"54":["Origin Cradle","Ảnh Cradle; kiểm tra vật phẩm Quest hoặc Pinnacle Key","Cradle art; check Quest/Pinnacle Key variant"],"55":["Raven's Reflection","Vật phẩm quest đặt vào Mirror","Quest item placed in the mirror"],"56":["Sevira's Second Signet","Chìa mở trận Sevira; có phiên bản quest và farm","Sevira encounter key; quest/repeat variant"],"57":["Sevira's Third Signet","Chìa mở trận Sevira; có phiên bản quest và farm","Sevira encounter key; quest/repeat variant"],"58":["Simulacrum","Vật phẩm farm; không phải tên arena quest","Repeat item, not the quest arena"],"60":["The Triskelion Reforged","Vật phẩm mở Fallen Star","Item for the Fallen Star"],"64":["Head of the King","Vật phẩm quest để đặt Effigy","Quest item for the Effigy"],"65":["Origin Core","Ảnh Core; phân biệt quest và đánh lại","Core art; distinguish quest and repeat versions"],"66":["Origin Spark","Ảnh Spark; kiểm tra vật phẩm Quest hoặc Pinnacle Key","Spark art; check Quest/Pinnacle Key variant"],"68":["Sevira's First Signet","Chìa mở trận Sevira; có phiên bản quest và farm","Sevira encounter key; quest/repeat variant"],"69":["Shattered Triskelion","Vật phẩm tuyến Expedition","Expedition storyline item"],"73":["Weathered Crisis Fragment","Ảnh mảnh Weathered; kiểm tra phiên bản quest/key","Weathered fragment art; check quest/key variant"],"76":["Amanamu's Gaze","Ví dụ vật phẩm Abyss, không phải điều kiện vào","Example Abyss reward, not an entry condition"],"77":["Ancient Collarbone","Ví dụ xương chế tác Abyss","Example Abyss crafting bone"],"530":["Expedition Logbook","Ảnh Logbook farm; không phải tên Logbook quest riêng","Repeat Logbook art; not a named quest Logbook"],"552":["Diluted Liquid Greed","Ví dụ Liquid Emotion để anoint","Example Liquid Emotion for anointment"],"553":["Diluted Liquid Guilt","Ví dụ Liquid Emotion để anoint","Example Liquid Emotion for anointment"],"559":["Breachstone","Ảnh Breachstone; kiểm tra bản quest mở Breach City","Breachstone art; check the quest version revealing Breach City"],"560":["Carapace Catalyst","Ví dụ Catalyst thu từ Breach","Example Breach Catalyst"],"615":["Eternal Gold","Forgemark trong phần thưởng","Forgemark reward option"],"618":["Undying Hide","Forgemark trong phần thưởng","Forgemark reward option"],"624":["Sovereign Iron","Forgemark trong phần thưởng","Forgemark reward option"],"880":["Window to Paradise","Ví dụ khiên có kháng nguyên tố","Example shield with elemental resistances"],"917":["Wanderlust","Ví dụ giày có tốc chạy, không bắt buộc","Example movement-speed boots, not required"],"1099":["Nascent Hope","Ví dụ Charm kích hoạt khi bị Frozen","Example charm used when Frozen"],"1135":["Overseer Tablet","Tablet liên quan Powerful Map Boss","Tablet for Powerful Map Boss content"],"1136":["Delirium Tablet","Tablet cơ chế Delirium","Delirium mechanic Tablet"],"1137":["Ritual Tablet","Tablet cơ chế Ritual","Ritual mechanic Tablet"],"1138":["Irradiated Tablet","Tablet liên quan cấp khu vực","Tablet for area level"],"1139":["Abyss Tablet","Tablet cơ chế Abyss","Abyss mechanic Tablet"],"1140":["Breach Tablet","Tablet cơ chế Breach","Breach mechanic Tablet"],"1141":["Temple Tablet","Tablet cơ chế Temple; không phải chìa vào phòng Atziri","Temple mechanic Tablet, not the key to Atziri’s chamber"],"1142":["Expedition Tablet","Tablet cơ chế Expedition","Expedition mechanic Tablet"],"192":["Greater Essence of Flames","Ví dụ Greater Essence để craft; không phải phần thưởng chắc chắn","Example Greater Essence for crafting; not a guaranteed drop"],"254":["Perfect Essence of Flames","Ví dụ Perfect Essence; đọc thuộc tính trước khi dùng","Example Perfect Essence; inspect its crafting restrictions"],"619":["Sanguar Resin","Tên cũ: Crimson Copper","Formerly Crimson Copper"],"614":["Sanguar Thread","Tên cũ: Crimson Leather","Formerly Crimson Leather"],"621":["Sanguar Oil","Tên cũ: Crimson Silver","Formerly Crimson Silver"]};
+ const taskPhotos137={};
+ const taskArtRows137=[{"a":{"p":["shop","map"]},"b":{"i":[917,1099,880]},"c":{"p":["map"]},"d":{"p":["atlas"]},"map-return":{"p":["atlas"]},"e":{"p":["atlas","gate"]},"f":{"p":["hilda","faction"]}},{"a":{"p":["shop"]},"b":{"i":[1135],"p":["map"]},"c":{"i":[32,10,1]},"d":{"i":[1138,1135,1137],"p":["map"]},"fail-retry":{"i":[1137]},"e":{"p":["shop","forge"]},"f":{"i":[39],"p":["map"]},"fragments":{"i":[48,51,73,54,66]},"same-tier":{"i":[1135]}},{"a":{"p":["gate"]},"b":{"p":["monolith"]},"c":{"i":[48]},"d":{"i":[73]},"missing-fragment":{"i":[48,73]},"e":{"p":["ash","monolith"]},"f":{},"repeat-ash":{"i":[48,51,73]},"citadels":{"i":[48,51,73]},"city-power":{}},{"a":{"i":[66,54]},"b":{"i":[66]},"c":{"i":[54]},"missed-origin":{"i":[66,54]},"d":{"i":[66,54,65]},"e":{"i":[65],"p":["divinity"]},"f":{},"repeat-divinity":{"i":[66,54,65]}},{"a":{"p":["stronghold"]},"b":{"p":["faction"]},"c":{},"d":{},"frozen":{"i":[68,56,57]},"e":{"p":["map"]},"f":{"i":[68,56,57]},"sevira-fight":{"i":[68,56,57]},"sovereign-turn-in":{"i":[624,618,615]},"g":{"p":["stronghold"]},"beckon":{"i":[68,56,57]},"supplies-recruit":{},"sanguar-craft":{"i":[619,614,621]},"faction-live":{}},{"a":{"i":[1137,44],"p":["ritual"]},"ritual-story":{"i":[44,64]},"ritual-bodach":{"i":[64]},"b":{"i":[1140,560],"p":["breach"]},"breach-story":{"i":[559]},"breach-xesht":{"i":[46]},"c":{"i":[1142,530],"p":["expedition"]},"expedition-story":{"i":[530]},"expedition-aberration":{"i":[69,60]},"d":{"i":[1136,552,553]},"delirium-story":{"i":[1136,552]},"delirium-raven":{"i":[58,55]},"e":{"i":[1139,77]},"abyss-story":{"i":[52]},"abyss-kulemak":{"i":[52]},"f":{"i":[1141]},"temple-atziri":{"i":[1141]},"league-points":{"i":[1137,1140,1142,1136,1139,1141]},"g":{"i":[4,5,2]},"extra-essence":{"i":[192,254,39]},"extra-strongbox":{"i":[32,10,1]},"extra-shrine":{},"extra-rogue":{},"extra-azmeri":{},"extra-circle":{},"corruption-route":{"i":[17]},"sanguar-content":{}},{"a":{"p":["atlas"]},"b":{"p":["atlas"]},"c":{"i":[1135],"p":["hilda"]},"d":{"i":[17]},"e":{},"f":{},"master-pinnacle":{},"core-milestones":{}}];
 
-  try{const a=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(a))for(const v of a)if(p.steps.some(r=>r[0]===v))checked.add(v)}catch{}
+ // Verified visual references, never synthetic gameplay; item ids checked against SQLite and bundled image bytes.
+ let taskRowSerial137=0;
+ function openTaskPhoto137(src,title){
+  const dlg=el('dialog',null,'taskPhotoDialog137'),heading=el('h3',title);
+  heading.id='taskPhotoTitle137-'+(++taskRowSerial137);dlg.setAttribute('aria-labelledby',heading.id);
+  const close=el('button',t('Đóng ảnh','Close image'),'taskPhotoClose137');close.type='button';close.onclick=()=>dlg.close();
+  const img=el('img');img.alt=title;img.src=src;
+  const source=el('a','PoE2 Build · gameplay 1.0 ↗');source.href='https://pathofexile2build.com/guides/endgame';source.target='_blank';source.rel='noopener noreferrer';
+  dlg.append(box('taskPhotoHeader137',heading,close),img,source);
+  dlg.addEventListener('close',()=>dlg.remove(),{once:true});dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+  document.body.append(dlg);dlg.showModal();
+ }
+ function taskVisual137(step,id){
+  const row=taskArtRows137[step]?.[id]||{},items=row.i||[],captures=row.p||[];
+  const strip=box('taskVisualStrip137'),wrap=box('taskVisual137');
+  wrap.dataset.visual137=String(step+1)+':'+id;
+  const title=el('strong',t('Hình ảnh nhận diện','Visual references'),'taskVisualTitle137');
+  const missing=el('small',captures.length&&!taskPhotos137[captures[0]]?t('Ảnh gameplay phù hợp hiện chỉ có trong bản cục bộ.','Matching gameplay capture is available in the local edition only.'):t('Chưa có ảnh phù hợp trong thư viện hiện tại.','No matching image in the current library.'),'taskNoImage137');
+  const showMissing=()=>{if(!strip.children.length){wrap.classList.add('taskVisualMissing137');missing.hidden=false}};
+  const add=(kind,identity,src,name,vi,en)=>{
+   const fig=el('figure',null,'taskArt137 '+(kind==='photo'?'taskPhoto137':'taskItem137'));
+   fig.dataset.artKind=kind;fig.dataset.artId=String(identity);fig.dataset.artName=name;fig.dataset.loadState='pending';
+   const caption=el('figcaption',null,'taskArtCaption137'),img=el('img');
+   const label=kind==='photo'?t(vi,en):name;
+   if(kind==='photo'){
+    const open=el('button',null,'taskPhotoOpen137');open.type='button';open.title=t('Bấm để xem ảnh lớn','Open full-size image');
+    open.setAttribute('aria-label',t('Xem ảnh lớn: ','Open full-size image: ')+label);
+    open.onclick=()=>openTaskPhoto137(src,label);
+    open.append(img);fig.append(open);
+    caption.append(el('strong',label),el('small',t('Ảnh gameplay 1.0 · bấm để phóng lớn','Gameplay 1.0 · click to enlarge')));
+   }else{
+    fig.append(img);caption.append(el('strong',name),lang(vi,en));
+   }
+   fig.append(caption);img.alt=label;img.title=label;img.loading='eager';img.decoding='async';
+   const fail=()=>{if(fig.dataset.loadState==='loaded')return;fig.remove();showMissing()};
+   img.addEventListener('load',()=>{if(img.naturalWidth>0)fig.dataset.loadState='loaded'},{once:true});
+   img.addEventListener('error',fail,{once:true});strip.append(fig);img.src=src;
+   setTimeout(()=>{if(fig.isConnected&&fig.dataset.loadState!=='loaded'&&!(img.complete&&img.naturalWidth>0))fail()},12000);
+  };
+  for(const p of captures){const data=taskPhotos137[p];if(!data)continue;const [file,vi,en]=data;add('photo',file,'/endgame-art126/'+file+'.webp',file,vi,en)}
+  for(const art of items){const data=taskItems137[art];if(!data)continue;const [name,vi,en]=data;add('item',art,'/art/item/'+art,name,vi,en)}
+  missing.hidden=true;wrap.append(title,strip,missing);showMissing();return wrap;
+ }
+ function readChecklist149(i,key){
+  const allowed=new Set(endgamePlans131[i].steps.map(r=>r[0]));
+  try{const a=JSON.parse(localStorage.getItem(key+':detail131:'+i));if(Array.isArray(a))return new Set(a.filter(v=>allowed.has(v)))}catch{}
+  return new Set();
+ }
+ function taskCategory149(id){
+  for(const [prefix,first] of [['ritual','a'],['breach','b'],['expedition','c'],['delirium','d'],['abyss','e'],['temple','f']])if(id===first||id.startsWith(prefix+'-'))return prefix;
+  return id.startsWith('extra-')||id==='corruption-route'||id==='sanguar-content'?'extra':'common';
+ }
+ function endgamePlan131(i,key,onProgress){
+  const p=endgamePlans131[i],storageKey=key+':detail131:'+i,checked=readChecklist149(i,key),rows=[];
   const count=el('strong','','taskCount131');count.setAttribute('aria-live','polite');
   const saveStatus=el('small','','taskSave131');saveStatus.setAttribute('role','status');
-  const refresh=()=>{count.textContent=checked.size+' / '+p.steps.length};
+  const refresh=()=>{count.textContent=checked.size+' / '+p.steps.length;onProgress?.()};
   const taskList=box('taskList131');
   p.steps.forEach(([id,vh,eh,vi,en],j)=>{
-   const input=el('input');input.type='checkbox';input.checked=checked.has(id);
-   const row=el('label',null,'taskRow131');row.dataset.task131=id;row.classList.toggle('taskDone131',input.checked);
+   const input=el('input');input.type='checkbox';input.checked=checked.has(id);input.id='task131-'+(++taskRowSerial137);
+   const row=el('div',null,'taskRow131');row.dataset.task131=id;row.classList.toggle('taskDone131',input.checked);
    input.onchange=()=>{
     if(input.checked)checked.add(id);else checked.delete(id);
-    row.classList.toggle('taskDone131',input.checked);refresh();
+    row.classList.toggle('taskDone131',input.checked);
     try{localStorage.setItem(storageKey,JSON.stringify([...checked]));saveStatus.textContent=''}catch{saveStatus.textContent=t('Không lưu được checklist','Checklist could not be saved')}
+    refresh();applyFilters();
    };
-   row.append(input,box('taskNumber131',el('span',String(j+1).padStart(2,'0'))),box('taskCopy131',el('strong',t(vh,eh)),lang(vi,en)));
-   taskList.append(row);
+   const number=el('label',null,'taskNumber131');number.htmlFor=input.id;number.append(el('span',String(j+1).padStart(2,'0')));
+   const copy=el('label',null,'taskCopy131');copy.htmlFor=input.id;copy.append(el('strong',t(vh,eh)),lang(vi,en));
+   row.append(input,number,copy,taskVisual137(i,id));
+   taskList.append(row);rows.push({id,row,input,search:[vh,eh,vi,en,id].join(' ')});
   });
-  refresh();
-  const actions=box('taskTop131',el('h5',t('Việc cần làm theo thứ tự','Detailed action checklist')),count);
-  const list=el('details',null,'taskDetails131');list.open=true;list.append(el('summary',t('Các thao tác trong game','In-game walkthrough')),actions,taskList,saveStatus,el('small',t('Đánh dấu sau khi tự kiểm tra trong game. Checklist được lưu trên trình duyệt, không thay đổi dữ liệu nhân vật.','Mark tasks after checking in game. This checklist is saved in your browser and does not modify the character.')));
+  function normalized(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim()}
+  const query=el('input');query.type='search';query.placeholder=t('Tìm nhiệm vụ, boss, vật phẩm…','Find a task, boss, item…');query.setAttribute('aria-label',t('Tìm trong mục','Search within section'));query.className='taskQuery149';
+  const select=el('select',null,'taskGroup149');select.setAttribute('aria-label',t('Chọn nhánh farm','Choose farming route'));
+  const categories=[['',t('Tất cả nhánh','All routes')],['ritual','Ritual'],['breach','Breach'],['expedition','Expedition'],['delirium','Delirium'],['abyss','Abyss'],['temple','Temple'],['extra',t('Nội dung phụ / Core','Extra content / Core')],['common',t('Điểm / đo kết quả','Points / measurement')]];
+  for(const [value,title] of categories){const opt=el('option',title);opt.value=value;select.append(opt)}
+  const pending=el('input');pending.type='checkbox';const pendingLabel=el('label',null,'taskPending149');pendingLabel.append(pending,el('span',t('Chỉ việc chưa xong','Only unchecked tasks')));
+  const filtered=el('small','','taskFiltered149');filtered.setAttribute('role','status');
+  const empty=el('p',t('Không có việc phù hợp. Xóa bộ lọc để xem tất cả.','No matching tasks. Clear filters to see all.'),'taskEmpty149');empty.hidden=true;
+  function applyFilters(){
+   const q=normalized(query.value),g=i===5?select.value:'';let visible=0;
+   for(const item of rows){const match=(!pending.checked||!item.input.checked)&&(!g||taskCategory149(item.id)===g)&&(!q||normalized(item.search).includes(q));item.row.hidden=!match;if(match)visible++}
+   filtered.textContent=t('Hiện ','Showing ')+visible+' / '+rows.length;empty.hidden=visible!==0;
+   jump.disabled=!rows.some(item=>!item.input.checked);
+  }
+  const clear=btn(t('Xóa lọc','Clear filters'),()=>{query.value='';select.value='';pending.checked=false;applyFilters()});
+  const jump=btn(t('Tới việc chưa xong ↓','Next unchecked task ↓'),()=>{
+   const item=rows.find(x=>!x.input.checked);if(!item)return;
+   if(item.row.hidden){query.value='';select.value='';pending.checked=false;applyFilters()}
+   item.row.scrollIntoView({block:'start'});item.input.focus({preventScroll:true});
+  });
+  const actions=box('taskTop131',el('h5',t(i===5?'Các nhánh độc lập: chỉ chọn cơ chế muốn làm':'Các việc cần làm trong mục này',i===5?'Independent routes: choose the mechanic you want':'Actions in this section')),count);
+  const filter=box('taskFilter149',query,...(i===5?[select]:[]),pendingLabel,box('taskQuick149',jump,clear),filtered);
+  query.addEventListener('input',applyFilters);select.addEventListener('change',applyFilters);pending.addEventListener('change',applyFilters);
+  refresh();applyFilters();
+  const list=el('details',null,'taskDetails131');list.open=true;list.append(el('summary',t('Các thao tác trong game','In-game walkthrough')),actions,filter,taskList,empty,saveStatus,el('small',t('Đánh dấu sau khi tự kiểm tra trong game. Checklist được lưu trên trình duyệt, không thay đổi dữ liệu nhân vật.','Mark tasks after checking in game. This checklist is saved in your browser and does not modify the character.')));
   const ready=box('taskReady131',el('strong',t('✓ Khi nào nên chuyển bước','✓ When to progress')),lang(...p.ready));
   const warn=el('details',null,'taskWarn131');warn.open=true;warn.append(el('summary',t('Nếu bị kẹt hoặc chết nhiều','If you get stuck or die frequently')));
   for(const issue of p.traps)warn.append(lang(...issue));
   const sources=el('details',null,'taskSources131');
-  sources.append(el('summary',t('Nguồn đối chiếu cơ chế · Patch 1.0/1.0.1','Mechanic references · Patch 1.0/1.0.1')),el('p',t('Lộ trình do Atlas biên soạn. Mốc gợi ý và thứ tự ưu tiên không phải toàn bộ yêu cầu bắt buộc; tooltip và nhật ký trong game quyết định.','Original Atlas walkthrough. Recommended milestones and priorities are not universal entry gates; use the in-game tooltip and quest log.')));
+  sources.append(el('summary',t('Nguồn đối chiếu cơ chế · Patch 1.0/1.0.1 (Hotfix 8)','Mechanic references · Patch 1.0/1.0.1 (Hotfix 8)')),el('p',t('Lộ trình do Atlas biên soạn. Mốc gợi ý và thứ tự ưu tiên không phải toàn bộ yêu cầu bắt buộc; tooltip và nhật ký trong game quyết định.','Original Atlas walkthrough. Recommended milestones and priorities are not universal entry gates; use the in-game tooltip and quest log.')));
   const links=box('actions');for(const ref of p.refs)links.append(link(...endgameFacts131[ref]));sources.append(links);
   return box('endgamePlan131',box('taskGoal131',el('strong',t('Mục tiêu giai đoạn','Stage objective')),lang(...p.goal)),list,ready,warn,sources);
  }
-
 
  function atlas115(guide){
   const route=[
@@ -3505,21 +3932,28 @@
    [492,'Bậc thầy Atlas','Atlas Masters','Tìm trại phía Tây Nam để nhận mục tiêu của Hilda. Với Doryani, tìm Corrupted Nexus. Với Jado, kiểm tra nhiệm vụ bản đồ dị thường. Chọn Doryani khi mở rộng Atlas, Jado khi săn bản đồ dị thường hoặc Hilda khi phối nhiều loại Tablet.','Check the southwestern camp for Hilda’s objectives, Corrupted Nexus for Doryani and unique map objectives for Jado. Try Doryani for exploration, Jado for unique maps or Hilda for mixed Tablets.']
   ]
   const video=(sec)=>link('https://www.youtube.com/watch?v=H7oIDPyNSmw&t='+sec+'s','ThienDi Gaming · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'))
-  const section=box('atlas115',el('h3',t('Bản đồ cuối game','Endgame maps')),el('small',t('Atlas 1.0 · Lộ trình tham khảo chung, lưu theo build trên trình duyệt này','Atlas 1.0 · General route saved per build in this browser')),video(142))
+  const section=box('atlas115',el('h3',t('Bản đồ cuối game','Endgame maps')),el('small',t('Atlas kiểm tra GGG 1.0.1 Hotfix 8 · Lộ trình tham khảo lưu theo build','Atlas checked against GGG 1.0.1 Hotfix 8 · Reference walkthrough saved per build')),video(142))
   if(guide.standalone){
    section.classList.add('panel')
-   section.replaceChildren(el('div','ATLAS / POE2 1.0','eyebrow'),el('h1',t('Bản đồ cuối game','Endgame')),lang('Bắt đầu sau chiến dịch. Chọn một trong 7 bước dưới đây. Tiến độ ở đây được lưu riêng trên trình duyệt, độc lập với từng build.','Start after the campaign. Pick one of the seven steps below. Progress stays in this browser, separate from individual builds.'),video(142))
+   section.replaceChildren(el('div','ATLAS / POE2 1.0.1 HOTFIX 8','eyebrow'),el('h1',t('Bản đồ cuối game','Endgame')),lang('Đây là 7 mục hướng dẫn tự biên soạn sau chiến dịch, không phải bản đồ Atlas trực tiếp của nhân vật. Các ô và đường nối thực tế thuộc Atlas riêng trong game. Mục 1–4 là tuyến Legacy of the Precursors; mục 5 (league), 6 (farm) và 7 (Masters) là các nhánh song song, không bắt buộc để mở Arbiter. Checklist lưu trên trình duyệt.','These seven sections are an original post-campaign walkthrough, not a live copy of your character’s Atlas. Actual nodes and paths belong to your in-game Atlas. Sections 1–4 cover Legacy of the Precursors; 5 (league), 6 (farming) and 7 (Masters) run alongside it rather than gating the Arbiters. The checklist is saved in your browser.'),video(142))
   }
   const key='atlas-route-1:'+guide.url
   let done=Array(7).fill(false)
   try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved)&&saved.length===7)done=saved.map(v=>v===true)}catch{}
   const nav=box('actions'),body=box('route115'),progress=el('strong'),status=el('small')
   status.setAttribute('role','status')
+  const taskGlobal=el('strong','','taskGlobalText149'),totalBar=el('progress');totalBar.setAttribute('aria-label',t('Tiến độ thao tác đã chọn','Walkthrough task progress'))
+  const global=box('taskGlobal149',taskGlobal,totalBar,el('small',t('Tiến độ đánh dấu riêng: nhánh farm, league và Masters là tùy chọn, không cần hoàn thành hết để mở Arbiter.','Tracking only: farm, league and Masters are optional, not all required for Arbiter.')))
+  const patchNotice=el('details',null,'patchNotice149');patchNotice.open=true;
   function refresh(){
    progress.textContent=done.filter(Boolean).length+' / 7'
-   Array.from(nav.children).forEach((b,i)=>b.textContent=(done[i]?'✓ ':'')+(i+1)+'. '+t(route[i][1],route[i][2]))
+   const counts=route.map((_,i)=>readChecklist149(i,key).size),total=endgamePlans131.reduce((n,p)=>n+p.steps.length,0),complete=counts.reduce((n,v)=>n+v,0);
+   totalBar.max=total;totalBar.value=complete;taskGlobal.textContent=t('Việc đã đánh dấu: ','Marked actions: ')+complete+' / '+total;
+   Array.from(nav.children).forEach((b,i)=>{b.replaceChildren(document.createTextNode((done[i]?'✓ ':'')+(i+1)+'. '+t(route[i][1],route[i][2])),el('span',counts[i]+' / '+endgamePlans131[i].steps.length,'routeBadge149'))})
   }
+  patchNotice.append(el('summary',t('Đã rà bản 1.0.1 Hotfix 8 · 31/12/2026','Reviewed 1.0.1 Hotfix 8 · 31 Dec 2026')),lang('Chú ý: ô Restricted Room mới của Secrets of the Ancients vẫn tạm tắt từ Hotfix 5; Hotfix 6 sửa Reroll Ritual ở Couch Co-op; Hotfix 8 sửa cấp Sevira sau lần thắng đầu và sát thương Oriana/Eldra. Không coi checklist là bản đồ trực tiếp hay trạng thái phe theo thời gian thực.','Note: Hotfix 5 temporarily disabled the new Secrets of the Ancients restricted-room effect; Hotfix 6 fixed couch co-op Ritual rerolls; Hotfix 8 corrects Sevira’s level after the first kill and adjusts Oriana/Eldra damage. This checklist is not a live character map or real-time faction state.'),box('actions',...['hotfix5','hotfix6','hotfix8'].map(ref=>link(...endgameFacts131[ref]))));
   function show(i){
+   try{localStorage.setItem(key+':active149',String(i))}catch{}
    const [sec,vi,en,a,b]=route[i]
    Array.from(nav.children).forEach((tab,k)=>tab.setAttribute('aria-pressed',String(k===i)))
    const check=el('input');check.type='checkbox';check.checked=done[i]
@@ -3528,7 +3962,7 @@
     try{localStorage.setItem(key,JSON.stringify(done));status.textContent=''}catch{status.textContent=t('Không lưu được trên máy','Local save failed')}
    }
    const label=el('label');label.append(check,document.createTextNode(t(' Đã hoàn thành',' Completed')))
-    const field=atlasFieldGuide125(i),plan=endgamePlan131(i,key);
+    const field=atlasFieldGuide125(i),plan=endgamePlan131(i,key,refresh);
     const goFigure=btn(t('Xem hình và dấu mốc','View visual reference'),()=>field.scrollIntoView({block:'start'}));
     const goPlan=btn(t('Về việc cần làm','Back to checklist'),()=>plan.scrollIntoView({block:'start'}));
     const previous=btn(t('← Bước trước','← Previous step'),()=>{show(i-1);nav.scrollIntoView({block:'start'})});previous.disabled=i===0;
@@ -3536,20 +3970,24 @@
     body.replaceChildren(el('h4',t(vi,en)),box('actions',goFigure),plan,field,goPlan,video(sec),label,box('actions',previous,next))
   }
   nav.classList.add('routeNav124');route.forEach((_,i)=>{const b=btn('',()=>show(i));b.dataset.step=String(i);nav.append(b)})
-  refresh();show(done.every(Boolean)?route.length-1:done.indexOf(false))
+  let initial=done.every(Boolean)?route.length-1:done.indexOf(false)
+  try{const raw=localStorage.getItem(key+':active149');if(/^[0-6]$/.test(raw||''))initial=Number(raw)}catch{}
+  refresh();show(initial)
   const warn=el('details')
-  warn.append(el('summary',t('6 bản đồ cần chuẩn bị trước khi vào','6 maps to prepare for')),lang('Theo video, nếu chết bạn có thể mất lượt ở các bản đồ sau. Kiểm tra cảnh báo trên giao diện trước khi mở.','The guide warns that dying can cost the attempt on these maps. Check the in-game warning before opening.'))
+  warn.append(el('summary',t('⚠ 6 bản đồ không thể làm lại khi chết','⚠ Six maps cannot be redone after death')),lang('GGG 1.0 ghi rõ sáu bản đồ bên dưới không cho làm lại nếu thất bại vì chết. Xem số hồi sinh/cảnh báo thật trước khi mở; đừng dùng luật trận Pinnacle hoặc map thường để suy ra. Việc quest yêu cầu thu hồi vật phẩm sau khi đã thắng là trường hợp khác.','GGG 1.0 explicitly lists these six maps as unable to be redone after dying. Check actual revival limits and warnings before opening; do not infer their rules from ordinary maps or Pinnacle fights. Recovering a missed item after a recorded victory is different.'))
   const list=el('ul')
   for(const n of ['The Patriarch Halls','The Matriarch Halls','The Jade Isles','Sacred Reservoir','Derelict Mansion','Sealed Vault'])list.append(el('li',n))
-  warn.append(list,video(157))
+  warn.append(list,link(endgameFacts131.ggg[0],endgameFacts131.ggg[1]),video(157))
   const points=el('details')
-  points.append(el('summary',t('Ưu tiên điểm Atlas','Atlas point priorities')),lang('Tách riêng điểm cây chính, điểm từng cơ chế và điểm Master. Khi thiếu Waystone, xem Eons of Domination, Eons of Contamination và Eons of Escalation trước. Sau đó cân nhắc Shrine, Essence hoặc Strongbox. Chỉ tăng độ khó khi đã dọn ổn định.','Track main tree, mechanic and Master points separately. For Waystone sustain, review Eons of Domination, Eons of Contamination and Eons of Escalation first. Then consider Shrines, Essences or Strongboxes. Raise difficulty once clears are consistent.'),video(595))
-  section.append(progress,nav,body,status,warn,points,mapping116(video),link('https://pathofexile2.com/community/post/683/comment/1831',t('GGG · Ghi chú phiên bản 1.0','GGG · 1.0 patch notes')))
+  points.append(el('summary',t('Ưu tiên điểm Atlas','Atlas point priorities')),lang('Tách riêng tối đa 75 điểm Core Atlas, điểm từng cơ chế và hàng perk Master. Phần lớn map thưởng Core là tùy chọn; boss Pinnacle league thưởng 3 điểm cây tương ứng, trừ Expedition. Khi thiếu Waystone, xem Eons of Domination, Eons of Contamination và Eons of Escalation trước. Sau đó cân nhắc Shrine, Essence hoặc Strongbox. Chỉ tăng độ khó khi đã dọn ổn định.','Track the 75-point Core Atlas, league tree points and Master perk rows separately. Most Core reward maps are optional; per-league Pinnacles award three tree points, except Expedition. For Waystone sustain, review Eons of Domination, Eons of Contamination and Eons of Escalation first. Then consider Shrines, Essences or Strongboxes. Raise difficulty once clears are consistent.'),video(595))
+  section.append(patchNotice,progress,global,nav,body,status,warn,points,mapping116(video),link('https://pathofexile2.com/community/post/683/comment/1831',t('GGG · Ghi chú phiên bản 1.0','GGG · 1.0 patch notes')))
   return section
  }
  function matchesAncestor127(x,c,b){return (!c||x.class===c)&&(!b||x.branch===b||x.phases?.some(p=>p.branch===b))}
  function branches127(items,c){return [...new Set(items.filter(x=>!c||x.class===c).flatMap(x=>[x.branch,...(x.phases||[]).map(p=>p.branch)]).filter(Boolean))].sort()}
- function sourceMatches128(x,source){return !source||((source==='maxroll')===Boolean(x.planner))}
+ function providerName133(x){return x.planner?'Maxroll':x.provider||(/mobalytics[.]gg/i.test(x.url)?'Mobalytics':/raiddex[.]com/i.test(x.url)?'RaidDex':t('Nguồn khác','Other source'))}
+ function sourceId133(x){const p=providerName133(x).toLowerCase();return p==='mobalytics'?'moba':p==='maxroll'?'maxroll':p==='raiddex'?'raiddex':'other'}
+ function sourceMatches128(x,source){return !source||sourceId133(x)===source}
  function sourceMatch127(x){return sourceMatches128(x,source127)}
  function childForClass128(items,c,b){return b&&branches127(items,c).includes(b)?b:''}
  function guideMatches128(x,c,b,source,mode,archives){
@@ -3558,7 +3996,7 @@
   switch(mode){
   case '': return true
   case 'noTree': return !allocated()
-  case 'moTree': return !x.planner&&Boolean(x.phases?.some(p=>hasPoints51(p)&&p.groups?.some(g=>g[0])))
+  case 'moTree': return sourceId133(x)==='moba'&&Boolean(x.phases?.some(p=>hasPoints51(p)&&p.groups?.some(g=>g[0])))
   case 'allocated': return allocated()
   case 'ready118': return ready118(x)
   case 'partial118': return allocated()&&!ready118(x)
@@ -3587,7 +4025,7 @@
   }
   item(t('Lớp','Class'),vals(all.map(x=>x.class)),filter,selectClass,'class127')
   item(t('Chuyên chức','Ascendancy'),vals(branches127(all,filter)),branch,v=>{branch=v;limit=24;paint()},'asc127')
-  item(t('Nguồn','Source'),[['',allText],['moba','Mobalytics'],['maxroll','Maxroll']],source127,v=>{source127=v;limit=24;paint()},'source127')
+  item(t('Nguồn','Source'),[['',allText],...new Map(all.map(x=>[sourceId133(x),providerName133(x)])).entries()],source127,v=>{source127=v;limit=24;paint()},'source127')
   item(t('Loại dữ liệu','Data available'),[
    ['',allText],['noTree',t('Chưa có điểm passive','No passive allocation')],['moTree',t('Mobalytics · Có cây và ngọc','Mobalytics · Tree and gems')],['ready118',t('Mỗi mốc có cây, đồ và ngọc','Tree, gear and gems at every stage')],['partial118',t('Có cây, cần đối chiếu mốc','Tree available, check stages')],['covered65',t('Mobalytics · Mỗi mốc có cây, đồ và ngọc','Mobalytics · Tree, gear and gems at every stage')],['allocated',t('Có điểm passive','Allocated tree')],['start',t('Đầu mùa','Starter')],['end',t('Cuối game','Endgame')],['patch','1.0'],['archive',t('Có cây PoB cũ','Archived PoB tree')],['quests',t('Có phần thưởng nhiệm vụ','Quest rewards')],['guide',t('Có hướng dẫn cách chơi','Gameplay notes')],['gear',t('Có chỉ số theo ô','Gear stats by slot')],['linked',t('Có bảng ngọc theo biến thể','Variant gem setups')],['export',t('Có tệp xuất','Local export')]],mode,v=>{mode=v;limit=24;paint()},'data127')
   return rail
@@ -3605,12 +4043,12 @@
    })
    b.dataset.guide=x.url
    portrait75(b,x.class)
-   b.append(el('span',x.planner?'Maxroll':'Mobalytics','provider75'))
+   b.append(el('span',providerName133(x),'provider75'));if(trackRead133()[x.url])b.append(el('small',t('★ Đang theo dõi','★ Tracking'),'trackedBadge133'))
    const icons=box('icons29')
    const preview=x.planner?x.phases[0].steps[0].groups:x.phases?.find(p=>p.groups.length)?.groups||x.skills
    for(const g of preview.slice(0,5)){const glyph=icon(g[0]);glyph.title=g[0];icons.append(glyph)}
    b.append(icons)
-   b.append(el('small',x.class+' · '+(x.branch||'—')+' · '+version65(x)),lang(x.vi||x.title,x.title),el('small',x.author+' · '+(x.date||x.exported)),el('span',x.phases?x.phases.length+' '+t('giai đoạn','stages'):level(x)+' · '+x.skills.length+' '+t('nhóm','groups'),'level28'))
+   b.append(el('small',x.class+' · '+(x.branch||'—')+' · '+version65(x)),lang(x.vi||x.title,x.title),el('small',x.author+' · '+(x.date||x.exported)),el('span',x.indexOnly133?t('Chỉ danh mục · Chưa nhập build','Listing only · Build not imported'):x.phases?x.phases.length+' '+t('giai đoạn','stages'):level(x)+' · '+x.skills.length+' '+t('nhóm tham khảo chung','overview groups'),'level28'))
    if(x.phases?.length)b.append(el('small',summary105(x),'level28'))
    if(x.webStages)b.append(el('small',Object.keys(x.webStages).length+' '+t('bảng ngọc đã đối chiếu','verified gem setups'),'level28'))
    if(x.facts?.notes?.length)b.append(el('small',t('Có hướng dẫn cách chơi','Gameplay notes'),'level28'))
@@ -3628,8 +4066,9 @@
   const all=feed.items
   const tools=box('actions',btn(t('Đọc lại dữ liệu','Reload data'),()=>load(true)),btn(t('Xóa bộ lọc','Reset filters'),()=>{q=filter=branch=mode=source127='';limit=24;paint()}),link('https://mobalytics.gg/poe-2/builds','Mobalytics'))
   tools.append(btn(t('Bản đồ cuối game','Endgame'),()=>go('endgame')))
-  root.append(el('div','ATLAS  /  MOBALYTICS  +  MAXROLL','eyebrow'),el('h1',t('Thư viện build','Build library')),tools,
+  root.append(el('div','ATLAS  /  '+[...new Set(all.map(providerName133))].join('  +  '),'eyebrow'),el('h1',t('Thư viện build','Build library')),tools,
    el('p',t('Bản chụp công khai','Public snapshot')+' · '+new Date(feed.checked).toLocaleString('vi-VN')+' · '+t('Chọn một build để đọc tóm tắt và xem bảng ngọc.','Open a build to read the summary and gem setup.'),'sub'))
+  const tracked=trackedPanel133(all);if(tracked)root.append(tracked)
   if(feed.errors.length)root.append(el('p',t('Không đọc được','Could not read')+' '+feed.errors.join(', ')))
   const input=el('input');input.type='search';input.placeholder=t('Tên, tác giả, kỹ năng…','Name, author, skill…');input.value=q;input.oninput=()=>{q=input.value;limit=24;cards()}
   const search=append(el('label',t('Tìm kiếm','Search'),'libSearch127'),input)
