@@ -351,8 +351,8 @@ const staticSite=!!document.querySelector('script[src*="pages-runtime.js"]');
 const shell=el('details','','aoc'),sum=el('summary'),body=el('div','','aoc-body');shell.id='atlasObservedCombos';shell.dataset.l10nIgnore='';shell.append(sum,body);
 const old=document.getElementById('atlasComboPlanner');old?old.after(shell):panel.prepend(shell);
 let feed=null,model=null,ev=null,cat=null,look=null,skillMap=new Map(),loading=false,failed=false,stale=false,query='',classFilter='',providerFilter='',stageKindFilter='',limit=12,chosen='',groupIndex=0,confirmed=false,lastPlan='',lastMessage='';
-const hostAllow=['mobalytics.gg','maxroll.gg','raiddex.com','exilesmith.com','poe.ninja','pathofexile2.com'];
-function sourceURL(s){try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&hostAllow.includes(u.hostname)?u.href:''}catch{return ''}}
+const hostAllow=['mobalytics.gg','maxroll.gg','raiddex.com','exilesmith.com','poe.ninja','pathofexile2.com','loyd.gg','pathofmuffins.com'];
+function sourceURL(s){try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&hostAllow.includes(u.hostname.replace(/^www\./,''))?u.href:''}catch{return ''}}
 function sameGuide(a,b){try{let x=new URL(a),y=new URL(b);return x.origin===y.origin&&x.pathname.replace(/\/$/,'')===y.pathname.replace(/\/$/,'')}catch{return false}}
 function canonical(x,p){
  const base=sourceURL(x.url);if(!base)return {url:'',exact:false};
@@ -364,7 +364,7 @@ function canonical(x,p){
  return {url:base,exact:false};
 }
 const validGroups=g=>array(g).filter(a=>Array.isArray(a)&&safeName(a[0])&&a.every(safeName));
-const labelKind=s=>/end.?game|mapping|map\b|budget|pinnacle|uber|observed|level\s*9[0-9]|lv\s*9[0-9]/i.test(s)?'endgame':/\b(act|campaign|leveling|levelling|level\s*[1-9]|lv\s*[1-9])\b/i.test(s)?'campaign':'other';
+const labelKind=s=>/end.?game|mapping|map\b|budget|pinnacle|uber|observed|level\s*9[0-9]|lv\s*9[0-9]/i.test(s)?'endgame':/\b(act|campaign|leveling|levelling|level\s*[1-9]\d?|lv\s*[1-9]\d?)\b/i.test(s)?'campaign':'other';
 function derive(data){
  let stages=[],stats={sources:array(data.items).length,native:0,checkpoints:0,web:0,overview:0,empty:0,withGroups:0,groups:0,missingBuilds:0};
  const allKeys=new Set();
@@ -380,9 +380,9 @@ function derive(data){
    const cov=p.coverage133||{},nativeIds=groups.length===array(p.groups).length?array(cov.nativeGemIds147):[]; // never shift raw IDs after malformed groups
    const url=canonical(x,p);const key=base+'|'+kind+'|'+id;
    if(allKeys.has(key))return;allKeys.add(key);
-   const variants=groups.map((g,i)=>({g,i,ids:array(nativeIds[i]).length===g.length?nativeIds[i]:[],levels:array(p.levels)[i],quality:array(p.quality)[i],weaponSet:array(p.weapons)[i]}));
-   const flags=(kind==='overview'||p.unassigned?'reference':kind==='web'?'web':'observed');
-   const r={key,kind,flags,label,parent,cls,branch,provider:prov,title:String(x.title||''),author:String(x.author||''),date:x.date||x.metadata133?.sourceSnapshot||x.metadata133?.checked||'',patch:x.patch||p.version||par?.version||'',url,base,groups:variants,roles:cov.referenceRoles147||{},coverage:cov,focus:String(x.focus||''),unassigned:!!p.unassigned,level:p.level??null,stageKind:kind==='overview'?'other':labelKind(parent+' '+label),gear:p.gear||{},rawName:cov.nativeStageRawName147||p.sourceNativeName||'',sourceVariant:p.sourceVariantId||'',sourceDetail:p.sourceDetail||'',sourceArchive:cov.nativeArchiveSha256147||'',exactIdCount:Object.values(cov.referenceRoles147?.exactNativeIdRoleCounts||{}).reduce((a,b)=>a+(+b||0),0)};
+   const template=p.template156||par?.template156||(x.sourceImport133?.kind==='public-author-template'?'snapshot':''),sourceLevelRange=p.sourceLevelRange||par?.sourceLevelRange||null;const variants=groups.map((g,i)=>({g,i,ids:array(nativeIds[i]).length===g.length?nativeIds[i]:[],levels:array(p.levels)[i],quality:array(p.quality)[i],weaponSet:array(p.weapons)[i],ranges:array(p.ranges)[i]}));
+   const flags=(kind==='overview'||p.unassigned?'reference':template?'template':kind==='web'?'web':'observed');
+   const r={key,kind,flags,label,parent,cls,branch,provider:prov,title:String(x.title||''),author:String(x.author||''),date:x.date||x.metadata133?.sourceSnapshot||x.metadata133?.checked||'',patch:x.patch||p.version||par?.version||'',url,base,groups:variants,roles:cov.referenceRoles147||{},coverage:cov,focus:String(x.focus||''),unassigned:!!p.unassigned,level:template?null:p.level??null,template,sourceLevelRange,stageKind:kind==='overview'?'other':template==='skill-interval'?'campaign':labelKind(parent+' '+label),gear:p.gear||{},rawName:cov.nativeStageRawName147||p.sourceNativeName||'',sourceVariant:p.sourceVariantId||'',sourceDetail:p.sourceDetail||'',sourceArchive:cov.nativeArchiveSha256147||'',exactIdCount:Object.values(cov.referenceRoles147?.exactNativeIdRoleCounts||{}).reduce((a,b)=>a+(+b||0),0)};
    r.names=uniq(groups.flat());r.activeNames=uniq(groups.map(g=>g[0]));r.search=norm([r.label,r.parent,r.title,r.author,r.cls,r.branch,r.provider,r.focus,...r.names].join(' '));
    stages.push(r);stats.groups+=groups.length;stats.withGroups++;if(kind==='overview')stats.overview++;
   }
@@ -470,8 +470,8 @@ function analyze(stage,entry){
  const rows=refs.map((r,i)=>({r,n:entry.g[i],pair:i>0&&r.role==='support'&&!nested?pair(refs[0],r):'',level:Array.isArray(entry.levels)?entry.levels[i]:i===0&&Number.isFinite(entry.levels)?entry.levels:null}));
  return {rows,nested,refs}
 }
-function detailsLevel(row){
- const lev=Number(row.level);const req=lev&&row.r.e?.level?.[String(lev)];return lev?tr('Gem cấp ','Gem Lv ')+lev+(Number.isFinite(req)?tr(' · cần cấp nhân vật ≥',' · character Lv ≥')+req:''):tr('Chưa có cấp gem','Gem level not recorded')
+function detailsLevel(row,template){
+ const lev=Number(row.level);const req=lev&&row.r.e?.level?.[String(lev)];return lev?tr(template?'Cấp gem trong mẫu ':'Gem cấp ',template?'Gem Lv in template ':'Gem Lv ')+lev+(Number.isFinite(req)?tr(' · cần cấp nhân vật ≥',' · character Lv ≥')+req:''):tr('Chưa có cấp gem','Gem level not recorded')
 }
 function reason(p){
  return p==='base-yes'?tr('Khớp kiểu nội bộ cơ bản','Base internal types match'):p==='base-no'?tr('Không khớp kiểu cơ bản; có thể có biến đổi, cần kiểm tra','Base types do not match; modifiers may change conditions'):p==='complex'?tr('Điều kiện phức hợp; cần kiểm tra trong game','Compound restriction; verify in game'):tr('Chưa đủ dữ liệu kiểm tra','Not enough type evidence');
@@ -523,7 +523,7 @@ function assess(stage,entry,analysis){
 function hrefText(url,exact){return exact?tr('Mở đúng biến thể nguồn ↗','Open exact source variant ↗'):tr('Mở trang nguồn (chọn mốc theo tên) ↗','Open source page (select stage by name) ↗')}
 function link(url,exact){const a=el('a',hrefText(url,exact));a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 function rowLabel(r){return (r.parent?r.parent+' / ':'')+r.label}
-function labelFor(r){return r.flags==='reference'?tr('Tham chiếu, chưa xác minh mốc','Unverified stage reference'):r.flags==='web'?tr('Bảng ngọc web đã lưu','Recorded web gem table'):r.kind==='step'?tr('Bước ngọc trong mốc','Recorded stage checkpoint'):tr('Bảng ngọc từ mốc đã nhập','Imported stage gem table')}
+function labelFor(r){return r.flags==='template'?tr('Bảng ngọc mẫu của tác giả, không phải nhân vật thực tế','Author-supplied template gem table, not a live character'):r.flags==='reference'?tr('Tham chiếu, chưa xác minh mốc','Unverified stage reference'):r.flags==='web'?tr('Bảng ngọc web đã lưu','Recorded web gem table'):r.kind==='step'?tr('Bước ngọc trong mốc','Recorded stage checkpoint'):tr('Bảng ngọc từ mốc đã nhập','Imported stage gem table')}
 function groupTitle(entry){return entry.g[0]+' · '+(entry.g.length-1)+' '+tr('gem đi kèm','attached gems')}
 function resetApply(){confirmed=false;lastPlan='';lastMessage=''}
 function choose(r,i=0){chosen=r.key;groupIndex=i;resetApply()}
@@ -532,7 +532,7 @@ function selectDetail(r,detail){
  detail.append(el('small',labelFor(r),'aoc-kicker'),el('h3',r.title),el('p',rowLabel(r)+' · '+[r.cls,r.branch,r.level?'Lv '+r.level:'',r.author?tr('Tác giả: ','Author: ')+r.author:'',r.provider,r.date,r.patch].filter(Boolean).join(' · '),'aoc-meta'));
  if(r.url.url)detail.append(link(r.url.url,r.url.exact));
  if(r.rawName&&r.rawName!==r.label)detail.append(el('small',tr('Tên mốc gốc: ','Native stage name: ')+r.rawName,'aoc-meta'));
- detail.append(el('p',tr('Các nhóm dưới đây có thật trong cùng một mốc nguồn. Thứ tự nhóm không phải thứ tự bấm, không suy ra tương tác hoặc DPS.','The groups below occur in the same recorded source stage. Group order is not a rotation and does not establish synergy or DPS.'),'aoc-notice'));
+ if(r.template){const rg=array(r.sourceLevelRange);detail.append(el('p',rg.length===2&&Number.isFinite(rg[0])&&Number.isFinite(rg[1])?tr('Khoảng cấp trong mẫu: ','Template character-level interval: ')+rg[0]+'–'+rg[1]+tr(' (không phải cấp nhân vật đã xác minh).',' (not an observed character level).'):tr('Nguồn là mẫu build; cấp nhân vật thực tế chưa được cung cấp.','This is a build template; actual character level was not supplied.'),'aoc-notice'));}detail.append(el('p',tr('Các nhóm dưới đây có thật trong cùng một mốc nguồn. Thứ tự nhóm không phải thứ tự bấm, không suy ra tương tác hoặc DPS.','The groups below occur in the same recorded source stage. Group order is not a rotation and does not establish synergy or DPS.'),'aoc-notice'));
  if(r.unassigned||r.flags==='reference'||r.coverage.gems===false&&r.kind==='phase')detail.append(el('p',tr('Thông tin mốc còn thiếu hoặc chưa gán chính xác. Không lấp phần thiếu bằng gem suy đoán.','Some stage evidence is missing or unassigned. Missing gems are never invented.'),'aoc-warn'));
  const groups=el('div','','aoc-groups');groups.setAttribute('role','group');groups.setAttribute('aria-label',tr('Các nhóm gem của mốc','Gem groups in this stage'));
  for(const [i,x] of r.groups.entries()){
@@ -546,7 +546,7 @@ function selectDetail(r,detail){
  const refs=el('ol','','aoc-gems');
  for(const [i,row] of report.rows.entries()){
    const l=el('li'),im=image(row.n,row.r.role);if(im)l.append(im);
-   let s=el('div');s.append(el('b',row.n),el('small',mode(row.r,row.n,i>0,report.refs[0])),el('small',detailsLevel(row)));const quality=Array.isArray(entry.quality)?entry.quality[i]:null;if(typeof quality==='number'&&Number.isFinite(quality))s.append(el('small',tr('Phẩm chất ghi ở nguồn: ','Recorded quality: ')+quality+'%'));
+   let s=el('div');s.append(el('b',row.n),el('small',mode(row.r,row.n,i>0,report.refs[0])),el('small',detailsLevel(row,r.template)));const interval=array(entry.ranges)[i];if(Array.isArray(interval)&&interval.length===2&&interval.every(Number.isFinite))s.append(el('small',tr('Khoảng cấp áp dụng trong mẫu nguồn: ','Recorded source interval: ')+interval[0]+'–'+interval[1]));const quality=Array.isArray(entry.quality)?entry.quality[i]:null;if(typeof quality==='number'&&Number.isFinite(quality))s.append(el('small',tr('Phẩm chất ghi ở nguồn: ','Recorded quality: ')+quality+'%'));
    if(i&&row.r.role==='support')s.append(el('small',report.nested?tr('Nhóm có skill con; chưa biết Support áp dụng chính xác vào skill nào.','Nested group; exact support target is unverified.'):reason(row.pair),row.pair==='base-yes'?'aoc-good':'aoc-warn'));
    const g=row.r.g;if(g?.tier!==null&&g?.tier!==undefined)s.append(el('small',g.tier===0?tr('Được cấp / bậc 0','Granted / tier 0'):tr('Bậc nguồn ','Source tier ')+g.tier));
    if(row.r.quality==='id-name-mismatch'||row.r.quality==='unknown-id'||!row.r.role)s.append(el('small',tr('Cần đối chiếu tên / ID gốc.','Exact name / ID needs review.'),'aoc-warn'));

@@ -1274,11 +1274,12 @@
     overview?t('Ngọc tổng quan của build, chưa xác minh theo mốc. Cấp 1 chỉ là mặc định chỉnh sửa. Không có trang bị hoặc passive được xác minh.','Guide-level overview gems, not verified for any stage. Level 1 is an editor default. No verified equipment or passives.'):web?[a.url,webRef?t('Bảng ngọc tham khảo đã lưu nhưng chưa khớp mốc của tác giả; không nhập cây và trang bị.','Saved gem reference; not matched to an author variant. Gear and tree excluded.'):'',...a.groups.map((g,i)=>g[0]+(a.levels?.[i]?' · '+a.levels[i]:'')+(a.weapons?.[i]?' · Set '+a.weapons[i]:''))].join('\n'):sample?t('Cây mẫu Atlas, không phải cây tác giả. Không tự ghép bảng ngọc hoặc trang bị vào mốc mẫu.','Atlas example tree, not author allocation. No gems or gear inferred for sample stages.'):chosen?t('Dữ liệu từ tệp xuất, kiểm tra giới hạn cấp và lựa chọn trang bị.','Export snapshot. Verify level ranges and gear options.'):t('Ngọc tổng quan của build, chưa xác minh theo mốc. Chưa nhập trang bị và cây passive.','Guide-level gem references, not verified by stage. Gear and passives missing.'),
     ...(x.planner&&!overview?[x.planner,t('Bộ đồ','Gear')+' · '+(a.set?.name||'—'),t('Cây','Tree')+' · '+(a.tree?.name||'—'),...a.groups.map((g,j)=>g.map((name,k)=>support113(name)+' '+(a.levels[j]?.[k]||'')+(a.quality[j]?.[k]?' / '+a.quality[j][k]+'%':'')).join(' + '))]:[]),
     ...(x.sourceImport133?.kind==='public-moba-planner-file'?[t('Bản xuất planner Mobalytics đúng biến thể: dữ kiện có ghi; các thông số đồ là mục tiêu, không xác nhận roll hiện có/cấp nhân vật hợp lệ.','Exact Mobalytics planner variant: recorded facts only; gear targets are not guaranteed player rolls or proof of level-legal allocation.'),a.sourceVariantId||'',a.sourceWarning||'']:[]),
+    ...(x.sourceImport133?.kind==='public-author-template'?[a.template156==='route-only'?t('Cây passive toàn bộ lộ trình, không có cấp phân bổ hay ngọc/đồ ghép mốc.','Full planned route, no allocation level or paired gems/gear.'):a.template156==='skill-interval'?t('Ngọc theo khoảng cấp mục tiêu nguồn, không nhập cây/đồ của mốc khác.','Source target skill interval only; no other stage tree/gear imported.'):t('Mẫu của tác giả chưa ghi cấp nhân vật; chỉ số đồ là khoảng mục tiêu, không phải roll thực tế.','Authored template with no observed character level; gear stats are target ranges, not actual rolls.')]:[]),
     ...(x.sourceImport133?.kind==='public-native-build'?[t('Bản xuất Endgame: dữ kiện đã ghi; không giả định cấp support, nhóm vũ khí, lựa chọn thuộc tính hay roll.','Native Endgame snapshot: recorded facts only, with no assumed support levels, weapon groups, attribute choices or rolls.')]:[]),
     ...(x.sourceImport133?.kind==='public-planner-share'?[t('Từ planner công khai: phôi đồ và ngọc như nguồn ghi; chưa có affix, roll hoặc chất lượng hỗ trợ.','Public planner share: source bases and gems; missing affixes, rolls or support quality remain unknown.'),...a.groups.map((g,j)=>g[0]+(a.levels?.[j]?.[0]?' · Lv '+a.levels[j][0]:'')+(a.weapons?.[j]?' · Set '+a.weapons[j]:''))]:[]),
     ...(chosen&&!x.planner&&a.level===1&&!/^lvl\s*1\b/i.test(a.name)?[t('Tác giả chưa ghi cấp nhân vật. Hãy điều chỉnh cấp 1 mặc định theo nhân vật của bạn.','Character level unspecified. Replace the level 1 default with your current level.')]:[]),
     ...groups.slice(SKILLS.length).map(v=>'+ '+v),...Object.entries(a.details||{}).map(([k,v])=>k+'\n'+v.join('\n'))].join('\n')
-   const data={...blank(),class:a.class||x.class,branch:a.branch||x.branch,level:overview||webRef?1:a.level||1,skills:Object.fromEntries(groups.slice(0,SKILLS.length).map((v,i)=>[String(i+1),v.slice(0,300)])),gear:overview||webRef?{}:normalizeExtraGear146(a.gear||{}),nodes:overview||webRef?[]:a.nodes||[],weaponNodes:overview||webRef?{}:a.weaponNodes||{},passiveOptions:overview||webRef?{}:a.passiveOptions||{},note:note.slice(0,10000),link:x.url}
+   const data={...blank(),class:a.class||x.class,branch:a.branch||x.branch,level:overview||webRef||x.sourceImport133?.kind==='public-author-template'?1:a.level||1,skills:Object.fromEntries(groups.slice(0,SKILLS.length).map((v,i)=>[String(i+1),v.slice(0,300)])),gear:overview||webRef?{}:normalizeExtraGear146(a.gear||{}),nodes:overview||webRef?[]:a.nodes||[],weaponNodes:overview||webRef?{}:a.weaponNodes||{},passiveOptions:overview||webRef?{}:a.passiveOptions||{},note:note.slice(0,10000),link:x.url}
    const label=(webRef?t('Ngọc tham khảo · ','Gem reference · '):'')+phaseName(a.name),sourceLabel=typeof a.name==='string'?a.name:''
    const storedLabel=overview?t('Ngọc tổng quan (chưa xác minh)','Overview gems (unverified)').slice(0,60):((chosen&&x.sourceImport133?.kind==='public-moba-planner-file'||(web&&!webRef||chosen)&&label.length>60)&&sourceLabel.length>0&&sourceLabel.length<=60)?sourceLabel:label.slice(0,60)
    return {...pack16(storedLabel,structuredClone(data)),kind:'custom'}
@@ -1310,10 +1311,10 @@
   if(x.coverage133?.patchKnown===true&&v)return v;
   return v&&x.patch&&v!==x.patch?t('Bài gốc '+v+' · Danh mục '+x.patch,'Guide '+v+' · Catalog '+x.patch):v||'—'
  }
- const stageReady118=p=>(p.trees||[p]).some(tree=>hasPoints51(tree)&&!tree.missing)&&
+ const stageReady118=p=>!p.template156&&(p.trees||[p]).some(tree=>hasPoints51(tree)&&!tree.missing)&&
   (p.sets||[p]).some(set=>Object.values(set.items||set.gear||{}).some(Boolean))&&
   (p.steps||[p]).some(step=>step.groups?.some(g=>g[0]))
- function ready118(x){return !!x.phases?.length&&x.phases.every(stageReady118)}
+ function ready118(x){return x.sourceImport133?.kind!=='public-author-template'&&!!x.phases?.length&&x.phases.every(stageReady118)}
  function gear118(x){
   return x.facts?.slots?.some(row=>row.length>1)||x.phases?.some(p=>p.sets?
    p.sets.some(s=>Object.values(s.items||{}).some(Boolean)):Object.values(p.details||{}).some(v=>v?.length))
@@ -3302,6 +3303,12 @@
    if(refs.length){const d=el('details');d.append(el('summary',t('Tham chiếu tác giả · không nhập thành mốc','Author references · not imported as stages')),...refs.map(r=>box('sub',link(r.url,r.label))));note.append(d)}
    body.append(note)
   }
+  if(x.sourceImport133?.kind==='public-author-template'||p?.template156){
+   const n=box('warning35 sourceTemplate157',el('strong',t('Mẫu build của tác giả · không phải nhân vật đã đo','Author build template · not a measured character')));
+   n.append(lang('Chỉ xem cây, nhóm ngọc và trang bị được ghi đúng mốc nguồn. Không ghép cây cuối game với ngọc đầu game. Khoảng cấp và chỉ số mục tiêu không xác nhận cấp thực tế, roll hay DPS.','Use only trees, gem groups and equipment recorded at the selected source stage. A late tree is never paired with early gems. Target levels and modifiers do not verify actual character level, rolls or DPS.'));
+   const note=x.metadata133?.sourceNote156;if(typeof note==='string'&&note.length<=1000)n.append(el('small',note));
+   body.append(n)
+  }
   if(x.planner)body.querySelector('.languages28')?.remove()
   if(sourceId133(x)==='moba'&&!x.indexOnly133){
    const input=el('input'),note=el('small'),upload=el('details')
@@ -3360,7 +3367,7 @@
   const overviewGroups133=!x.indexOnly133&&!groups.some(g=>g[0])?(x.skills||[]).filter(g=>g[0]):[]
   const slots=p?.details||(!webRef133?web?.gear:null)||{};
   const nodeIds=p?new Set([...p.nodes||[],...Object.values(p.weaponNodes||{}).flat()].filter(n=>nodeBy.has(+n))):new Set();
-  body.workflow133={kind:x.indexOnly133?'index':p?'export':webRef133?'webref':web?'web':'summary',rawLabel:web?.name||p?.name||v44.label||'',index:v44.index,webKey:v44.extra?view44.get(x.url):null,step:p?.step?.name,set:p?.set?.name,tree:p?.tree?.name,branch:p?.branch||x.branch,gearCount:Object.values(slots).filter(v=>Array.isArray(v)?v.some(Boolean):Boolean(v)).length,gemCount:webRef133?0:groups.filter(g=>g[0]).length,referenceGemRefs:webRef133?groups.filter(g=>g[0]).length:0,summaryOnly:summaryOnly133,summaryGemRefs:overviewGroups133.length,nodeCount:nodeIds.size,missing:p?.missing||0,suggestion:v44.suggestion,publicShare:!!(p&&x.sourceImport133?.kind==='public-planner-share'),publicNative:!!(p&&x.sourceImport133?.kind==='public-native-build'),nativeCharacter155:!!(p&&sourceId133(x)==='poeninja'),mobaNative143:!!(p&&x.sourceImport133?.kind==='public-moba-planner-file'),sourceWarning:p?.sourceWarning,sourceLevelRange:p?.sourceLevelRange,sourceCounts:p?.sourceCounts,sourceVariantId:p?.sourceVariantId,sourceMissing:p?.sourceMissing};
+  body.workflow133={kind:x.indexOnly133?'index':p?'export':webRef133?'webref':web?'web':'summary',rawLabel:web?.name||p?.name||v44.label||'',index:v44.index,webKey:v44.extra?view44.get(x.url):null,step:p?.step?.name,set:p?.set?.name,tree:p?.tree?.name,branch:p?.branch||x.branch,gearCount:Object.values(slots).filter(v=>Array.isArray(v)?v.some(Boolean):Boolean(v)).length,gemCount:webRef133?0:groups.filter(g=>g[0]).length,referenceGemRefs:webRef133?groups.filter(g=>g[0]).length:0,summaryOnly:summaryOnly133,summaryGemRefs:overviewGroups133.length,nodeCount:nodeIds.size,missing:p?.missing||0,suggestion:v44.suggestion,publicShare:!!(p&&x.sourceImport133?.kind==='public-planner-share'),publicNative:!!(p&&x.sourceImport133?.kind==='public-native-build'),nativeCharacter155:!!(p&&sourceId133(x)==='poeninja'),template156:p?.template156||(p&&x.sourceImport133?.kind==='public-author-template'?'snapshot':''),sourceLevelProvenance156:p?.sourceLevelProvenance156,mobaNative143:!!(p&&x.sourceImport133?.kind==='public-moba-planner-file'),sourceWarning:p?.sourceWarning,sourceLevelRange:p?.sourceLevelRange,sourceCounts:p?.sourceCounts,sourceVariantId:p?.sourceVariantId,sourceMissing:p?.sourceMissing};
   if(x.indexOnly133){
    const note=box('warning35 indexSource133',el('strong',t('Chỉ có thông tin bài gốc','Source listing only')),lang('Đã xác minh tiêu đề, lớp và nguồn. Chưa nhập build, ngọc hỗ trợ, trang bị hoặc ID passive. Các kỹ năng dưới đây chỉ được nhắc trong nguồn.','Title, class and source checked. No imported build, supports, gear or passive IDs. Skills below are references only.'));
    const refs=box('combo88');
@@ -3730,6 +3737,12 @@
     info.prepend(box('warning35 nativeLevelWarning143',lang(vi,meta.sourceWarning)))
    }
    data.append(info)
+  }
+  if(meta.template156){
+   const note=meta.template156==='route-only'?t('Toàn bộ lộ trình passive của mẫu; nguồn chưa ghi cấp phân bổ, ngọc hoặc đồ cùng mốc. Cấp 1 trong MyBuild là mặc định chỉnh sửa.','Full authored passive route; source allocation levels, paired gems and gear are not supplied. MyBuild level 1 is an editor default.'):meta.template156==='skill-interval'?t('Nhóm ngọc theo khoảng cấp mục tiêu của nguồn, không ghép cây và đồ mốc khác. Cấp mục tiêu không phải cấp nhân vật thực tế.','Gem groups for the source target interval; no borrowed tree or gear. Target level is not an observed character level.'):t('Cấu hình mẫu không xác minh cấp nhân vật, roll thực tế hoặc DPS.','Authored template; actual character level, item rolls and DPS are unverified.');
+   data.append(el('small',note,'readerSourceLimits135'));
+   const rg=meta.sourceLevelRange;if(Array.isArray(rg)&&rg.length===2&&rg.every(Number.isInteger)&&rg[0]>0&&rg[0]<=rg[1]&&rg[1]<=100)data.append(el('small',t('Khoảng cấp mục tiêu: ','Target level interval: ')+rg[0]+'–'+rg[1]+' · '+t('không phải cấp nhân vật','not observed character level'),'readerSourceLimits135'));
+   const cap=meta.sourceCounts?.editorGemCapacity;if(Number.isInteger(cap)&&cap>0&&meta.gemCount>cap)data.append(el('small',t('Nguồn có '+meta.gemCount+' nhóm ngọc; MyBuild hỗ trợ '+cap+' nhóm. Xem nhóm còn lại ở bảng nguồn.','The source contains '+meta.gemCount+' gem groups; MyBuild supports '+cap+'. See source groups for the remainder.'),'readerMissing133'))
   }
   if(meta.nativeCharacter155)data.append(el('small',t('Bản xuất nhân vật: chỉ sử dụng điểm passive, liên kết ngọc và các dữ kiện được ghi. Không giả định trang bị, cấp ngọc hoặc lựa chọn thuộc tính khi nguồn thiếu.','Character export: only recorded passive allocations, gem links and other supplied facts are used. Missing equipment, gem levels and attribute choices are not assumed.'),'readerSourceLimits135'));
   else if(meta.publicNative)data.append(el('small',t('Bản xuất nhân vật cuối game của nguồn: giữ dữ kiện được ghi, không tự suy ra mốc leveling, roll hay lựa chọn không được xuất.','Native endgame snapshot: recorded facts only; no invented leveling stages, rolls or unexported choices.'),'readerSourceLimits135'));
@@ -4284,9 +4297,11 @@
   if(x.provider)return x.provider;
   let host='';try{host=new URL(x.url).hostname.toLowerCase()}catch{}
   if(host==='poe.ninja'||host==='www.poe.ninja')return 'poe.ninja';
+  if(host==='loyd.gg'||host==='www.loyd.gg')return 'Loyd';
+  if(host==='pathofmuffins.com'||host==='www.pathofmuffins.com')return 'Path of Muffins';
   return /mobalytics[.]gg/i.test(x.url)?'Mobalytics':/raiddex[.]com/i.test(x.url)?'RaidDex':t('Nguồn khác','Other source')
  }
- function sourceId133(x){const p=providerName133(x).toLowerCase();return p==='mobalytics'?'moba':p==='maxroll'?'maxroll':p==='raiddex'?'raiddex':p==='exilesmith'?'exilesmith':p==='poe.ninja'?'poeninja':'other'}
+ function sourceId133(x){const p=providerName133(x).toLowerCase();return p==='mobalytics'?'moba':p==='maxroll'?'maxroll':p==='raiddex'?'raiddex':p==='exilesmith'?'exilesmith':p==='poe.ninja'?'poeninja':p==='loyd'?'loyd':p==='path of muffins'?'muffins':'other'}
  function sourceMatches128(x,source){return !source||sourceId133(x)===source}
  function sourceMatch127(x){return sourceMatches128(x,source127)}
  function childForClass128(items,c,b){return b&&branches127(items,c).includes(b)?b:''}
