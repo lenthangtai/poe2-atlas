@@ -1,0 +1,6 @@
+# Oracle 1.0.1 · giới hạn cây passive Atlas
+
+- [Patch 1.0.1](https://pathofexile2.com/community/post/24252) và dữ liệu `data.json` GGG [commit 1a72b08b75823aae3110523a81f164a99511e7e7](https://github.com/grindinggear/poe2-skilltree-export/commit/1a72b08b75823aae3110523a81f164a99511e7e7) xác nhận Entwined Realities #32905 đổi bán kính Medium thành Very Large.
+- Dữ liệu tọa độ GGG chưa cho biết trị số radius của Oracle. `keystonesInRadius` mới có 1.089 dòng, đúng một Keystone/dòng; 1.084 dòng phiên bản 1.0.0 vẫn giữ nguyên. Dữ liệu này không chứng minh phạm vi Oracle mới, các vùng giao nhau, hoặc ranh giới trong/ngoài. Không sử dụng ước lượng bán kính để thay đổi route.
+- Cây Atlas vẫn tính đường liên tục và không tự thêm các điểm từ xa. Các nút nguồn đã phân bổ giữ nguyên; cảnh báo không đánh dấu chúng sai. Chỉ người dùng tự chọn/lưu mới thay đổi build. Số điểm đề xuất không phải chi phí bắt buộc trong game nếu Oracle đã chọn Entwined Realities.
+- Khi có dữ liệu bán kính/fixture gameplay chính xác, cần kiểm chứng điểm không-Keystone nằm trong vùng mới, ngoài vùng mới, Keystone không hợp lệ, xóa anchor, nhiều Keystone chồng lấn, và regression Pathfinder/nhánh khác trước khi kích hoạt.

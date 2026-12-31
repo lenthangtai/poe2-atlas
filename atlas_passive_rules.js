@@ -11,7 +11,9 @@ function choices19(n){const m=rule19(n);return m.attributes?(rules19.attributes|
 function chosen19(n){return choices19(n).find(x=>x.id===build.passiveOptions?.[n[0]])}
 function effect19(n){return chosen19(n)||classAlt19(n)}
 function nodeName19(n){return effect19(n)?.name||n?.[1]||''}
-function nodeStats19(n){const q=effect19(n);return q?.stats?.length?q.stats.join(' • '):n?.[2]||''}
+// GGG main 1a72b08b75823aae3110523a81f164a99511e7e7: 1.0.1 changes Medium -> Very Large.
+const oracleEffect101='Non-Keystone Passive Skills in Very Large Radius of allocated Keystone Passive Skills can be allocated without being connected to your tree';
+function nodeStats19(n){if(n?.[0]===32905&&n[1]==='Entwined Realities')return oracleEffect101;const q=effect19(n);return q?.stats?.length?q.stats.join(' • '):n?.[2]||''}
 function gateBy19(n){
  const m=rule19(n),g=m.unlockConstraint,v=m.variantRequirement,k=m.parent;
  if(g?.ascendancy&&build.branch!==g.ascendancy)return 'Yêu cầu nhánh '+g.ascendancy;
@@ -160,10 +162,20 @@ function passiveTitle25(n){
 function passiveLines25(n){
  return nodeStats19(n).split(' • ').filter(Boolean)
 }
-function passiveTip25(n){
- return [passiveTitle25(n),...passiveLines25(n).map(s=>passivePair25(s,passiveStats25[s]))].join('\n')
+passiveStats25[oracleEffect101]='Có thể phân bổ điểm nội tại không phải Keystone trong bán kính Rất lớn quanh Keystone đã phân bổ mà không cần nối với cây.';
+function oracleLimit101(n,planner){
+ const t=(a,b)=>AtlasI18n.text(a,b);
+ if(n?.[0]===32905)return t('1.0.1: bán kính Rất lớn thay cho Trung bình. Atlas chưa có trị số bán kính xác minh để mô phỏng việc chọn điểm không nối.','1.0.1: Very Large replaces Medium. Atlas has no verified radius value for disconnected allocation.');
+ if(!planner||build.branch!=='Oracle'||!selected.has(32905)||!printableNodes19(n)||branch19(n))return '';
+ if(n[3]==='Keystone')return t('Entwined Realities không cho phân bổ Keystone từ xa. Tuyến dưới tính theo đường nối của Atlas.','Entwined Realities does not grant remote Keystone allocation. The route uses Atlas adjacency.');
+ return t('Giới hạn Oracle 1.0.1: tuyến Atlas chỉ tính các cạnh nối, chưa tính phân bổ quanh Keystone đã chọn. Đây không phải số điểm bắt buộc trong game; hãy kiểm tra phạm vi trong game trước khi thêm tuyến.','Oracle 1.0.1 limitation: Atlas only counts connected paths, not allocation around an allocated Keystone. This is not the required in-game point cost; check the radius in game before adding the path.');
 }
-function passiveInfo25(n){
+function passiveTip25(n){
+ const tip=[passiveTitle25(n),...passiveLines25(n).map(s=>passivePair25(s,passiveStats25[s]))];
+ if(n?.[0]===32905)tip.push(oracleLimit101(n,false));
+ return tip.join('\n')
+}
+function passiveInfo25(n,planner=false){
  const box=make('div',null,'passiveInfo25')
  box.dataset.l10nIgnore=''
  const lines=passiveLines25(n)
@@ -174,6 +186,11 @@ function passiveInfo25(n){
   box.append(line)
  }
  if(!lines.length)box.append(make('p',AtlasI18n.text('Điểm xuất phát hoặc không có chỉ số riêng.','Starting point or no separate modifiers.')))
+ const oracleNote=oracleLimit101(n,planner);
+ if(oracleNote){
+  const warning=make('p',oracleNote,'sub');warning.classList.add('oracleLimit101');box.append(warning);
+  if(n[0]===32905)box.append(link(AtlasI18n.text('GGG · Ghi chú bản 1.0.1','GGG · Patch notes 1.0.1'),'https://pathofexile2.com/community/post/24252'));
+ }
  return box
 }
 function passiveButton25(n){
