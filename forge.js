@@ -81,7 +81,7 @@ function compare(){
 }
 const tabs=['Orb','Fragment','Hướng dẫn đập đồ','Chỉ số theo trang bị','Essence','Rune & Augment','Khác','Bảng giá đồ']
 const guideItems=[['Orb of Extraction',"Artificer's Orb"],["Artificer's Orb","Lesser Jeweller's Orb","Greater Jeweller's Orb","Perfect Jeweller's Orb"],['Orb of Transmutation','Orb of Augmentation'],['Regal Orb','Orb of Alchemy','Exalted Orb','Chaos Orb','Orb of Annulment'],['Essence of the Body','Perfect Essence of the Body'],['Essence of Abrasion','Vaal Orb']]
-const gearKeys=['Rings',null,'One_Hand_Maces','Wands',null,null,null,null,'Body_Armours_str','Belts']
+const gearKeys=['Rings','Amulets','One_Hand_Maces','Wands',null,'Boots','Gloves','Helmets','Body_Armours_str','Belts']
 function pic(n){
  const src=data.art[n]||data.art['Liquid Verisium']
  return '<img class="ficon" alt="" src="'+src+'">'
@@ -382,6 +382,7 @@ document.addEventListener('atlas-build-language',()=>{
  const jumpValue=$('#jump27')?.value
  const visible=!$('#fdetail').hidden
  const child=$('#fdetail').dataset.child
+ if($('#fe')){for(const opt of $('#fe').querySelectorAll('[data-slotfact]')){const [v,e]=slotFactData[opt.value];opt.textContent=factText(v,e)}const opt=$('#fe').querySelector('optgroup');if(opt)opt.label=factText('Dòng thường chọn lọc','Selected ordinary modifiers');if(Object.hasOwn(slotFactData,$('#fe').value))$('#fk').options[0].text=factText('Dòng thường đã đối chiếu','Verified ordinary modifiers')}
  if($('#fq'))render()
  else open(tab)
  if(jumpValue){$('#jump27').value=jumpValue;$('#jump27').onchange()}
@@ -549,6 +550,32 @@ function bindCards(rows=[],base){
 }
 matchMedia('(max-width:900px)').addEventListener('change',()=>{if(!root.hidden&&root.querySelector('#fdetail'))root.querySelector('#fdetail').hidden=true});root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fdetail')?.hidden)$('.fclose')?.click()})
 
+// FORGE_SLOT_FACTS_START (generated from pinned upstream, see build_forge_slot_reference.py)
+const slotFactData={"Boots":["Giày","Boots",[["Tốc độ di chuyển","Movement speed","%",1,[[1,10,10],[16,15,15],[33,20,20],[46,25,25],[65,30,30],[82,35,35]]],["Máu tối đa","Maximum life","+",1,[[1,10,19],[6,20,29],[16,30,39],[24,40,59],[33,60,79],[38,80,99],[46,100,119],[54,120,139],[60,140,159]]]]],"Gloves":["Găng tay","Gloves",[["Tốc độ đánh","Attack speed","%",2,[[1,5,7],[22,8,10],[37,11,13],[60,14,16]]],["Cấp mọi kỹ năng cận chiến","Level of all melee skills","+",2,[[5,1,1],[41,2,2]]]]],"Helmets":["Mũ","Helmets",[["Máu tối đa","Maximum life","+",1,[[1,10,19],[6,20,29],[16,30,39],[24,40,59],[33,60,79],[38,80,99],[46,100,119],[54,120,139],[60,140,159],[65,160,179]]],["Cấp mọi kỹ năng triệu hồi","Level of all minion skills","+",2,[[5,1,1],[41,2,2]]]]],"Amulets":["Dây chuyền","Amulets",[["Cấp mọi kỹ năng phép","Level of all spell skills","+",2,[[10,1,1],[41,2,2],[75,3,3]]],["Kháng mọi nguyên tố","All elemental resistances","+%",2,[[12,3,5],[26,6,8],[40,9,11],[54,12,14],[68,15,16],[80,17,18]]]]],"Shields":["Khiên","Shields",[["Máu tối đa","Maximum life","+",1,[[1,10,19],[6,20,29],[16,30,39],[24,40,59],[33,60,79],[38,80,99],[46,100,119],[54,120,139],[60,140,159],[65,160,179],[70,180,199]]],["Kháng lửa tối đa","Maximum fire resistance","+%",2,[[68,1,1],[81,3,3]]]]],"Quivers":["Ống tên","Quivers",[["Cấp mọi kỹ năng đạn đạo","Level of all projectile skills","+",2,[[5,1,1]]],["Tăng sát thương kỹ năng cung","Increased damage with bow skills","%",1,[[1,11,20],[16,21,25],[33,26,30],[46,31,35],[60,36,40],[81,41,45]]]]],"Foci":["Pháp khí","Foci",[["Hệ số nhân sát thương phép (more)","More spell damage (multiplicative)","%",1,[[1,10,12],[12,13,15],[25,16,17],[40,18,19],[55,20,21]]],["Cấp mọi kỹ năng phép","Level of all spell skills","+",1,[[33,1,1]]],["Tốc độ thi triển","Cast speed","%",2,[[1,9,12],[15,13,15],[30,16,18],[45,19,21],[60,22,24],[70,25,27]]]]]};
+const slotFactSource='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/4ca8cb203a5220c38c9be970bf7124c62391b790/src/Data/ModItem.lua';
+function factText(...a){return i18n.text(...a)}
+function factOptions(){
+ return Object.entries(slotFactData).map(([key,[vi,en]])=>'<option data-slotfact="'+key+'" value="'+key+'">'+esc(factText(vi,en))+'</option>').join('')
+}
+function factRender(key){
+ const [, , metrics]=slotFactData[key], fv=$('#fl').value, ilvl=fv===''?null:Number(fv), side=$('#fp').value;
+ const invalid=ilvl!==null&&(!Number.isInteger(ilvl)||ilvl<1||ilvl>100);
+ const terms=norm($('#fq').value.trim()).split(/\s+/).filter(Boolean);
+ const content=[];let cnt=0;
+ for(const [vi,en,unit,kind,tiers] of metrics){
+  const sl=kind===1?factText('Tiền tố','Prefix'):factText('Hậu tố','Suffix'), eligible=tiers.filter(([l])=>ilvl===null||l<=ilvl);
+  if(invalid||(side&&Number(side)!==kind)||!terms.every(t=>norm([vi,en,sl].join(' ')).includes(t))||!eligible.length)continue;
+  const val=(a,b)=>(unit.startsWith('+')?'+':'')+(a===b?a:a+'–'+b)+(unit.endsWith('%')?'%':'');
+  const show=eligible.map(([level,a,b])=>'<li>ilvl ≥ '+level+': <strong>'+val(a,b)+'</strong></li>').join('');
+  cnt+=eligible.length;
+  content.push('<article class="slotfact-card"><small>'+esc(sl)+'</small><h3>'+esc(factText(vi,en))+'</h3><ul>'+show+'</ul></article>');
+ }
+ const cached=$('#fdetail');if(cached){cached.hidden=true;cached.replaceChildren()}
+ const heading=invalid?factText('Nhập ilvl nguyên từ 1 đến 100.','Enter a whole item level from 1 to 100.'): cnt?factText(cnt+' mốc khớp bộ lọc.',cnt+' matching breakpoints.'):factText('Không có mốc đã đối chiếu khớp bộ lọc. Thử đổi loại dòng, ilvl hoặc từ khóa.','No verified breakpoint matches. Change side, item level or search.');
+ $('#fcount').innerHTML='<strong>'+esc(heading)+'</strong><p>'+esc(factText('Đây là các dòng thường chọn lọc, không phải toàn bộ pool. ilvl là cấp vật phẩm, không phải cấp nhân vật; đủ ilvl không đảm bảo roll được. Không có xác suất đã xác minh.','Selected ordinary modifiers, not the whole pool. Item level is not character level; meeting it never guarantees a roll. Roll odds are unverified.'))+'</p><p class="fsub"><a target="_blank" rel="noopener noreferrer" href="'+slotFactSource+'">Path of Building · 4ca8cb2 ↗</a> · '+esc(factText('Số liệu game: Grinding Gear Games','Game data: Grinding Gear Games'))+'</p>';
+ $('#fresults').innerHTML=content.join('');$('#fmore').hidden=true;
+}
+// FORGE_SLOT_FACTS_END
 function open(i){
  tab=tabs.includes(i)?i:tabs[0]
  root.innerHTML='<div class="eyebrow">XƯỞNG RÈN / POE2</div><h2>Vật liệu & chỉ số trang bị</h2><div class="ftabs">'+tabs.map((t,j)=>'<button aria-pressed="'+(tab===t)+'">'+t+'</button>').join('')+'</div><div id="fbody"></div><p class="fsub">Dữ liệu cục bộ · 23/12/2026 · '+link('Modifiers','PoE2DB')+' · CC BY-NC-SA 3.0 · Có thể gồm vật phẩm cũ hoặc chưa mở trong league.</p>'
@@ -565,8 +592,8 @@ function open(i){
  }
  return}
  const mod=tab==='Chỉ số theo trang bị'
- $('#fbody').innerHTML='<div class="ffilters"><label>Tìm tên hoặc hiệu ứng<input type="search" id="fq" placeholder="Ví dụ: '+(mod?'máu, kháng lửa, mana':'Orb, Rune, tên tiếng Anh')+'"></label>'+(mod?'<label>Trang bị<select id="fe">'+options(Object.fromEntries([...new Set(['Rings','Belts',...Object.keys(data.mods)])].map(k=>[k,label(k)])))+'</select></label><label>Nguồn<select id="fk"></select></label><label>Loại dòng<select id="fp"><option value="">Tất cả</option><option value="1">Tiền tố</option><option value="2">Hậu tố</option></select></label><label>ilvl · roll thường<input id="fl" type="number" min="1" max="100" placeholder="Mọi cấp"></label>':'')+'</div>'+(mod?'<p class="fsub">Cấp là cấp dòng trong dữ liệu. Bộ lọc ilvl chỉ áp dụng cho roll thường. Nguồn đặc biệt có điều kiện riêng. Trọng số không phải phần trăm.</p>':'')+'<div id="fcount" aria-live="polite"></div><div class="fcards" id="fresults"></div><button id="fmore">Xem thêm 36</button>'
- function source(){let pool=data.mods[$('#fe').value];$('#fk').innerHTML=options({'':'Tất cả nguồn',...Object.fromEntries(Object.entries(kinds).filter(([k])=>pool.some(r=>r[0]===k)))})}
+ $('#fbody').innerHTML='<div class="ffilters"><label>Tìm tên hoặc hiệu ứng<input type="search" id="fq" placeholder="Ví dụ: '+(mod?'máu, kháng lửa, mana':'Orb, Rune, tên tiếng Anh')+'"></label>'+(mod?'<label>Trang bị<select id="fe">'+options(Object.fromEntries([...new Set(['Rings','Belts',...Object.keys(data.mods)])].map(k=>[k,label(k)])))+'<optgroup label="'+esc(factText('Dòng thường chọn lọc','Selected ordinary modifiers'))+'">'+factOptions()+'</optgroup></select></label><label>Nguồn<select id="fk"></select></label><label>Loại dòng<select id="fp"><option value="">Tất cả</option><option value="1">Tiền tố</option><option value="2">Hậu tố</option></select></label><label>ilvl · roll thường<input id="fl" type="number" min="1" max="100" placeholder="Mọi cấp"></label>':'')+'</div>'+(mod?'<p class="fsub">Cấp là cấp dòng trong dữ liệu. Bộ lọc ilvl chỉ áp dụng cho roll thường. Nguồn đặc biệt có điều kiện riêng. Trọng số không phải phần trăm.</p>':'')+'<div id="fcount" aria-live="polite"></div><div class="fcards" id="fresults"></div><button id="fmore">Xem thêm 36</button>'
+ function source(){const key=$('#fe').value;if(Object.hasOwn(slotFactData,key)){$('#fk').innerHTML=options({'normal':factText('Dòng thường đã đối chiếu','Verified ordinary modifiers')});return}let pool=data.mods[key];$('#fk').innerHTML=options({'':'Tất cả nguồn',...Object.fromEntries(Object.entries(kinds).filter(([k])=>pool.some(r=>r[0]===k)))})}
  if(mod)source()
  else $('.ffilters').insertAdjacentHTML('beforeend','<label>Giai đoạn gợi ý<select id="stage27"><option value="">Mọi giai đoạn</option>'+stages27.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select></label>')
  $('.ffilters').oninput=e=>{if(e.target.id==='fe')source();limit=36;render()}
@@ -575,6 +602,7 @@ function open(i){
 }
 function render(){
  const mod=tab==='Chỉ số theo trang bị',base=$('#fe')?.value
+ if(mod&&Object.hasOwn(slotFactData,base)){factRender(base);return}
  let q=norm($('#fq').value.trim())
  if(mod&&q&&!Object.values(data.vi).some(t=>norm(t).includes(q)))for(const [vi,en] of Object.entries({'khang lua':'fire resistance','khang bang':'cold resistance','khang lanh':'cold resistance','khang set':'lightning resistance','khang hon mang':'chaos resistance','khang':'resistance','mau':'life','toc do danh':'attack speed','sat thuong':'damage','vat ly':'physical','chi mang':'critical','giap':'armour','ne tranh':'evasion','khien nang luong':'energy shield','suc manh':'strength','nhanh nhen':'dexterity','tri tue':'intelligence'}))q=q.replace(vi,en)
  const match=s=>q.split(/\s+/).every(w=>norm(s).includes(w))
