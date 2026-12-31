@@ -142,7 +142,7 @@ async function saveBuild(){const b=await post('builds',gather());build.id=b.id;s
 on('saveBuild',saveBuild);on('treeSave',saveBuild);
 on('newBuild',()=>{switchBuild(blank());$('savedBuild').value='';say('Build mới chưa lưu')});
 on('starter',()=>{const b=blank();b.title='Cyclone / Charged Slash · Duelist';b.skills={1:'Cyclone',2:'Charged Slash',3:'Herald of Blood',4:'Parry'};b.link=SOURCE;b.note='Mẫu ghi nhớ dựa vào guide Ronarray 1.0; không phải bản sao. Chọn điểm và trang bị theo mốc build hiện tại.';seedCyclone16(b);switchBuild(b);go('build')});
-on('exportBuild',()=>download('poe2-build.json',JSON.stringify(gather(),null,2),'application/json'));
+on('exportBuild',()=>download('poe2-build.json',JSON.stringify({...gather(),atlasBackupVersion:1},null,2),'application/json'));
 on('exportNodes',()=>download('poe2-passive.csv',csv([['Class','Nhánh','ID','Passive','Loại','Chỉ số'],...[...selected].map(id=>nodeBy.get(id)).filter(Boolean).map(n=>[build.class,branch19(n)||'Cây chung',n[0],nodeName19(n),n[3],nodeStats19(n)])]),'text/csv;charset=utf-8'));
 on('klass',()=>{build.class=$('klass').value;build.branch='';selected=new Set([...selected].filter(k=>branch19(nodeBy.get(k))==null));syncBranch();$('treeScope').value='common';target=null;current=null;renderTree(true)},'change');
 on('asc',()=>{build.branch=$('asc').value;selected=new Set([...selected].filter(k=>[null,build.branch].includes(branch19(nodeBy.get(k)))));syncBranch();$('treeScope').value='common';target=null;current=null;renderTree(true)},'change');
@@ -558,3 +558,88 @@ start().catch(e=>{set('state','Không nạp được dữ liệu');say(e.message
 
 
 
+// Portable Atlas backup: trusted schema only; no account lookup, network import or implicit Save.
+(() => {
+ const max = 4 * 1024 * 1024;
+ const tr=(vi,en)=>typeof window.atlasBuildText17==='function'?window.atlasBuildText17(vi,en):vi;
+ const bad=p=>{throw Error(tr('Tệp Atlas không hợp lệ tại ','Invalid Atlas backup at ')+p)};
+ const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
+ const int=(v,lo,hi)=>Number.isSafeInteger(v)&&v>=lo&&v<=hi;
+ const str=(v,n)=>typeof v==='string'&&v.length<=n&&!v.includes('\0');
+ const asKeys=(o,keys,p)=>{if(!plain(o)||Object.keys(o).some(k=>!keys.includes(k)))bad(p)};
+ const map=(o,limit,key,val,p)=>{if(!plain(o)||Object.keys(o).length>limit||!Object.entries(o).every(([k,v])=>key(k)&&val(v)))bad(p)};
+ const nodenum=n=>int(n,0,0x7fffffff);
+ const nodeKey=k=>/^\d{1,10}$/.test(k)&&nodenum(Number(k));
+ const ns=x=>Array.isArray(x)&&x.length<=8192&&x.every(nodenum)&&new Set(x).size===x.length;
+ const slot=k=>GEAR.includes(k)||/^Jewel #\d{1,10}$/.test(k);
+ const id=k=>typeof k==='string'&&/^[a-zA-Z0-9:_-]{1,100}$/.test(k);
+ function checkRoll(r,p){
+  asKeys(r,['id','item','label','values','affixes','notes','chosen'],p);
+  if(!id(r.id)||!str(r.item,300)||!str(r.label,64)||!str(r.notes,1500)||typeof r.chosen!=='boolean')bad(p);
+  map(r.values,13,k=>/^(aps|crit|quality|(phys|fire|cold|light|chaos)(Min|Max))$/.test(k),Number.isFinite,p+'.values');
+  map(r.affixes,100,k=>/^\d{1,4}:\d{1,3}$/.test(k),Number.isFinite,p+'.affixes');
+  return true;
+ }
+ function data(d,p,root=false){
+  const fields=['class','branch','level','budget','gear','gearPriority','gearRolls','skills','stats','nodes','passiveOptions','weaponNodes','note','link','sourceEquipment158','equipmentView158'];
+  asKeys(d,root?[...fields,'title','id','updated','created','phases','activePhase','atlasBackupVersion']:fields,p);
+  if(!str(d.class,100)||!Object.hasOwn(dbtree.classes,d.class)||!str(d.branch,100)||(d.branch&&!dbtree.classes[d.class][1].includes(d.branch)))bad(p+'.class/branch');
+  if(!int(d.level,1,100)||!int(d.budget,0,200)||!ns(d.nodes)||!str(d.note,20000)||!str(d.link,2048))bad(p+'.level/budget/nodes/note/link');
+  if(d.link){let u;try{u=new URL(d.link)}catch{bad(p+'.link')}if(!['https:','http:'].includes(u.protocol)||u.username||u.password)bad(p+'.link')}
+  map(d.gear,128,slot,v=>str(v,512),p+'.gear');map(d.skills,SKILLS.length,k=>SKILLS.includes(k),v=>str(v,1024),p+'.skills');
+  map(d.stats,STATS.length,k=>STATS.includes(k),v=>str(v,512),p+'.stats');
+  if(d.weaponNodes!==undefined)map(d.weaponNodes,3,k=>/^[123]$/.test(k),ns,p+'.weaponNodes');
+  if(d.passiveOptions!==undefined)map(d.passiveOptions,8192,nodeKey,nodenum,p+'.passiveOptions');
+  if(d.gearPriority!==undefined&&(!Array.isArray(d.gearPriority)||d.gearPriority.length>128||!d.gearPriority.every(slot)))bad(p+'.gearPriority');
+  if(d.gearRolls!==undefined)map(d.gearRolls,128,slot,rows=>Array.isArray(rows)&&rows.length<=10&&rows.every(r=>checkRoll(r,p+'.gearRolls')),p+'.gearRolls');
+  if(d.equipmentView158!==undefined&&!int(d.equipmentView158,1,3))bad(p+'.equipmentView158');
+  if(d.sourceEquipment158!==undefined){const s=d.sourceEquipment158;asKeys(s,['stage','name','index','profileId','variantId'],p+'.sourceEquipment158');
+   for(const k of ['stage','name','profileId','variantId'])if(k in s&&!str(s[k],512))bad(p+'.sourceEquipment158.'+k);
+   if(s.index!=null&&!int(s.index,0,1000))bad(p+'.sourceEquipment158.index');}
+ }
+ function parse(raw){
+  if(!dbtree?.classes)throw Error(tr('Dữ liệu cây chưa sẵn sàng.','Wait for the passive tree.'));
+  let b;try{b=JSON.parse(raw.replace(/^\uFEFF/,''))}catch{bad('JSON')}
+  data(b,'build',true);
+  if(b.atlasBackupVersion!==undefined&&b.atlasBackupVersion!==1)bad('atlasBackupVersion');
+  if(!str(b.title,100)||!b.title.trim()||!Array.isArray(b.phases)||b.phases.length<1||b.phases.length>24)bad('title/phases');
+  const ids=new Set();
+  for(const [i,ph] of b.phases.entries()){
+   const p='phases['+i+']';asKeys(ph,['id','label','day','kind','data'],p);
+   if(!id(ph.id)||ids.has(ph.id)||!str(ph.label,100)||!ph.label.trim()||ph.day!==undefined&&(!str(ph.day,10)||ph.day&&!/^\d{4}-\d{2}-\d{2}$/.test(ph.day))||ph.kind!==undefined&&!['act','base','custom','level','date'].includes(ph.kind))bad(p);
+   ids.add(ph.id);data(ph.data,p+'.data');
+  }
+  if(!ids.has(b.activePhase))bad('activePhase');
+  // An intact native export repeats the selected stage on the root. Never silently discard conflicting data.
+  const current=b.phases.find(p=>p.id===b.activePhase).data;
+  const same=(a,z)=>a===z||(Array.isArray(a)&&Array.isArray(z)&&a.length===z.length&&a.every((v,i)=>same(v,z[i])))||
+   (plain(a)&&plain(z)&&Object.keys(a).length===Object.keys(z).length&&Object.keys(a).every(k=>Object.hasOwn(z,k)&&same(a[k],z[k])));
+  for(const k of Object.keys(current))if(Object.hasOwn(b,k)&&!same(current[k],b[k]))bad('activePhase.'+k);
+  // Imported builds never inherit save IDs or local jewel-cache keys of unrelated drafts.
+  const remap=new Map([...ids].map(v=>[v,newPhaseId16()]));for(const ph of b.phases)ph.id=remap.get(ph.id);
+  b.activePhase=remap.get(b.activePhase);delete b.id;delete b.updated;delete b.created;delete b.atlasBackupVersion;
+  return b;
+ }
+ const trigger=document.createElement('button'),pick=document.createElement('input'),panel=document.createElement('section'),message=document.createElement('p'),open=document.createElement('button'),cancel=document.createElement('button');
+ trigger.id='atlasBackupPick';pick.id='atlasBackupFile';pick.type='file';pick.accept='.json,application/json';pick.hidden=true;
+ panel.id='atlasBackupPreview';panel.hidden=true;message.setAttribute('role','status');panel.dataset.l10nIgnore='1';trigger.dataset.l10nIgnore='1';
+ for(const b of [trigger,open,cancel])b.type='button';
+ open.id='atlasBackupOpen';open.className='primary';cancel.id='atlasBackupCancel';
+ function labels(){trigger.textContent=tr('Nhập bản sao lưu Atlas JSON','Import Atlas JSON backup');open.textContent=tr('Mở thành bản nháp mới','Open as new draft');cancel.textContent=tr('Hủy','Cancel')}
+ const insert=() => {labels();$('exportBuild').after(trigger,pick);$('exportBuild').parentElement.after(panel);panel.append(message,open,cancel)};
+ let pending=null,seq=0;
+ const clear=()=>{seq++;pending=null;pick.value='';panel.hidden=true;open.hidden=true};
+ trigger.addEventListener('click',()=>{clear();pick.click()});cancel.addEventListener('click',()=>{clear();trigger.focus()});
+ pick.addEventListener('change',async()=>{
+  const token=++seq,f=pick.files?.[0];pending=null;panel.hidden=true;open.hidden=true;if(!f)return;
+  try{
+   if(!f.size||f.size>max)throw Error(tr('Tệp phải nhỏ hơn hoặc bằng 4 MiB.','File must be 1 byte to 4 MiB.'));
+   const next=parse(await f.text());if(token!==seq)return;pending=next;
+   message.textContent=next.title+' · '+next.phases.length+' '+tr('mốc. Mở sẽ thay bản nháp đang hiển thị. Các build đã lưu giữ nguyên.','stages. Opening replaces the current draft only. Saved builds stay unchanged.');
+   open.hidden=false;
+  }catch(err){if(token!==seq)return;message.textContent=err.message;}
+  panel.hidden=false;
+ });
+ open.addEventListener('click',()=>{if(!pending)return;const next=pending;clear();switchBuild(next);$('savedBuild').value='';go('build');selectBuildPanel('gear');say(tr('Đã mở bản sao mới, chưa lưu.','New copy opened; not saved.'))});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',insert,{once:true});else insert();document.addEventListener('atlas-build-language',labels);
+})();
