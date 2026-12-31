@@ -332,3 +332,314 @@ const stage=q('phaseLead');if(stage)new MutationObserver(()=>{if(shell.open&&sig
 document.addEventListener('atlas-build-language',render);caption();
 })();
 /* Atlas combo planner v1: end */
+
+/* Atlas source combos v156: begin */
+;(()=>{
+'use strict';
+const panel=document.querySelector('[data-build-panel="skills"]');
+if(!panel||document.getElementById('atlasObservedCombos'))return;
+const tr=(vi,en)=>window.AtlasI18n?.text(vi,en)||(document.documentElement.lang==='en'?en:vi);
+const el=(tag,v='',cls='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(v)e.textContent=v;return e};
+const btn=(v,fn)=>{const b=el('button',v);b.type='button';b.addEventListener('click',fn);return b};
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('đ','d');
+const words=s=>norm(s).trim().split(/\s+/).filter(Boolean);
+const uniq=a=>[...new Set(a)];
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const safeName=n=>typeof n==='string'&&n.trim()&&n.length<=300;
+const array=x=>Array.isArray(x)?x:[];
+const staticSite=!!document.querySelector('script[src*="pages-runtime.js"]');
+const shell=el('details','','aoc'),sum=el('summary'),body=el('div','','aoc-body');shell.id='atlasObservedCombos';shell.dataset.l10nIgnore='';shell.append(sum,body);
+const old=document.getElementById('atlasComboPlanner');old?old.after(shell):panel.prepend(shell);
+let feed=null,model=null,ev=null,cat=null,look=null,skillMap=new Map(),loading=false,failed=false,stale=false,query='',classFilter='',providerFilter='',stageKindFilter='',limit=12,chosen='',groupIndex=0,confirmed=false,lastPlan='',lastMessage='';
+const hostAllow=['mobalytics.gg','maxroll.gg','raiddex.com','exilesmith.com','poe.ninja','pathofexile2.com'];
+function sourceURL(s){try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&hostAllow.includes(u.hostname)?u.href:''}catch{return ''}}
+function sameGuide(a,b){try{let x=new URL(a),y=new URL(b);return x.origin===y.origin&&x.pathname.replace(/\/$/,'')===y.pathname.replace(/\/$/,'')}catch{return false}}
+function canonical(x,p){
+ const base=sourceURL(x.url);if(!base)return {url:'',exact:false};
+ const direct=[p?.url,p?.sourceUrl,p?.sourceURL,x.webStages?.[p?.name]?.url].map(sourceURL).find(u=>u&&sameGuide(u,base)&&u!==base);
+ if(direct)return {url:direct,exact:true};
+ if((x.provider||'Mobalytics')==='Mobalytics'&&/^(?:\d+|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(String(p?.sourceVariantId||''))){
+   const u=new URL(base);u.searchParams.set('ws-ngf5-f7d82102-7e77-4a44-ad24-33b67e8ae7bf','activeVariantId,'+p.sourceVariantId);return {url:u.href,exact:true};
+ }
+ return {url:base,exact:false};
+}
+const validGroups=g=>array(g).filter(a=>Array.isArray(a)&&safeName(a[0])&&a.every(safeName));
+const labelKind=s=>/end.?game|mapping|map\b|budget|pinnacle|uber|observed|level\s*9[0-9]|lv\s*9[0-9]/i.test(s)?'endgame':/\b(act|campaign|leveling|levelling|level\s*[1-9]|lv\s*[1-9])\b/i.test(s)?'campaign':'other';
+function derive(data){
+ let stages=[],stats={sources:array(data.items).length,native:0,checkpoints:0,web:0,overview:0,empty:0,withGroups:0,groups:0,missingBuilds:0};
+ const allKeys=new Set();
+ for(let [bi,x] of array(data.items).entries()){
+  if(!x||!sourceURL(x.url))continue;
+  const prov=x.provider||'Mobalytics',base=x.url;
+  let before=stages.length,seenNative=new Set();
+  function add(p,par,kind,id){
+   let groups=validGroups(p.groups);
+   if(!groups.length){stats.empty++;return}
+   const label=String(p.name||tr('Không rõ tên mốc','Unnamed stage'));
+   const parent=String(par?.name||'');const cls=p.class||par?.class||x.class||'',branch=p.branch||par?.branch||x.branch||'';
+   const cov=p.coverage133||{},nativeIds=groups.length===array(p.groups).length?array(cov.nativeGemIds147):[]; // never shift raw IDs after malformed groups
+   const url=canonical(x,p);const key=base+'|'+kind+'|'+id;
+   if(allKeys.has(key))return;allKeys.add(key);
+   const variants=groups.map((g,i)=>({g,i,ids:array(nativeIds[i]).length===g.length?nativeIds[i]:[],levels:array(p.levels)[i],quality:array(p.quality)[i],weaponSet:array(p.weapons)[i]}));
+   const flags=(kind==='overview'||p.unassigned?'reference':kind==='web'?'web':'observed');
+   const r={key,kind,flags,label,parent,cls,branch,provider:prov,title:String(x.title||''),author:String(x.author||''),date:x.date||x.metadata133?.sourceSnapshot||x.metadata133?.checked||'',patch:x.patch||p.version||par?.version||'',url,base,groups:variants,roles:cov.referenceRoles147||{},coverage:cov,focus:String(x.focus||''),unassigned:!!p.unassigned,level:p.level??null,stageKind:kind==='overview'?'other':labelKind(parent+' '+label),gear:p.gear||{},rawName:cov.nativeStageRawName147||p.sourceNativeName||'',sourceVariant:p.sourceVariantId||'',sourceDetail:p.sourceDetail||'',sourceArchive:cov.nativeArchiveSha256147||'',exactIdCount:Object.values(cov.referenceRoles147?.exactNativeIdRoleCounts||{}).reduce((a,b)=>a+(+b||0),0)};
+   r.names=uniq(groups.flat());r.activeNames=uniq(groups.map(g=>g[0]));r.search=norm([r.label,r.parent,r.title,r.author,r.cls,r.branch,r.provider,r.focus,...r.names].join(' '));
+   stages.push(r);stats.groups+=groups.length;stats.withGroups++;if(kind==='overview')stats.overview++;
+  }
+  for(let [pi,p] of array(x.phases).entries()){
+   if(!p)continue;stats.native++;
+   if(validGroups(p.groups).length){add(p,null,'phase',pi+'|'+p.name);seenNative.add(p.name+'|'+JSON.stringify(p.groups))}
+   else if(!array(p.steps).length)stats.empty++;
+   for(let [si,s] of array(p.steps).entries()){
+    if(!s)continue;stats.checkpoints++;add(s,p,'step',pi+'|'+si+'|'+s.name)
+   }
+  }
+  for(const [k,p] of Object.entries(x.webStages||{})){
+   if(!p)continue;stats.web++;
+   if(seenNative.has(p.name+'|'+JSON.stringify(p.groups))&&!p.unassigned)continue;
+   add(p,null,'web',k)
+  }
+  if(stages.length===before&&validGroups(x.skills).length)add({name:'Overview',groups:x.skills},null,'overview','overview');
+  if(stages.length===before)stats.missingBuilds++;
+ }
+ return {stages,stats,revision:data.revision||data.checked||'',checked:data.checked||''}
+}
+function catRole(n){
+ const a=look?.has('Skill:'+n),s=look?.has('Support:'+n);
+ return a&&!s?'active':s&&!a?'support':'';
+}
+let namesById=null,idsByName=null;
+function prepareEvidence(data){
+ ev=data?.schema===156?data:null;namesById=new Map();idsByName=new Map();
+ if(!ev)return;
+ for(const [id,rs] of Object.entries(ev.ids||{}))for(const r of array(rs)){
+  const k=norm(id);if(!namesById.has(k))namesById.set(k,[]);namesById.get(k).push({...r,id});
+  if(!idsByName.has(r.n))idsByName.set(r.n,[]);idsByName.get(r.n).push({...r,id})
+ }
+}
+function resolve(n,id,stage,pos){
+ const roleMap=stage.roles?.[pos===0?'primaryNames':'attachedNames']||{},evidenceName=Object.entries(roleMap).filter(([,ns])=>array(ns).includes(n)).map(([k])=>k);
+ const raw=id&&namesById?.get(norm(id));
+ if(raw?.length===1){
+  let g=raw[0],e=array(ev.effects?.[g.eid]);const match=g.n===n||e.length===1&&e[0].n===n;
+  return {role:g.role,e:match&&e.length===1&&e[0].role===g.role?e[0]:null,g,quality:match?'id':'id-name-mismatch',exact:match&&e.length===1&&e[0].role===g.role};
+ }
+ if(id&&ev)return {role:'',e:null,quality:'unknown-id',exact:false};
+ if(ev){
+   let eids=array(ev.names?.[n]),es=eids.flatMap(k=>array(ev.effects?.[k]).map(x=>({...x,eid:k})));
+   let gs=idsByName.get(n)||[],roles=uniq([...es.map(r=>r.role),...gs.map(r=>r.role)]);
+   if(roles.length===1&&es.length===1){let match=gs.filter(g=>g.eid===es[0].eid&&g.role===roles[0]);return {role:roles[0],e:es[0],g:match.length===1?match[0]:null,quality:'unique-name',exact:match.length===1}}
+   if(roles.length===1)return {role:roles[0],e:null,quality:'ambiguous-effect',exact:false};
+   if(roles.length>1)return {role:'',e:null,quality:'ambiguous-role',exact:false}
+ }
+ if(evidenceName.includes('ambiguous_role')||evidenceName.includes('unknown_name'))return {role:'',quality:'recorded-ambiguous',exact:false};
+ const roles=uniq(evidenceName.flatMap(k=>k.endsWith('_active')||k==='source_active_only'?['active']:k.endsWith('_support')||k==='source_support_only'?['support']:[]));
+ const role=roles.length===1?roles[0]:catRole(n);
+ return {role,e:null,g:null,quality:role?'catalogue':'unknown',exact:false};
+}
+function tagset(x){return new Set(x?.e?.tags||[])}
+function mode(r,n,attached,parent){
+ if(r.role==='support')return tr('Ngọc hỗ trợ','Support gem');
+ if(r.role!=='active')return tr('Chưa xác minh loại','Role unverified');
+ const t=tagset(r),p=tagset(parent);
+ if(attached)return p.has('Meta')&&p.has('TriggersOtherSkill')&&t.has('Triggerable')?tr('Kỹ năng con; Meta có thể kích theo điều kiện','Socketed active; meta can trigger conditionally'):tr('Kỹ năng đi kèm; không phải Support','Linked active, not Support');
+ if(t.has('Meta')&&t.has('TriggersOtherSkill'))return tr('Meta kích hoạt theo điều kiện','Conditional trigger meta');
+ if(t.has('Persistent')||t.has('HasReservation'))return tr('Duy trì / tiêu Spirit nếu có','Sustained / reservation if applicable');
+ if(t.has('Triggered'))return tr('Kỹ năng có kiểu Triggered','Triggered skill type');
+ if(t.has('Attack')||t.has('Spell'))return tr('Skill chính; chưa biết thao tác chính xác','Primary skill; action order unverified');
+ const sk=skillMap.get(n);
+ if(sk?.tags?.includes('Meta')&&sk.tags.includes('Trigger'))return tr('Meta theo catalogue; chưa kiểm chứng liên kết kích','Meta by catalogue; trigger link unverified');
+ if(sk?.type==='Spirit')return tr('Spirit / duy trì theo catalogue','Spirit / sustained by catalogue');
+ if(r.g?.tier===0)return tr('Skill được cấp / không xác nhận cách kích','Granted; activation unverified');
+ return tr('Skill chính; chưa xác minh cách dùng','Primary; activation unverified');
+}
+const OPS=new Set(['AND','OR','NOT','NOR','NAND','XOR']);
+function pair(active,support,extra=[]){
+ if(active.role!=='active'||support.role!=='support'||!active.e||!support.e)return 'unknown';
+ const req=array(support.e.req),exc=array(support.e.exc),t=new Set([...array(active.e.tags),...extra]);
+ if([...req,...exc].some(x=>OPS.has(x)))return 'complex';
+ return (req.length&&!req.some(x=>t.has(x))||exc.some(x=>t.has(x)))?'base-no':'base-yes'
+}
+function image(n,role){
+ if(!cat||!look||!role||typeof gemSpriteGeometry16!=='function')return null;
+ const r=look.get((role==='active'?'Skill':'Support')+':'+n);if(!r)return null;
+ const s=gemSpriteGeometry16(r,cat);if(!s)return null;const i=el('span','','aoc-icon');i.setAttribute('aria-hidden','true');applyGemSprite16(i,s,24);return i
+}
+function analyze(stage,entry){
+ const refs=entry.g.map((n,i)=>resolve(n,entry.ids[i],stage,i));const nested=refs.slice(1).some(r=>r.role==='active');
+ const rows=refs.map((r,i)=>({r,n:entry.g[i],pair:i>0&&r.role==='support'&&!nested?pair(refs[0],r):'',level:Array.isArray(entry.levels)?entry.levels[i]:i===0&&Number.isFinite(entry.levels)?entry.levels:null}));
+ return {rows,nested,refs}
+}
+function detailsLevel(row){
+ const lev=Number(row.level);const req=lev&&row.r.e?.level?.[String(lev)];return lev?tr('Gem cấp ','Gem Lv ')+lev+(Number.isFinite(req)?tr(' · cần cấp nhân vật ≥',' · character Lv ≥')+req:''):tr('Chưa có cấp gem','Gem level not recorded')
+}
+function reason(p){
+ return p==='base-yes'?tr('Khớp kiểu nội bộ cơ bản','Base internal types match'):p==='base-no'?tr('Không khớp kiểu cơ bản; có thể có biến đổi, cần kiểm tra','Base types do not match; modifiers may change conditions'):p==='complex'?tr('Điều kiện phức hợp; cần kiểm tra trong game','Compound restriction; verify in game'):tr('Chưa đủ dữ liệu kiểm tra','Not enough type evidence');
+}
+function rank(r){
+ const terms=words(query);if(!terms.length)return (r.flags==='observed'?80:r.flags==='web'?20:0)+(r.exactIdCount?10:0)+(r.stageKind==='endgame'?5:0)+Math.min(r.groups.length,12);
+ const q=norm(query).trim();let score=r.activeNames.some(n=>norm(n)===q)?140:0;
+ score+=r.activeNames.filter(n=>terms.every(k=>norm(n).includes(k))).length*40;
+ score+=r.names.some(n=>norm(n)===q)?35:0;score+=norm(r.focus).includes(q)?15:0;
+ return score+(r.flags==='observed'?8:0)+(r.url.exact?5:0)+(r.exactIdCount?4:0)
+}
+function matching(){
+ let ks=words(query);
+ return model.stages.filter(r=>(!classFilter||r.cls===classFilter)&&(!providerFilter||providerFilter===r.provider)&&(!stageKindFilter||stageKindFilter===r.stageKind)&&ks.every(k=>r.search.includes(k))).sort((a,b)=>rank(b)-rank(a)||a.title.localeCompare(b.title)||a.label.localeCompare(b.label))
+}
+function readBuild(){return typeof build==='object'?build:null}
+function token(){let b=readBuild();return JSON.stringify([b?.id,b?.class,b?.branch,b?.activePhase])}
+function family(n,r){return norm(r?.g?.family||n).replace(/\s+[ivx]+$/i,'')}
+function assess(stage,entry,analysis){
+ const block=[],a=analysis.refs,b=readBuild(),phase=typeof active16==='function'?active16():null;
+ if(!phase||!b)block.push(tr('Chọn mốc MyBuild trước.','Select a MyBuild stage first.'));
+ if(stage.flags==='reference')block.push(tr('Chỉ là bảng tham chiếu; mốc chưa xác minh.','Reference only; exact stage unverified.'));
+ if(!ev)block.push(tr('Bản xem này chưa có chỉ mục kiểu nội bộ; chỉ đọc nguồn, không tự nhập.','Internal type index is unavailable; view source only, no automatic import.'));
+ if(b?.class&&stage.cls&&b.class!==stage.cls)block.push(tr('Class build hiện tại khác class nguồn.','The current build class differs from the source.'));
+ if(a[0]?.role!=='active'||a.some((r,i)=>!r.exact||!r.e||!r.g||r.role!==(i===0?'active':'support')))block.push(tr('Có gem chưa khớp định danh duy nhất hoặc kỹ năng con. Không làm phẳng nhóm.','A gem lacks an exact identifier or is nested active. Never flatten it.'));
+ if(a[0]?.g?.tier===0||tagset(a[0]).has('Meta')||tagset(a[0]).has('Triggered'))block.push(tr('Skill được cấp hoặc Meta/Trigger: chỉ xem bảng nguồn.','Granted/Meta/Trigger skill: source preview only.'));
+ if(entry.g.length>6||new Set(entry.g).size!==entry.g.length)block.push(tr('Số gem hoặc tên trùng trong nhóm cần kiểm tra.','Socket count or duplicate names require verification.'));
+ if(!look||entry.g.some((n,i)=>!look.has((i===0?'Skill':'Support')+':'+n)))block.push(tr('Có gem không có ô chính xác trong trình sửa.','Some gems lack an exact editor entry.'));
+ const sk=skillMap.get(entry.g[0]);if(sk?.branch&&sk.branch!==b?.branch)block.push(tr('Thiếu chuyên chức được cấp skill: ','Requires granting ascendancy: ')+sk.branch);
+ if(a.length>1){
+  for(let i=1;i<a.length;i++){
+   const other=a.slice(1).filter((_,k)=>k!==i-1).flatMap(x=>array(x.e?.add));
+   if(pair(a[0],a[i])!=='base-yes'||pair(a[0],a[i],other)!=='base-yes'){block.push(tr('Chưa xác nhận đầy đủ kiểu hỗ trợ của ','Cannot confirm base and added type restrictions for ')+entry.g[i]);break}
+  }
+ }
+ const needs=uniq(array(a[0]?.e?.w).map(x=>x==='Staff'?'Quarterstaff':x));
+ if(needs.length){
+  let weapons=typeof input16==='function'&&typeof matchRow16==='function'?[0,12].map(i=>matchRow16(input16(i)?.value)?.type).filter(Boolean):[];
+  if(!weapons.some(w=>needs.includes(w)))block.push(tr('Cần vũ khí chính phù hợp: ','Needs a matching main hand: ')+needs.join(' / '));
+ }
+ const groups=[...document.querySelectorAll('#skills input[data-key]')].map(f=>({f,n:f.value.split(/\s+\+\s+/).map(s=>s.trim()).filter(Boolean)}));
+ if(groups.some(x=>x.n[0]===entry.g[0]))block.push(tr('Skill chính đã có; giữ nguyên nhóm hiện tại.','Primary skill already exists; preserve current group.'));
+ const families=entry.g.slice(1).map((n,i)=>family(n,a[i+1]));
+ if(new Set(families).size!==families.length||groups.some(x=>x.n.slice(1).some(n=>families.includes(family(n)))))block.push(tr('Đã có họ support tương tự; không tự chèn thêm bản trùng.','A support family is already present; no automatic duplicate.'));
+ const target=groups.find(g=>!g.n.length)?.f,group=entry.g.join(' + ');
+ if(!target||target.maxLength>=0&&group.length>target.maxLength)block.push(tr('Không có ô trống đủ dài; không thay nội dung cũ.','No sufficiently large empty field; existing groups are unchanged.'));
+ return {block:uniq(block),target,group,phase:phase?.label||'',token:token()}
+}
+function hrefText(url,exact){return exact?tr('Mở đúng biến thể nguồn ↗','Open exact source variant ↗'):tr('Mở trang nguồn (chọn mốc theo tên) ↗','Open source page (select stage by name) ↗')}
+function link(url,exact){const a=el('a',hrefText(url,exact));a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+function rowLabel(r){return (r.parent?r.parent+' / ':'')+r.label}
+function labelFor(r){return r.flags==='reference'?tr('Tham chiếu, chưa xác minh mốc','Unverified stage reference'):r.flags==='web'?tr('Bảng ngọc web đã lưu','Recorded web gem table'):r.kind==='step'?tr('Bước ngọc trong mốc','Recorded stage checkpoint'):tr('Bảng ngọc từ mốc đã nhập','Imported stage gem table')}
+function groupTitle(entry){return entry.g[0]+' · '+(entry.g.length-1)+' '+tr('gem đi kèm','attached gems')}
+function resetApply(){confirmed=false;lastPlan='';lastMessage=''}
+function choose(r,i=0){chosen=r.key;groupIndex=i;resetApply()}
+function selectDetail(r,detail){
+ detail.replaceChildren();detail.dataset.stage=r.key;
+ detail.append(el('small',labelFor(r),'aoc-kicker'),el('h3',r.title),el('p',rowLabel(r)+' · '+[r.cls,r.branch,r.level?'Lv '+r.level:'',r.author?tr('Tác giả: ','Author: ')+r.author:'',r.provider,r.date,r.patch].filter(Boolean).join(' · '),'aoc-meta'));
+ if(r.url.url)detail.append(link(r.url.url,r.url.exact));
+ if(r.rawName&&r.rawName!==r.label)detail.append(el('small',tr('Tên mốc gốc: ','Native stage name: ')+r.rawName,'aoc-meta'));
+ detail.append(el('p',tr('Các nhóm dưới đây có thật trong cùng một mốc nguồn. Thứ tự nhóm không phải thứ tự bấm, không suy ra tương tác hoặc DPS.','The groups below occur in the same recorded source stage. Group order is not a rotation and does not establish synergy or DPS.'),'aoc-notice'));
+ if(r.unassigned||r.flags==='reference'||r.coverage.gems===false&&r.kind==='phase')detail.append(el('p',tr('Thông tin mốc còn thiếu hoặc chưa gán chính xác. Không lấp phần thiếu bằng gem suy đoán.','Some stage evidence is missing or unassigned. Missing gems are never invented.'),'aoc-warn'));
+ const groups=el('div','','aoc-groups');groups.setAttribute('role','group');groups.setAttribute('aria-label',tr('Các nhóm gem của mốc','Gem groups in this stage'));
+ for(const [i,x] of r.groups.entries()){
+  const b=btn('',()=>{groupIndex=i;resetApply();selectDetail(r,detail);detail.querySelector('[data-group-index="'+i+'"]')?.focus({preventScroll:true})});b.title=x.g.join(' + ');const caption=el('span');caption.append(el('b','#'+(i+1)+' '+groupTitle(x)));if(x.g.length>1)caption.append(el('small',x.g.slice(1).join(' · ')));b.append(caption);
+  b.dataset.groupIndex=i;b.setAttribute('aria-pressed',String(i===groupIndex));
+  const primary=resolve(x.g[0],x.ids[0],r,0),im=image(x.g[0],primary.role);if(im)b.prepend(im);groups.append(b)
+ }
+ detail.append(groups);
+ let entry=r.groups[groupIndex]||r.groups[0];if(!entry)return;
+ const report=analyze(r,entry),section=el('section','','aoc-group-detail');section.append(el('h4',tr('Nhóm nguồn số ','Source group #')+(entry.i+1)));
+ const refs=el('ol','','aoc-gems');
+ for(const [i,row] of report.rows.entries()){
+   const l=el('li'),im=image(row.n,row.r.role);if(im)l.append(im);
+   let s=el('div');s.append(el('b',row.n),el('small',mode(row.r,row.n,i>0,report.refs[0])),el('small',detailsLevel(row)));const quality=Array.isArray(entry.quality)?entry.quality[i]:null;if(typeof quality==='number'&&Number.isFinite(quality))s.append(el('small',tr('Phẩm chất ghi ở nguồn: ','Recorded quality: ')+quality+'%'));
+   if(i&&row.r.role==='support')s.append(el('small',report.nested?tr('Nhóm có skill con; chưa biết Support áp dụng chính xác vào skill nào.','Nested group; exact support target is unverified.'):reason(row.pair),row.pair==='base-yes'?'aoc-good':'aoc-warn'));
+   const g=row.r.g;if(g?.tier!==null&&g?.tier!==undefined)s.append(el('small',g.tier===0?tr('Được cấp / bậc 0','Granted / tier 0'):tr('Bậc nguồn ','Source tier ')+g.tier));
+   if(row.r.quality==='id-name-mismatch'||row.r.quality==='unknown-id'||!row.r.role)s.append(el('small',tr('Cần đối chiếu tên / ID gốc.','Exact name / ID needs review.'),'aoc-warn'));
+   if(row.r.e?.w?.length)s.append(el('small',tr('Loại vũ khí: ','Weapon types: ')+row.r.e.w.map(w=>w==='Staff'?'Quarterstaff':w).join(' / ')));
+   if(!i&&row.r.e?.tags?.includes('HasReservation'))s.append(el('small',tr('Có điều kiện duy trì: xác nhận Spirit trong game.','Reservation present: verify Spirit in game.')));
+   if(g?.reqAttr?.some(Number))s.append(el('small',tr('Thuộc tính cần xem: ','Attribute requirements to check: ')+['STR','DEX','INT'].filter((a,k)=>g.reqAttr[k]>0).join(' / ')));
+   if(entry.ids[i]){let d=el('details');d.append(el('summary',tr('ID gem gốc','Native gem ID')),el('code',entry.ids[i]));s.append(d)}
+   l.append(s);refs.append(l)
+ }
+ section.append(refs);
+ if(entry.weaponSet!==null&&entry.weaponSet!==undefined&&entry.weaponSet!=='')section.append(el('p',tr('Bộ vũ khí ghi ở nguồn: ','Recorded weapon set: ')+JSON.stringify(entry.weaponSet),'aoc-meta'));
+ const weapons=Object.entries(r.gear||{}).filter(([k,v])=>/vũ khí|main hand/i.test(k)&&typeof v==='string'&&v).map(([k,v])=>k+': '+v);
+ if(weapons.length)section.append(el('small',tr('Trang bị ghi ở mốc: ','Gear recorded for this stage: ')+weapons.join(' · '),'aoc-meta'));
+ section.append(el('p',tr('Khớp kiểu nội bộ chỉ kiểm tra các cờ cơ bản. Vẫn cần xem giới hạn socket, cấp/thuộc tính, Spirit, chi phí, vật phẩm cấp skill và cơ chế kích hoạt thực tế.','Base type checks are not full gameplay validation. Confirm sockets, levels/attributes, Spirit, costs, granted skills and actual trigger rules.'),'aoc-notice'));
+ if(report.nested)section.append(el('p',tr('Nhóm này có kỹ năng chủ động đi kèm. Không nhập kỹ năng con thành support riêng.','This group includes an attached active skill. It will not be imported as a support.'),'aoc-warn'));
+ const form=el('div','','aoc-apply');section.append(form);detail.append(section);
+ function controls(){
+  form.replaceChildren();const plan=assess(r,entry,report),fresh=JSON.stringify([r.key,entry.g,plan.token,plan.target?.dataset.key,plan.group,plan.block]);if(lastPlan&&lastPlan!==fresh)confirmed=false;lastPlan=fresh;
+  form.append(el('p',tr('Mốc đích đang mở: ','Current target stage: ')+(plan.phase||'—')));
+  for(const s of plan.block)form.append(el('small',s,'aoc-warn'));
+  const check=el('input');check.type='checkbox';check.checked=confirmed;check.id='atlasObservedConfirm';
+  const action=btn(tr('Chép nguyên nhóm vào ô trống (bản nháp)','Copy exact group into an empty draft field'),()=>{
+    const next=assess(r,entry,report),now=JSON.stringify([r.key,entry.g,next.token,next.target?.dataset.key,next.group,next.block]);
+    if(!confirmed||next.block.length||next.target?.value.trim()||now!==lastPlan){resetApply();lastMessage=tr('Mốc hoặc nhóm đã đổi; kiểm tra lại đề xuất.','Stage or group changed; review again.');controls();return}
+    next.target.value=next.group;next.target.dispatchEvent(new Event('input',{bubbles:true}));
+    if(typeof gather==='function')gather();if(typeof drawPhase16==='function')drawPhase16();resetApply();lastMessage=tr('Đã thêm đúng nhóm nguồn vào bản nháp. Chưa lưu build.','Exact source group added to the draft. Build not saved.');controls();
+  });action.id='atlasObservedApply';action.disabled=!!plan.block.length||!confirmed;
+  if(!plan.block.length){const l=el('label');l.append(check,el('span',tr('Đã kiểm tra trong game: vũ khí, thuộc tính, socket, cấp gem, Spirit và chi phí.','I checked weapons, attributes, sockets, gem levels, Spirit and costs in game.')));form.append(l);check.onchange=()=>{confirmed=check.checked;action.disabled=!confirmed}}
+  form.append(action);if(lastMessage){const s=el('p',lastMessage);s.setAttribute('role','status');form.append(s)}
+ }
+ controls();
+}
+function displayStatus(){
+ sum.textContent=tr('Combo theo build nguồn · nhóm gem thật','Combos from source builds · actual gem groups')+(model?' · '+model.stats.withGroups:'');
+}
+function filterField(label,selected,options,onChange,id){
+ const w=el('label',label),s=el('select');s.id=id;
+ for(const [v,t] of options){const o=el('option',t);o.value=v;o.selected=selected===v;s.append(o)}
+ s.addEventListener('change',()=>{onChange(s.value);limit=12;chosen='';resetApply();renderList()});w.append(s);return w
+}
+function render(){
+ displayStatus();if(!shell.open)return;body.replaceChildren();
+ body.append(el('p',tr('Đọc dữ liệu nguồn đang có trong Atlas. Thư viện này khác 59 combo thao tác gợi ý ở trên; chỉ hiển thị nhóm thật đã nhập, theo từng mốc.','Reads Atlas source data. Unlike the 59 suggested rotations above, these are recorded gem groups from individual stages.')));
+ const stat=el('p','','aoc-status');stat.id='atlasObservedStatus';stat.setAttribute('role','status');body.append(stat);
+ const reload=btn(tr('Cập nhật từ kho build hiện có','Refresh from current build data'),()=>refresh(true));reload.id='atlasObservedRefresh';body.append(reload);
+ if(!model){stat.textContent=loading?tr('Đang đọc kho build…','Reading build catalogue…'):tr('Chưa tải được dữ liệu nguồn; thử cập nhật.','Source data unavailable; try refreshing.');return}
+ const s=model.stats;stat.textContent=s.sources+' '+tr('nguồn build','build sources')+' · '+s.native+' '+tr('mốc cha','parent stages')+' · '+s.checkpoints+' '+tr('bước chi tiết','gem checkpoints')+' · '+s.withGroups+' '+tr('bảng ngọc có dữ liệu','recorded gem tables')+' · '+s.groups+' '+tr('nhóm gem','gem groups')+(s.missingBuilds?' · '+s.missingBuilds+' '+tr('nguồn thiếu nhóm','sources without groups'):'')+(stale?' · '+tr('Tạm dùng bản đã đọc; cập nhật lỗi','Using previous snapshot; refresh failed'):'');
+ stat.dataset.sources=s.sources;stat.dataset.nativeStages=s.native;stat.dataset.checkpoints=s.checkpoints;stat.dataset.candidates=s.withGroups;stat.dataset.groups=s.groups;stat.dataset.revision=model.revision;
+ body.append(el('small',ev?tr('Có đối chiếu kiểu nội bộ cục bộ. Bản công khai dùng đúng snapshot đã lưu.','Local internal type evidence available; public view uses its tracked snapshot.'):tr('Chỉ số nguồn công khai / đang thiếu kiểu nội bộ; xem nhóm và nguồn, không tự nhập.','Public snapshot / internal evidence unavailable; source preview only.'),'aoc-meta'));
+ const filters=el('div','','aoc-filters');const search=el('input');search.type='search';search.id='atlasObservedSearch';search.value=query;search.placeholder=tr('Fireball, Contagion, Eclipse…','Fireball, Contagion, Eclipse…');search.addEventListener('input',()=>{query=search.value;limit=12;chosen='';resetApply();renderList()});const sl=el('label',tr('Tìm skill, tác giả hoặc build','Find skill, author or build'));sl.append(search);filters.append(sl);
+ filters.append(filterField(tr('Class','Class'),classFilter,[['',tr('Tất cả','All')],...uniq(model.stages.map(r=>r.cls).filter(Boolean)).sort().map(x=>[x,x])],v=>classFilter=v,'atlasObservedClass'),filterField(tr('Nguồn','Source'),providerFilter,[['',tr('Tất cả','All')],...uniq(model.stages.map(r=>r.provider)).sort().map(x=>[x,x])],v=>providerFilter=v,'atlasObservedProvider'),filterField(tr('Mốc','Stage type'),stageKindFilter,[['',tr('Tất cả','All')],['campaign',tr('Cốt truyện / lên cấp','Campaign / leveling')],['endgame',tr('Endgame / ngân sách','Endgame / budget')],['other',tr('Khác / chưa phân loại','Other / unclassified')]],v=>stageKindFilter=v,'atlasObservedStageKind'));
+ body.append(filters);
+ const layout=el('div','','aoc-layout'),list=el('div','','aoc-list'),detail=el('article','','aoc-detail');list.id='atlasObservedList';detail.id='atlasObservedDetail';detail.tabIndex=-1;layout.append(list,detail);body.append(layout);renderList();
+}
+function renderList(){
+ const list=document.getElementById('atlasObservedList'),detail=document.getElementById('atlasObservedDetail');if(!list||!detail)return;const found=matching();
+ list.replaceChildren(el('p',found.length+' '+tr('bảng phù hợp','matching tables'),'aoc-result-count'));
+ if(!found.length){detail.replaceChildren(el('p',tr('Không có bảng nào khớp. Thử tên gem tiếng Anh hoặc bỏ bộ lọc.','No matching table. Try English gem names or clear filters.')));return}
+ let r=found.find(x=>x.key===chosen);if(!r){r=found[0];const search=norm(query).trim();const i=r.groups.findIndex(g=>norm(g.g[0])===search);choose(r,Math.max(0,i))}
+ for(const row of found.slice(0,limit)){
+  const b=btn('',()=>{const search=norm(query).trim(),idx=row.groups.findIndex(g=>norm(g.g[0])===search);choose(row,Math.max(0,idx));renderList();detail.focus({preventScroll:true})});b.className='aoc-card';b.setAttribute('aria-pressed',String(row.key===chosen));
+  b.append(el('b',row.title),el('small',rowLabel(row)),el('small',[row.provider,row.cls,row.branch,row.groups.length+' '+tr('nhóm','groups')].filter(Boolean).join(' · ')),el('small',row.activeNames.slice(0,5).join(' · ')));
+  list.append(b)
+ }
+ if(found.length>limit)list.append(btn(tr('Thêm 12 bảng','Show 12 more'),()=>{limit+=12;renderList()}));selectDetail(r,detail)
+}
+async function refresh(force=false){
+ if(loading)return;loading=true;failed=false;displayStatus();
+ const status=document.getElementById('atlasObservedStatus'),oldText=status?.textContent;if(status)status.textContent+=tr(' · đang đọc…',' · reading…');
+ try{
+  // A local refresh reads the already-imported index only. Public adapter may refresh its tracked compressed snapshot.
+  const request=get('guides28',staticSite&&force?{reload:1}:{});
+  const evidence=staticSite?Promise.resolve(null):get('combo-evidence156').catch(()=>null);
+  const art=cat?Promise.resolve(cat):loadAtlasGemManifest16().catch(()=>null);
+  const skills=skillMap.size?Promise.resolve(null):fetch('/skills26.json').then(r=>r.json()).catch(()=>null);
+  const [d,e,c,sk]=await Promise.all([request,evidence,art,skills]);
+  if(!d||!Array.isArray(d.items)||!d.items.length)throw Error('catalogue empty');
+  const prev=model?.revision,prevEvidence=!!ev;
+  cat=c||cat;if(cat)look=new Map(cat.items.map(i=>[i.t+':'+i.n,i]));
+  if(Array.isArray(sk))skillMap=new Map(sk.map(x=>[x.name,x]));
+  prepareEvidence(e);stale=false;
+  if(force||!model||prev!==(d.revision||d.checked||'')||prevEvidence!==!!ev){const previous=model?.stages.find(x=>x.key===chosen)?.groups[groupIndex]?.g;feed=d;model=derive(d);resetApply();const next=model.stages.find(x=>x.key===chosen);groupIndex=Math.max(0,next?.groups.findIndex(g=>same(g.g,previous))??0);render()}
+  else if(status)status.textContent=oldText;
+ }catch(e){failed=true;stale=!!model;render()}
+ finally{loading=false;if(!model&&failed){const s=document.getElementById('atlasObservedStatus');if(s)s.textContent=tr('Chưa đọc được kho build; bấm cập nhật để thử lại.','Build data unavailable; use Refresh to retry.')}}
+}
+function visible(){return shell.open&&!document.hidden&&!panel.hidden&&!panel.closest('[data-page]')?.hidden}
+shell.addEventListener('toggle',()=>{if(shell.open){render();refresh()}});
+setInterval(()=>{if(visible())refresh()},120000);
+document.addEventListener('visibilitychange',()=>{if(visible())refresh()});
+document.addEventListener('atlas-build-language',()=>{if(shell.open)render();else displayStatus()});
+const stage=document.getElementById('phaseLead');let phaseSeen=token();
+if(stage)new MutationObserver(()=>{const now=token();if(now!==phaseSeen){phaseSeen=now;resetApply();if(shell.open&&model)renderList()}}).observe(stage,{childList:true,subtree:true,characterData:true});
+displayStatus();
+})();
+/* Atlas source combos v156: end */
