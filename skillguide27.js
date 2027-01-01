@@ -101,6 +101,11 @@ function tip(r,k){
 }
 // Preserve the raw snapshot but never present superseded tooltip text as current.
 const patch101Skills={
+ 'Detonate':{
+  vi:'Đặt bẫy ở lối địch sẽ đi qua rồi nhắm Detonate vào cụm đó. Phép chỉ kích bẫy trong vùng rộng quanh điểm ngắm; bẫy ở xa không bị kéo vào lượt nổ. Bẫy thường nổ theo thứ tự đặt, còn bẫy đã tái vũ trang nổ ngay khi được kích. Nếu muốn dùng Darkness để tăng sát thương và tính các vụ nổ là Ambushing, hãy dùng Detonate khi còn Stealth.',
+  en:'Aim Detonate at the cluster on the enemy’s path. This spell only triggers traps in a large area around the chosen point; traps left elsewhere do not join the sequence. Ordinary traps go off in placement order; rearmed traps fire immediately on trigger. Cast while in Stealth to spend Darkness for extra trap damage and count the detonations as Ambushing.',
+  detail:'Select a point to detonate your traps inside a large radius around it. Traps outside it are not selected. Newly placed traps detonate in placement order; rearmed traps do not wait for the sequence. When cast from Stealth, the detonations count as Ambushing and Darkness is spent for bonus damage.'
+ },
  'Concussive Trap':{
   vi:'Khi sóng xung kích đánh trúng địch đang bốc cháy (Ignite), bẫy bắn đạn nổ. Một vụ nổ cũng xảy ra ngay tại vị trí mục tiêu đó. Sát thương vụ nổ và vùng đất cháy giữ nguyên so với cơ chế cũ.',
   en:'When its blast hits an ignited enemy, the trap fires explosive projectiles. An explosion also occurs at that enemy’s position. The explosions retain the old effect’s damage and ignited ground.',

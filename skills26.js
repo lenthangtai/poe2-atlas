@@ -144,6 +144,12 @@ async function loadSkills(){
   const invalidRollDodge=new Set(["Navira's Fracturing","Ruzhan's Fury","Kelari's Deception","Kelari's Judgement","Ruzhan's Reckoning","Navira's Well","Navira's Oasis","Ruzhan's Gambit"])
    rows=(await res.json()).map(r=>invalidRollDodge.has(r.name)?{...r,image:null,art:null,missingArtReason:'Shared Roll Dodge art is not this granted skill.'}:r)
   const herald=rows.find(r=>r.name==='Herald of Plague');if(herald){herald.vi='Lan độc sang địch ở gần khi bạn hạ mục tiêu trúng độc.';herald.en='Kill a poisoned target to spread its poison to nearby enemies.'}
+  // 1.0.1 made Detonate a spell; keep the original snapshot and unrelated rows intact.
+  const detonate=rows.find(r=>r.name==='Detonate'&&r.type==='Skill')
+  if(detonate){
+   if(!detonate.tags.includes('Spell'))detonate.tags=[...detonate.tags,'Spell']
+   detonate.vi='Kích bẫy quanh điểm ngắm';detonate.en='Trigger traps around a target location'
+  }
   for(const r of rows)r.index=[r.name,r.vi,r.en,r.branch,r.node,r.id,...r.tags,...r.weapons,...r.tags.map(x=>tags[x]),...r.weapons.map(x=>tags[x])].join(' ')
   cls=typeof build!=='undefined'&&rows.some(r=>r.classes.includes(build?.class))?build.class:''
   renderSkills()
