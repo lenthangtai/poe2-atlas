@@ -33,8 +33,12 @@ def exercise(browser, base, width, height):
         # Nonempty saved state catches regressions that an empty storage snapshot cannot.
         page.locator("#buildTitle").fill("Previously saved synthetic build")
         page.locator("#saveBuild").click()
-        page.wait_for_function("""() => JSON.parse(localStorage.getItem('poe2-atlas-v1:builds') || '[]')
-          .some(b => b.title === 'Previously saved synthetic build')""")
+        # Saving writes browser storage before the UI assigns build.id and refreshes
+        # the saved-build selector. Capture a baseline only after that Save has settled.
+        page.wait_for_function("""() => build.id != null &&
+          document.querySelector('#savedBuild').value === String(build.id) &&
+          JSON.parse(localStorage.getItem('poe2-atlas-v1:builds') || '[]')
+            .some(b => b.id === build.id && b.title === 'Previously saved synthetic build')""")
         page.locator("#buildTitle").fill("Disposable Atlas QA")
         for lang, label, heading, notice in [
             ("vi","Thử tệp .build mẫu","Ví dụ cấu trúc .build","không phải build khuyến nghị"),
