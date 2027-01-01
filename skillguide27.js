@@ -117,6 +117,29 @@ const patch101Skills={
   detail:'Contagion deals chaos damage over time to an enemy. On its death while affected, Contagion, curses and eligible chaos damage-over-time debuffs spread to nearby enemies. Each poison spreads to 3–5 enemies in range across gem levels 1–20; other spread debuffs still reach all eligible targets in range. Detonating or reanimating an affected corpse lets the explosion or minion spread Contagion on hit.'
  }
 };
+// Targeted combat notes follow the current game mechanics, not a DPS simulation.
+const combatMechanics101={
+ 'Withering Presence':{
+  vi:'Aura gây Withered theo nhịp lên địch trong Presence, không mặc định đủ cộng dồn. Từ 1.0, mỗi cộng dồn cơ bản làm mục tiêu nhận thêm 5% sát thương theo thời gian (DoT), tối đa 10; không tự tăng Chaos Hit. Withering Disintegration bổ sung Chaos Hit Damage Taken nhưng bạn không còn gây DoT. Blackflame có dòng riêng cho Fire Hit Damage Taken, không phải mọi sát thương lửa. Kiểm tra Spirit, số cộng dồn thực tế và các modifier trước khi so build.',
+  en:'This aura periodically Withers enemies in your Presence; full stacks are not automatic. Since 1.0, each base stack gives the target 5% increased damage over time taken (DoT), up to 10; this does not inherently boost Chaos Hits. Withering Disintegration adds Chaos Hit Damage Taken but prevents you from dealing DoT. Blackflame has a separate Fire Hit Damage Taken modifier, not all fire damage. Check Spirit, actual stacks and modifiers before comparing builds.',
+  refs:[['GGG · 1.0.0','https://pathofexile2.com/community/post/683/comment/1569'],['Withered','https://poe2db.tw/us/Withered']]
+ },
+ 'Essence Drain':{
+  vi:'Phân biệt sát thương theo thời gian của Essence Drain với các Chaos Hit của đạn Dark Effigy. Withered mặc định tăng DoT nhận vào (5% mỗi cộng dồn cơ bản, tối đa 10), không trực tiếp tăng Chaos Hit của vật tổ. Không chọn Withering Disintegration để tăng Hit nếu build cần chính bạn gây DoT: keystone này vô hiệu sát thương theo thời gian của bạn. Đừng nhân DPS DoT và DPS Hit theo cùng một giả định.',
+  en:'Distinguish Essence Drain damage over time from Dark Effigy projectile Chaos Hits. Base Withered increases DoT taken (5% per stack, maximum 10), not the totem’s Chaos Hit damage by default. Do not take Withering Disintegration for its Hit bonus if your build relies on your own DoT: that keystone prevents you from dealing DoT. Do not scale DoT and Hit DPS using the same assumption.',
+  refs:[['GGG · 1.0.0','https://pathofexile2.com/community/post/683/comment/1569'],['Withered','https://poe2db.tw/us/Withered'],['Dark Effigy','https://poe2db.tw/us/Dark_Effigy']]
+ },
+ 'Eviscerate':{
+  vi:'Cần ít nhất 1 Frenzy Charge để dùng; cơ bản có 3 đòn mỗi Frenzy Charge được tiêu trước bổ sung từ Quality hoặc đòn kết liễu. Trong lúc thi triển không thể nhận thêm Frenzy Charge. Giết địch kéo dài chuỗi và mở rộng vùng tấn công; boss một mình không có lợi thế giết quái liên tiếp. Khi cầm hai vũ khí, cả hai đánh trúng riêng biệt (1.0.0c chỉ sửa mô tả). Đừng coi số lần vung kiếm là số hit chắc chắn lên một mục tiêu hoặc nhân thẳng thành DPS.',
+  en:'Requires at least 1 Frenzy Charge; the base sequence has 3 strikes per consumed Frenzy Charge before Quality or killing-blow additions. You cannot gain Frenzy Charges during use. Kills extend the sequence and expand its area; a lone boss does not provide a chain of kills. When dual wielding, both weapons hit separately (1.0.0c fixed the description only). Do not treat the strike count as guaranteed hits on one target or multiply it directly into DPS.',
+  refs:[['GGG · 1.0.0c','https://pathofexile2.com/community/post/12865/comment/16932'],['Eviscerate','https://poe2db.tw/us/Eviscerate']]
+ },
+ 'Whirling Assault':{
+  vi:'Dùng Quarterstaff để tiến lên liên tiếp tung các đòn xoay, khác với chuỗi dịch chuyển tiêu Frenzy của Eviscerate. Từ 1.0, Added Attack Time là +1,5 giây, không phải thời gian cố định của một lượt; tốc đánh toàn cục vẫn có tác dụng. Ở 20% Quality, hiệu ứng Stun Buildup tăng 30% more (không còn bonus tốc đánh cũ). Căn đường xoay qua cụm địch và đánh boss khi có khoảng an toàn; số hit thực tế tùy vị trí, không giả định tất cả các vòng xoay cùng trúng.',
+  en:'Advance with a Quarterstaff while performing successive spinning strikes, unlike Eviscerate’s Frenzy-consuming teleport sequence. Since 1.0, Added Attack Time is +1.5 seconds, not a fixed duration for the full action; global attack speed still applies. At 20% Quality, the Stun Buildup bonus is 30% more (replacing the old attack speed bonus). Aim the moving strikes through packs and use safe boss openings; actual hits depend on position, so do not assume every spin connects.',
+  refs:[['GGG · 1.0.0','https://pathofexile2.com/community/post/683/comment/1831'],['Whirling Assault','https://poe2db.tw/us/Whirling_Assault']]
+ }
+};
 function source(desc,patch){
  const d=h('details',null,'skgSource');d.append(h('summary',patch?tr('Diễn giải cơ chế theo bản 1.0.1 (tiếng Anh)','Mechanics summary for patch 1.0.1'):tr('Xem tooltip nguồn đầy đủ (tiếng Anh)','Read the full source tooltip')));
  const p=h('p',desc,'skgTooltip');d.append(p);return d;
@@ -210,6 +233,13 @@ function append(r,panel){
   if(patch){const note=h('p',tr(patch.vi,patch.en),'skgPractical');note.dataset.skillPatch='1.0.1';section.append(note)}
   const brief=G27.notes[r.name];if(brief&&!patch)section.append(h('p',tr(...brief),'skgPractical'));
   if(supplemental)section.append(h('p',tr(supplemental.vi,supplemental.en),'skgPractical'));else section.append(h('p',tr(entry[2],entry[3]),'skgPractical'));
+  const combat=Object.hasOwn(combatMechanics101,r.name)?combatMechanics101[r.name]:null;
+  if(combat){
+   const note=h('p',tr(combat.vi,combat.en),'skgPractical');note.dataset.skillMechanic=r.name;
+   const refs=h('div',null,'skgFoot');refs.dataset.mechanicSources='';
+   for(const [label,url] of combat.refs){const link=h('a',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';refs.append(link,document.createTextNode(' '))}
+   section.append(note,refs);
+  }
   const terms=mterms.filter(([key])=>new RegExp('\\b'+key+'\\b','i').test(effect)).slice(0,5);
   if(terms.length){
    const el=h('details',null,'skgTerms');el.append(h('summary',tr('Điều kiện / thuật ngữ cần nhớ','Conditions and terminology')));
