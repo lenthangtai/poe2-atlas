@@ -1,0 +1,13 @@
+/* GGG game .build read-only preview; scoped to this panel. */
+#gggPreviewPanel { min-width:0; overflow-wrap:anywhere; }
+#gggPreviewPanel[hidden] { display:none; }
+#gggPreviewPanel h3 { padding-top:12px; }
+#gggPreviewPanel details { margin:.85em 0; }
+#gggPreviewPanel summary { cursor:pointer; font-weight:600; line-height:1.45; }
+#gggPreviewPanel .ggg-count { font-weight:600; padding:.5em 0; }
+#gggPreviewPanel .ggg-record-list { list-style:none; padding-inline-start:0; margin:.55em 0; }
+#gggPreviewPanel .ggg-record-list .ggg-record-list { padding-inline-start:.7em; border-inline-start:2px solid currentColor; }
+#gggPreviewPanel .ggg-record { padding:.55em .25em; border-bottom:1px solid rgba(150,150,170,.27); min-width:0; }
+#gggPreviewPanel .ggg-field { margin:.35em 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+#gggPreviewPanel .ggg-id { white-space:pre-wrap; overflow-wrap:anywhere; }
+#gggPreviewBody > a { display:inline-block; margin-top:.6em; }
