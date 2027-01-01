@@ -74,25 +74,38 @@
   }));
   return b;
  }
+ // Original minimal example. Use the identical serialized-file parser and rendering path.
+ const sample=()=>JSON.stringify({
+  name:fr('Ví dụ cấu trúc .build','Example .build structure'),
+  passives:['strength89'],
+  skills:[{id:'Metadata/Items/Gems/SkillGemEarthquake',support_skills:['Metadata/Items/Gems/SupportGemFastForward']}],
+  inventory_slots:[{inventory_id:'Weapon1',additional_text:fr('Ví dụ ghi chú cho một ô.','Example note for one slot.')}]
+ });
  const mount=()=>{
   const anchor=document.getElementById('exportBuild');
   if(!anchor||document.getElementById('gggPreviewPick'))return;
   const el=(tag,s=null,cls=null)=>{const x=document.createElement(tag);if(s!==null)x.textContent=s;if(cls)x.className=cls;return x};
   const pick=el('input'),trigger=el('button'),panel=el('section',null,'panel ggg-preview'),status=el('p',null,'sub'),clearBtn=el('button'),body=el('div');
-  trigger.type=clearBtn.type='button';
+  const demo=el('button'),hint=el('p',null,'sub');
+  trigger.type=clearBtn.type=demo.type='button';
+  demo.id='gggPreviewDemo';hint.id='gggPreviewHint';
+  demo.dataset.l10nIgnore=hint.dataset.l10nIgnore='1';
   trigger.id='gggPreviewPick';pick.id='gggPreviewFile';pick.type='file';pick.hidden=true;pick.accept='.build,application/json';
   panel.id='gggPreviewPanel';panel.hidden=true;
   panel.dataset.l10nIgnore=trigger.dataset.l10nIgnore='1';
   status.id='gggPreviewStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   clearBtn.id='gggPreviewClose';body.id='gggPreviewBody';trigger.setAttribute('aria-controls',panel.id);
-  (document.getElementById('atlasBackupPick')||anchor).after(trigger,pick);
+  demo.setAttribute('aria-controls',panel.id);trigger.setAttribute('aria-describedby',hint.id);
+  (document.getElementById('atlasBackupPick')||anchor).after(trigger,pick,demo);
   // Separate output, outside the MyBuild controls. Existing backup/import untouched.
   const last=anchor.parentElement.parentElement.nextElementSibling;
-  if(last?.id==='atlasBackupPreview') last.after(panel);
-  else anchor.parentElement.parentElement.after(panel);
-  let current=null,error=null,seq=0;
+  if(last?.id==='atlasBackupPreview') last.after(hint,panel);
+  else anchor.parentElement.parentElement.after(hint,panel);
+  let current=null,error=null,seq=0,isDemo=false;
   const labels=()=>{
    trigger.textContent=fr('Xem .build trong game · chỉ đọc','Preview game .build · read only');
+   demo.textContent=fr('Thử tệp .build mẫu','Try sample .build');
+   hint.textContent=fr('Thư mục .build mặc định trên Windows: ','Default Windows .build folder: ')+'Documents › My Games › Path of Exile 2 › BuildPlanner';
    clearBtn.textContent=fr('Đóng bản xem','Close preview');
    panel.setAttribute('aria-label',fr('Xem hướng dẫn .build của game','Game .build guide preview'));
   };
@@ -126,6 +139,7 @@
    const b=current,p=b.passives??[],s=b.skills??[],g=b.inventory_slots??[];
    const supportCount=s.reduce((n,v)=>n+(typeof v==='object'?(v.support_skills??[]).length:0),0);
    status.textContent=fr('Đã đọc đúng cấu trúc v1. Không xác minh ID theo bảng dữ liệu game, không nhập vào MyBuild.','V1 structure read. Game data IDs have not been verified. Nothing was imported into MyBuild.');
+   if(isDemo)status.textContent=fr('Đây là ví dụ minh họa cấu trúc, không phải build khuyến nghị hoặc đã kiểm thử trong game. Không nhập vào MyBuild.','This sample illustrates the file structure. It is not a recommended or game-tested build. Nothing is imported into MyBuild.');
    body.append(el('h3',b.name),el('p',fr('Đây là hướng dẫn chỉ đọc. ID, khoảng cấp và số weapon_set (0–2) được giữ nguyên; không suy luận thành Set 1/2/3 của Atlas. Game chưa hỗ trợ meta gem trong định dạng này. Gợi ý trang bị không phải trang bị đã mặc hoặc roll/DPS. Nội dung chưa được kiểm thử trong game.','This is a read-only guide. IDs, levels and raw weapon_set codes (0–2) are preserved, not mapped to Atlas sets 1/2/3. The game format currently does not support meta gems. Inventory hints are not equipped items, rolls or DPS. Not tested in-game.'),'sub'));
    const summary=el('p',p.length+' '+fr('passive','passives')+' · '+s.length+' skills · '+supportCount+' supports · '+g.length+' '+fr('gợi ý đồ','equipment hints'),'ggg-count');
    body.append(summary);
@@ -150,12 +164,15 @@
    doc.href='https://www.pathofexile.com/developer/docs/game#build-planner-poe2-only';doc.target='_blank';doc.rel='noopener noreferrer';body.append(doc);
   }
   function reset(){seq++;current=null;error=null;pick.value='';body.replaceChildren();status.textContent='';panel.hidden=true}
-  clearBtn.addEventListener('click',()=>{reset();trigger.focus()});
+  clearBtn.addEventListener('click',()=>{const origin=isDemo?demo:trigger;reset();isDemo=false;origin.focus()});
+  demo.addEventListener('click',()=>{
+   ++seq;pick.value='';isDemo=true;error=null;current=parse(sample());panel.hidden=false;show();
+  });
   trigger.addEventListener('click',()=>{pick.value='';pick.click()});
   pick.addEventListener('change',async()=>{
    const f=pick.files?.[0],token=++seq;
    if(!f)return;
-   current=null;error=null;body.replaceChildren();panel.hidden=false;
+   isDemo=false;current=null;error=null;body.replaceChildren();panel.hidden=false;
    status.textContent=fr('Đang đọc tệp cục bộ…','Reading local file…');
    try{
     if(!/\.build$/i.test(f.name)||f.size<1||f.size>MAX_BYTES)throw Error(fr('Chỉ chọn tệp .build từ 1 byte đến 1 MiB.','Choose a .build file of 1 byte to 1 MiB.'));
@@ -163,7 +180,7 @@
    }catch(e){if(token!==seq)return;error=e.message||fr('Không đọc được tệp.','File could not be read.')}
    show();
   });
-  labels();document.addEventListener('atlas-build-language',()=>{labels();if(!panel.hidden)show()});
+  labels();document.addEventListener('atlas-build-language',()=>{labels();if(!panel.hidden){if(isDemo)current=parse(sample());show()}});
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
  else mount();
