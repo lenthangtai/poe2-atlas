@@ -99,8 +99,21 @@ function tip(r,k){
  if(k==='ranged'||k==='area'||k==='channel')return ['Dọn quái: căn góc để đòn chạm được nhóm. Đánh boss: chờ nhịp đứng yên, kiểm tra khung né và tỉ lệ đánh trúng.','Clear: aim for reliable pack coverage. Boss: wait for a stable opening, leave room to dodge and confirm that your hits connect.'];
  return ['Đây là hướng dùng, không phải cam kết DPS. Ưu tiên yêu cầu vũ khí và tài nguyên đã ghi ở trên trước khi thêm vào build.','This is practical advice, not a DPS promise. Check the weapon and resource requirements above before adding it to a build.'];
 }
-function source(desc){
- const d=h('details',null,'skgSource');d.append(h('summary',tr('Xem tooltip nguồn đầy đủ (tiếng Anh)','Read the full source tooltip')));
+// Preserve the raw snapshot but never present superseded tooltip text as current.
+const patch101Skills={
+ 'Concussive Trap':{
+  vi:'Khi sóng xung kích đánh trúng địch đang bốc cháy (Ignite), bẫy bắn đạn nổ. Một vụ nổ cũng xảy ra ngay tại vị trí mục tiêu đó. Sát thương vụ nổ và vùng đất cháy giữ nguyên so với cơ chế cũ.',
+  en:'When its blast hits an ignited enemy, the trap fires explosive projectiles. An explosion also occurs at that enemy’s position. The explosions retain the old effect’s damage and ignited ground.',
+  detail:'Throw a trap to release a shockwave when triggered and build Heavy Stun. A hit on a frozen target shatters its icy coating; hitting an ignited target fires explosive projectiles and also causes an explosion at that target. The explosions keep the previous damage and ignited ground. The blast still expands nearby gas clouds.'
+ },
+ 'Contagion':{
+  vi:'Đặt Contagion lên một địch đã trúng độc. Nếu nó chết khi còn Contagion, mỗi hiệu ứng Poison có thể lan sang 3–5 địch trong tầm (ngọc cấp 1–20). Giới hạn này chỉ áp dụng cho Poison, không áp dụng cho lời nguyền hay các hiệu ứng sát thương hỗn mang theo thời gian khác.',
+  en:'If the affected enemy dies while Contagion is active, each poison can spread to 3–5 nearby enemies across gem levels 1–20. This target limit is specific to poison, not curses or other chaos damage-over-time debuffs.',
+  detail:'Contagion deals chaos damage over time to an enemy. On its death while affected, Contagion, curses and eligible chaos damage-over-time debuffs spread to nearby enemies. Each poison spreads to 3–5 enemies in range across gem levels 1–20; other spread debuffs still reach all eligible targets in range. Detonating or reanimating an affected corpse lets the explosion or minion spread Contagion on hit.'
+ }
+};
+function source(desc,patch){
+ const d=h('details',null,'skgSource');d.append(h('summary',patch?tr('Diễn giải cơ chế theo bản 1.0.1 (tiếng Anh)','Mechanics summary for patch 1.0.1'):tr('Xem tooltip nguồn đầy đủ (tiếng Anh)','Read the full source tooltip')));
  const p=h('p',desc,'skgTooltip');d.append(p);return d;
 }
 // Every action uses the exact catalog art record, including basic Parry's own atlas cell.
@@ -177,7 +190,8 @@ function rowCombo(a){
 function append(r,panel){
  if(!r||!panel)return;
  panel.querySelector('.skg27')?.remove();
- const supplemental=G27.supp[r.name],effect=G27.effects[r.name],k=role(r,effect),entry=roles[k], combos=G27.combos.filter(x=>x[0].includes(r.name));
+ const patch=Object.hasOwn(patch101Skills,r.name)?patch101Skills[r.name]:null;
+ const supplemental=G27.supp[r.name],effect=patch?.detail??G27.effects[r.name],k=role(r,effect),entry=roles[k], combos=G27.combos.filter(x=>x[0].includes(r.name));
  const section=h('section',null,'skg27');section.dataset.l10nIgnore='';section.dataset.guideSkill=r.name;section.dataset.comboCount=String(combos.length);
  const collar=h('header',null,'skgHeader');const identity=h('div',null,'skgIdentity');
  identity.append(h('strong',r.name,'skgCurrentName'),h('h3',tr('Cách vận dụng','How to use')));
@@ -188,20 +202,21 @@ function append(r,panel){
  }
  section.append(collar); if(r.name==="Weaver's Trap")atlasTrapNote163(section,[r.name]);
  if(effect){
-  const brief=G27.notes[r.name];if(brief)section.append(h('p',tr(...brief),'skgPractical'));
+  if(patch){const note=h('p',tr(patch.vi,patch.en),'skgPractical');note.dataset.skillPatch='1.0.1';section.append(note)}
+  const brief=G27.notes[r.name];if(brief&&!patch)section.append(h('p',tr(...brief),'skgPractical'));
   if(supplemental)section.append(h('p',tr(supplemental.vi,supplemental.en),'skgPractical'));else section.append(h('p',tr(entry[2],entry[3]),'skgPractical'));
   const terms=mterms.filter(([key])=>new RegExp('\\b'+key+'\\b','i').test(effect)).slice(0,5);
   if(terms.length){
    const el=h('details',null,'skgTerms');el.append(h('summary',tr('Điều kiện / thuật ngữ cần nhớ','Conditions and terminology')));
    el.append(list(terms.map(([en,vi,help])=>[tr(vi,en),localmode()?en:help]),'skgTermList'));section.append(el);
   }
-  if(supplemental){const a=h('a',tr('Đối chiếu tooltip của kỹ năng','Source skill tooltip'));a.href=supplemental.source;a.rel='noopener noreferrer';a.target='_blank';section.append(a);}else section.append(source(effect));
+  if(supplemental){const a=h('a',tr('Đối chiếu tooltip của kỹ năng','Source skill tooltip'));a.href=supplemental.source;a.rel='noopener noreferrer';a.target='_blank';section.append(a);}else section.append(source(effect,patch));
  } else section.append(h('p',tr('Nguồn hiện chỉ xác nhận kỹ năng được cấp bởi nhánh ghi ở trên. Chưa có tooltip chi tiết đủ để viết cách dùng hoặc ghép combo.','The current source only confirms the granting ascendancy/passive shown above. No detailed tooltip is available to confirm use or combos.'),'skgPractical'));
  section.append(h('h3',tr('Combo có thể kết hợp','Skill combinations')));
  if(combos.length)for(const item of combos)section.append(rowCombo(item));
  else if(effect){const [vi,en]=tip(r,k);section.append(h('p',tr('Chưa xác minh cặp kỹ năng theo tên. '+vi,'No named pairing has been verified for this entry. '+en),'skgEmpty'));}
  else section.append(h('p',tr('Chưa xác minh combo.','No verified combo.'),'skgEmpty'));
- const foot=h('footer',null,'skgFoot');foot.append(h('small',tr('Mô tả: dữ liệu tooltip game lưu trong Atlas. Combo dựa vào điều kiện trong tooltip; không kiểm thử DPS và không xác nhận socket Support.','Description: game tooltip snapshot in Atlas. Pairings follow tooltip conditions; DPS and support sockets are not validated.')));
+ const foot=h('footer',null,'skgFoot');foot.append(h('small',patch?tr('Diễn giải dựa trên tooltip và bản vá 1.0.1; không phải phép tính DPS.','Summary based on the tooltip and patch 1.0.1; not a DPS calculation.'):tr('Mô tả: dữ liệu tooltip game lưu trong Atlas. Combo dựa vào điều kiện trong tooltip; không kiểm thử DPS và không xác nhận socket Support.','Description: game tooltip snapshot in Atlas. Pairings follow tooltip conditions; DPS and support sockets are not validated.')));
  const a=h('a',tr('Ghi chú bản vá 1.0.1','1.0.1 patch notes'));a.href='https://pathofexile2.com/br/community/post/24252';a.target='_blank';a.rel='noopener noreferrer';foot.append(a);section.append(foot);
  panel.append(section);
 }
