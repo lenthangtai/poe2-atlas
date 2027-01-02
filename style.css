@@ -117,3 +117,10 @@ h1{font-weight:800}h2{font-weight:750}.eyebrow,.brand small{letter-spacing:.075e
 #forge #fdetail .obtain42 b,.marketDialog41 .obtain42 b{display:block;color:#aadbb8;margin-top:12px}
 #forge #fdetail .obtain42 [lang],.marketDialog41 .obtain42 p{display:block;margin:4px 0;font-size:.94rem;text-transform:none}
 #forge #fdetail .obtain42 [lang=en],.marketDialog41 .obtain42 p+p{color:#c6c3b9}
+
+#passiveHits{margin-block:.5rem;min-width:0}
+#passiveHits h3{font-size:.95rem;margin:.3rem 0}
+#passiveHits .nodelist{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));max-height:min(27vh,13rem);overflow:auto}
+#passiveHits .nodelist button{min-width:0;overflow-wrap:anywhere}
+#passiveHits [aria-current="true"],#nodeInfo:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#passiveHits button:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}

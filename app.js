@@ -166,6 +166,13 @@ on('treeScope',()=>{target=null;current=null;renderTree(true)},'change');
 on('quest14',()=>rewards19(),'change');
 on('passiveWeapon19',()=>{weaponScope19=$('passiveWeapon19').value;target=null;path=[];showNode();showNodes();schedule()},'change');
 on('nodeQ',debounce(()=>showNodes(),90),'input');
+on('passiveBack',()=>$('nodeQ').focus());
+// The existing result button still owns map centring and preview; never spend points here.
+on('nodeList',ev=>{
+ if(!$('passiveHits').hidden&&ev.target.closest('button[data-passive-id]')){
+  const info=$('nodeInfo');info.focus({preventScroll:true});info.scrollIntoView({block:'nearest'});
+ }
+});
 function scoped(){return false}
 function rootNode(branch=null){
  return branch?dbtree.nodes.find(n=>n[3]==='Ascendancy'&&branch19(n)===branch)?.[0]:dbtree.classes[build.class]?.[0];
@@ -242,10 +249,12 @@ function canvasClick16(n,a,e){
 function showNode(){
  counts();const base=$('nodeInfo');base.replaceChildren();
  const n=nodeBy.get(current);
+ markPassiveHit();
  $('nodePeek').hidden=!allowed(n);if(allowed(n))set('nodePeek',AtlasI18n.text('Xem','View')+' '+passiveTitle25(n)+' ↓');if(n)lead15(base,n);
- if(!n){append(base,make('h2','Chưa có dữ liệu nhánh'),make('p','Bản snapshot không có node riêng cho nhánh này. Bạn vẫn có thể dùng cây chung.'));return}
+ if(!n){const heading=make('h2','Chưa có dữ liệu nhánh');heading.id='passiveDetailTitle';append(base,heading,make('p','Bản snapshot không có node riêng cho nhánh này. Bạn vẫn có thể dùng cây chung.'));return}
  append(base,make('span',(branch19(n)||'Cây chung')+' · #'+n[0],'chip'),make('h2',passiveTitle25(n)),passiveInfo25(n,true));
  if(n[3]==='Jewel')window.atlasJewel100?.(base,n[0],build,selected.has(n[0])||weaponsActive19(n[0]).length>0);
+ base.querySelector('h2').id='passiveDetailTitle';
  const alt=classAlt19(n);if(alt?.name)base.append(make('p','Hiệu ứng '+(branch19(n)||build.class)+' · #'+alt.id+' (giữ ID gốc trên cây).','sub'));
  const g=gateBy19(n);if(g)base.append(make('p',g,'sub'));
  if(rule19(n).isFreeAllocate)base.append(make('p','Không tốn điểm thụ động theo nguồn PoB.','sub'));
@@ -266,13 +275,27 @@ function focus(n,move){
  if(move){const p=pos13(n);s=Math.max(s,W<600?.28:.34);ox=W/2-s*p[0];oy=H/2-s*p[1]}
  showNode();schedule()
 }
+function markPassiveHit(){
+ for(const b of $('passiveHits').querySelectorAll('button[data-passive-id]')){
+  if(String(current)===b.dataset.passiveId)b.setAttribute('aria-current','true');
+  else b.removeAttribute('aria-current');
+ }
+}
 function showNodes(){
  const q=$('nodeQ').value.trim();const root=nodeBy.get(current);
  let a=visible.filter(printableNodes19);
- if(q){const terms=fold(q).split(/\s+/);a=a.filter(n=>passiveMatch25(n,terms))}
+ if(q){
+  const exact=/^#(\d+)$/.exec(q),terms=fold(q).split(/\s+/);
+  a=exact?a.filter(n=>String(n[0])===exact[1]):a.filter(n=>passiveMatch25(n,terms));
+  if(!exact&&/^\d+$/.test(q)){const i=a.findIndex(n=>String(n[0])===q);if(i>0)a.unshift(a.splice(i,1)[0]);}
+ }
  else if(root){const p=pos13(root),dist=n=>{const q=pos13(n);return (q[0]-p[0])**2+(q[1]-p[1])**2};a.sort((x,y)=>dist(x)-dist(y))}
+ const hits=$('passiveHits'),list=$('nodeList'),home=q?hits:$('nodeInfo').parentElement;
+ if(list.parentElement!==home)home.append($('nodeListTitle'),list);
+ hits.hidden=!q;$('passiveBack').hidden=!q;
  set('nodeListTitle',q?a.length+' '+AtlasI18n.text('điểm khớp · hiện tối đa 32','matches · showing up to 32'):AtlasI18n.text('Điểm gần mục đang xem','Nearby passives'));
- $('nodeList').replaceChildren(...a.slice(0,q?32:12).map(passiveButton25));
+ list.replaceChildren(...a.slice(0,q?32:12).map(passiveButton25));
+ if(q){list.scrollTop=0;markPassiveHit();}
 }
 function fit(mode){camera15(mode)}
 let lastW=0,lastH=0;
