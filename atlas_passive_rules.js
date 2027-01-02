@@ -32,7 +32,7 @@ function showVisible19(n,preview=false){
  const b=branch19(n);return preview!==true&&$('treeScope').value==='branch'&&build.branch?b===build.branch:!b||b===build.branch;
 }
 function printableNodes19(n){return n&&n[3]!=='Image'&&n[3]!=='Class'&&n[3]!=='Ascendancy'&&!isReward14(n)}
-function nodeAllowed19(n){return !!printableNodes19(n)&&!gateBy19(n)&&!rule19(n).isOnlyWeaponSet}
+function nodeAllowed19(n){return !!printableNodes19(n)&&!(typeof AtlasPassive101==='object'&&AtlasPassive101.retired(n[0]))&&!gateBy19(n)&&!rule19(n).isOnlyWeaponSet}
 function cost19(n){return rule19(n).isFreeAllocate?0:1}
 function refreshTree19(){renderTree(false)}
 function setChoice19(n,id){
@@ -74,7 +74,15 @@ function rewards19(){
  holder.append(grid);
 }
 function source19(){
- const v=$('passiveSource19');if(v)v.textContent=rules19?'Cây 1.0 · Dữ liệu PoB 1_0 · Khung và quỹ đạo: GGG 1.0.0. Lộ trình nguồn và điểm phân của bạn được tách riêng.':'Cây 1.0 · Dữ liệu bản chụp; chưa tải được tùy chọn theo class.';
+ const v=$('passiveSource19');
+ if(v){
+  const msg=rules19?'Cây 1.0 · Dữ liệu PoB 1_0 · Khung và quỹ đạo: GGG 1.0.0. Lộ trình nguồn và điểm phân của bạn được tách riêng.':'Cây 1.0 · Dữ liệu bản chụp; chưa tải được tùy chọn theo class.';
+  const t=(a,b)=>AtlasI18n.text(a,b);
+  v.textContent=typeof AtlasPassive101==='object'?AtlasPassive101.summary(t):msg;
+  if(typeof AtlasPassive101==='object'){
+   v.append(' ',link(t('GGG · Dữ liệu 1.0.1','GGG · 1.0.1 data'),AtlasPassive101.official),' · '+t('Atlas không liên kết hoặc được Grinding Gear Games bảo trợ.','Atlas is not affiliated with or endorsed by Grinding Gear Games.'));
+  }
+ }
 }
 function memoChosen19(n){const m=rule19(n);return m.variantRequirement||m.unlockConstraint||m.parent||m.isMultipleChoice}
 function reachable19(start,exclude=null){
@@ -163,6 +171,10 @@ function passiveLines25(n){
  return nodeStats19(n).split(' • ').filter(Boolean)
 }
 passiveStats25[oracleEffect101]='Có thể phân bổ điểm nội tại không phải Keystone trong bán kính Rất lớn quanh Keystone đã phân bổ mà không cần nối với cây.';
+if(typeof AtlasPassive101==='object'){
+ Object.assign(passiveNames25,AtlasPassive101.namesVi);
+ Object.assign(passiveStats25,AtlasPassive101.statsVi);
+}
 function oracleLimit101(n,planner){
  const t=(a,b)=>AtlasI18n.text(a,b);
  if(n?.[0]===32905)return t('1.0.1: bán kính Rất lớn thay cho Trung bình. Atlas chưa có trị số bán kính xác minh để mô phỏng việc chọn điểm không nối.','1.0.1: Very Large replaces Medium. Atlas has no verified radius value for disconnected allocation.');
@@ -173,6 +185,10 @@ function oracleLimit101(n,planner){
 function passiveTip25(n){
  const tip=[passiveTitle25(n),...passiveLines25(n).map(s=>passivePair25(s,passiveStats25[s]))];
  if(n?.[0]===32905)tip.push(oracleLimit101(n,false));
+ if(typeof AtlasPassive101==='object'){
+  const extra=AtlasPassive101.note(n?.[0],(a,b)=>AtlasI18n.text(a,b));
+  if(extra)tip.push(extra);
+ }
  return tip.join('\n')
 }
 function passiveInfo25(n,planner=false){
@@ -186,6 +202,10 @@ function passiveInfo25(n,planner=false){
   box.append(line)
  }
  if(!lines.length)box.append(make('p',AtlasI18n.text('Điểm xuất phát hoặc không có chỉ số riêng.','Starting point or no separate modifiers.')))
+ if(typeof AtlasPassive101==='object'){
+  const extra=AtlasPassive101.note(n?.[0],(a,b)=>AtlasI18n.text(a,b));
+  if(extra)box.append(make('p',extra,'sub passivePatch101'),link(AtlasI18n.text('GGG · Dữ liệu 1.0.1','GGG · 1.0.1 data'),AtlasPassive101.official));
+ }
  const oracleNote=oracleLimit101(n,planner);
  if(oracleNote){
   const warning=make('p',oracleNote,'sub');warning.classList.add('oracleLimit101');box.append(warning);

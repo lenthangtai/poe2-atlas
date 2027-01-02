@@ -20,13 +20,26 @@
    throw error
   }
  }
- const load=k=>{
+ let passiveBundle101;
+ const passiveKeys101=new Set(typeof AtlasPassive101==='object'?AtlasPassive101.keys:[])
+ const loadPassive101=k=>{
+  if(!passiveBundle101)passiveBundle101=Promise.all([...passiveKeys101].map(async key=>{
+   const r=await native('./'+key+'.bin');
+   if(!r.ok)throw Error(key);
+   return [key,await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()];
+  })).then(rows=>AtlasPassive101.load(Object.fromEntries(rows)));
+  // If another part is temporarily unavailable, retain the original per-asset fallback.
+  // The promise remains rejected until reload, so one missing asset never causes a retry loop.
+  return passiveBundle101.then(data=>data[k]).catch(()=>loadBase(k));
+ }
+ const loadBase=k=>{
   if(!cache.has(k))cache.set(k,native('./'+k+'.bin').then(async r=>{
    if(!r.ok)throw Error(k)
    return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
   }).catch(e=>{cache.delete(k);throw e}))
   return cache.get(k)
  }
+ const load=k=>passiveKeys101.has(k)?loadPassive101(k):loadBase(k)
  const src=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src'),waiting=new WeakMap()
  Object.defineProperty(HTMLImageElement.prototype,'src',{...src,set(v){
   waiting.set(this,v)
