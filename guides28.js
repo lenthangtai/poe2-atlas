@@ -4405,7 +4405,22 @@
    ['',allText],['noTree',t('Chưa có điểm passive','No passive allocation')],['moTree',t('Mobalytics · Có cây và ngọc','Mobalytics · Tree and gems')],['ready118',t('Mỗi mốc có cây, đồ và ngọc','Tree, gear and gems at every stage')],['partial118',t('Có cây, cần đối chiếu mốc','Tree available, check stages')],['covered65',t('Mobalytics · Mỗi mốc có cây, đồ và ngọc','Mobalytics · Tree, gear and gems at every stage')],['allocated',t('Có điểm passive','Allocated tree')],['start',t('Đầu mùa','Starter')],['end',t('Cuối game','Endgame')],['patch','1.0'],['archive',t('Có cây PoB cũ','Archived PoB tree')],['quests',t('Có phần thưởng nhiệm vụ','Quest rewards')],['guide',t('Có hướng dẫn cách chơi','Gameplay notes')],['gear',t('Có chỉ số theo ô','Gear stats by slot')],['linked',t('Có bảng ngọc theo biến thể','Variant gem setups')],['export',t('Có tệp xuất','Local export')]],mode,v=>{mode=v;limit=24;paint()},'data127')
   return rail
  }
+ // External author references are deliberately separate from the imported catalogue.
+ function externalReferences28(){
+  const panel=byId('externalSourceRefs28'),url='https://raegrok.com/guides/poe2-exsanguinate-blood-mage/'
+  const visible=!feed.items.some(x=>x.url===url)&&(!filter||filter==='Witch')&&(!branch||branch==='Blood Mage')&&!source127&&!mode&&
+   match(q,'RAEGROK RÆGROK Crimson Sovereign Exsanguinate Witch Blood Mage 1.0 leveling endgame cấp độ phù thủy pháp sư máu')
+  panel.hidden=!visible
+  panel.replaceChildren()
+  if(!visible)return
+  panel.append(el('h3',t('Nguồn tác giả để tham khảo','External author reference')),
+   el('strong','RÆGROK · Crimson Sovereign · Exsanguinate Blood Mage'),
+   el('p',t('Chưa nhập Atlas, không tính vào số build hoặc mốc đã nhập. Đã đối chiếu ngày 02/01/2027.','Not imported into Atlas or counted as an imported build or stage. Checked 2 Jan 2027.'),'sub'),
+   el('p',t('XML có 5 mốc riêng. Tệp .build lại có điểm Ascendancy từ cấp 1, trước Trial. Ba bộ trang bị trong XML theo tiến độ, không phải ba bộ vũ khí.','The XML contains five separate stage snapshots. The .build file lists Ascendancy nodes at level 1, before the Trial. The three XML gear presets follow progression; they are not weapon sets.')),
+   link(url,t('Đọc hướng dẫn của tác giả','Read the author’s guide')))
+ }
  function cards(){
+  externalReferences28()
   const target=byId('results28'),rows=feed.items.filter(x=>guideMatches128(x,filter,branch,source127,mode,feed.archives)&&match(q,[x.title,x.vi,x.class,x.branch,x.author,patch65(x),providerName133(x),...Object.values(x.webStages||{}).flatMap(v=>[...v.groups.flat(),...Object.values(v.gear||{})]),x.planner?x.phases.flatMap(p=>[p.name,...p.steps.flatMap(v=>[v.name,...v.groups.flat()])]).join(" "):"",...x.variants.flatMap(v=>[v,phaseVi38(v)]),...x.skills.flat(),...(x.planner?[]:(x.phases||[]).flatMap(a=>[a.name,...a.groups.flat(),...Object.values(a.gear||{})])),...x.skills.map(g=>skillMap[g[0]]?.vi||''),...(x.facts?.notes||[]).flat(),...(x.gear||[])].join(' ')))
   byId('count28').textContent=rows.length+' / '+feed.items.length+' build'
   target.replaceChildren()
@@ -4448,7 +4463,10 @@
   if(feed.errors.length)root.append(el('p',t('Không đọc được','Could not read')+' '+feed.errors.join(', ')))
   const input=el('input');input.type='search';input.placeholder=t('Tên, tác giả, kỹ năng…','Name, author, skill…');input.value=q;input.oninput=()=>{q=input.value;limit=24;cards()}
   const search=append(el('label',t('Tìm kiếm','Search'),'libSearch127'),input)
-  const contents=box('libContent127',box('panel',search),coverage118(all))
+  const external=el('section',null,'panel')
+  external.id='externalSourceRefs28'
+  external.setAttribute('aria-label',t('Nguồn tham khảo chưa nhập','External references, not imported'))
+  const contents=box('libContent127',box('panel',search),coverage118(all),external)
   contents.insertAdjacentHTML('beforeend','<p id="count28" role="status"></p><div id="results28"></div><button id="next28"></button>')
   root.append(box('libLayout127',filterRail127(all),contents))
   byId('next28').textContent=t('Xem thêm','More');byId('next28').onclick=()=>{limit+=24;cards()}
