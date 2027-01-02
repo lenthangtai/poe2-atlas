@@ -1,7 +1,6 @@
-"""UI regression for link-only author references, without publishing or importing.
-Run: ATLAS_CHROME=/path/to/chromium python tools/verify_external_reference.py
-With --live, use the current public catalogue read-only for the disposable browser.
-With --baseline-ref REV, compare existing filtered result rows and counters against REV.
+"""Read-only browser regression for separate author references and guide filters.
+Run: ATLAS_CHROME=/path/to/chromium python tools/verify_external_reference.py --live
+Optional --baseline-ref compares actual unchanged catalogue result rows and counts.
 """
 import argparse
 import functools
@@ -14,11 +13,17 @@ import subprocess
 import threading
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = "https://lenthangtai.github.io/poe2-atlas/guides28.bin"
-AUTHOR = "https://raegrok.com/guides/poe2-exsanguinate-blood-mage/"
+REFS = {
+    "raegrok-crimson": "https://raegrok.com/guides/poe2-exsanguinate-blood-mage/",
+    "noxx-frostbolt": "https://pobb.in/IbegVAOaN4j2",
+    "talla-entangle": "https://pobb.in/0tzlavLAfryi",
+}
+R, N, T = REFS.keys()
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -29,16 +34,26 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 def verify(browser, url, raw, width, language, original=None):
     context = browser.new_context(viewport={"width": width, "height": 844}, has_touch=width < 600)
     page = context.new_page()
-    page.set_default_timeout(20000)
+    page.set_default_timeout(30000)
     errors, failures, posts = [], [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("response", lambda response: failures.append((response.status, response.url)) if response.status >= 400 else None)
-    page.on("request", lambda request: posts.append(request.url) if request.method == "POST" else None)
-    # Keep the public snapshot out of the source tree. The real page renders its
-    # actual compressed payload through the normal Pages fetch/runtime.
-    page.route("**/guides28.bin*", lambda route: route.fulfill(body=raw, content_type="application/octet-stream"))
-    if original is not None:
-        page.route("**/guides28.js*", lambda route: route.fulfill(body=original, content_type="application/javascript"))
+
+    def gate(route):
+        req = route.request
+        if req.method not in ("GET", "HEAD"):
+            posts.append(req.url)
+            route.abort()
+        elif urlsplit(req.url).netloc != urlsplit(url).netloc:
+            route.abort()
+        elif urlsplit(req.url).path.endswith("/guides28.bin"):
+            route.fulfill(body=raw, content_type="application/octet-stream")
+        elif original is not None and urlsplit(req.url).path.endswith("/guides28.js"):
+            route.fulfill(body=original, content_type="application/javascript")
+        else:
+            route.continue_()
+
+    page.route("**/*", gate)
     try:
         page.goto(url + "#guides", wait_until="domcontentloaded")
         loc = page.locator
@@ -47,112 +62,125 @@ def verify(browser, url, raw, width, language, original=None):
         search = loc("#guides input[type=search]").first
         panel = loc("#externalSourceRefs28")
         candidate = original is None
-        observations = {}
+        observed = {}
+        baseline_has_rae = original is not None and b"externalSourceRefs28" in original
+        baseline_has_new = original is not None and b"noxx-frostbolt" in original
 
-        def capture(key, show):
-            if candidate:
-                if show:
-                    expect(panel).to_be_visible()
-                    expect(panel).to_contain_text("RÆGROK")
-                else:
-                    expect(panel).to_be_hidden()
+        def capture(key, wanted):
+            ids = wanted if candidate or baseline_has_new else ([R] if baseline_has_rae and R in wanted else [])
+            if ids:
+                expect(panel).to_be_visible()
+                links = panel.locator("a")
+                expect(links).to_have_count(len(ids))
+                assert links.evaluate_all("els=>els.map(x=>x.getAttribute('href'))") == [REFS[i] for i in ids]
+                if candidate or baseline_has_new:
+                    assert panel.locator("[data-source-ref]").evaluate_all("els=>els.map(x=>x.dataset.sourceRef)") == ids
+                assert panel.evaluate("(e)=>e.scrollWidth<=e.clientWidth+1")
+            elif baseline_has_rae or candidate:
+                expect(panel).to_be_hidden()
             else:
                 expect(panel).to_have_count(0)
-            observations[key] = {
+            observed[key] = {
                 "count": loc("#count28").inner_text(),
                 "coverage": loc("#guides [data-coverage]").evaluate_all(
-                    "els=>Object.fromEntries(els.map(x=>[x.dataset.coverage,x.textContent.split('·').at(-1).trim()]))"
-                ),
+                    "els=>Object.fromEntries(els.map(x=>[x.dataset.coverage,x.textContent.split('·').at(-1).trim()]))"),
                 "rows": loc("#results28 [data-guide]").evaluate_all("els=>els.map(x=>x.dataset.guide)")
             }
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"), (key, width, language)
 
-        def pick(filter_name, value):
-            loc(f'[data-tabs="{filter_name}"] [data-value="{value}"]').click()
-            expect(loc(f'[data-tabs="{filter_name}"] [data-value="{value}"]')).to_have_attribute("aria-pressed", "true")
+        def pick(name, value):
+            button = loc(f'[data-tabs="{name}"] [data-value="{value}"]')
+            button.click()
+            expect(button).to_have_attribute("aria-pressed", "true")
 
-        capture("all", True)
+        capture("all", [R, N, T])
         total = len(json.loads(gzip.decompress(raw))["items"])
-        assert observations["all"]["count"] == f"{total} / {total} build"
-        assert observations["all"]["coverage"][""] == str(total)
+        assert total == 289 and observed["all"]["count"] == f"{total} / {total} build"
+        assert observed["all"]["coverage"][""] == str(total)
         if candidate:
-            expect(panel).to_contain_text("Chưa nhập Atlas" if language == "vi" else "Not imported into Atlas")
-            expect(panel).to_contain_text("5 mốc riêng" if language == "vi" else "five separate stage snapshots")
-            expect(panel).to_contain_text("Ascendancy từ cấp 1" if language == "vi" else "Ascendancy nodes at level 1")
-            expect(panel).to_contain_text("không phải ba bộ vũ khí" if language == "vi" else "not weapon sets")
-            expect(panel.locator("a")).to_have_count(1)
-            expect(panel.locator("a")).to_have_attribute("href", AUTHOR)
-            expect(panel.locator("a")).to_have_attribute("target", "_blank")
-            assert "noopener" in panel.locator("a").get_attribute("rel")
-            assert "noreferrer" in panel.locator("a").get_attribute("rel")
-            assert panel.locator("button").count() == 0
-            assert loc(f'#results28 [data-guide="{AUTHOR}"]').count() == 0
-            assert panel.evaluate("(el)=>el.getBoundingClientRect().width>0 && el.scrollWidth<=el.clientWidth+1")
+            for id, href in REFS.items():
+                card = panel.locator(f'[data-source-ref="{id}"]')
+                expect(card).to_contain_text("Chưa nhập Atlas" if language == "vi" else "Not imported into Atlas")
+                expect(card.locator("a")).to_have_attribute("href", href)
+                expect(card.locator("a")).to_have_attribute("target", "_blank")
+                assert {"noopener","noreferrer"} <= set(card.locator("a").get_attribute("rel").split())
+                assert card.locator("button").count() == 0
+                assert loc(f'#results28 [data-guide="{href}"]').count() == 0
+            rae=panel.locator('[data-source-ref="'+R+'"]')
+            for s in (("5 mốc riêng","Ascendancy từ cấp 1","không phải ba bộ vũ khí") if language=="vi" else
+                      ("five separate stage snapshots","Ascendancy nodes at level 1","not weapon sets")):
+                expect(rae).to_contain_text(s)
+            noxx=panel.locator('[data-source-ref="'+N+'"]')
+            for s in ("165/165","Spellslinger","Comet","Invocation","Sands of Time","Transience","Suspend in Time","DPS"):
+                expect(noxx).to_contain_text(s)
+            expect(noxx).to_contain_text("chủ động dùng" if language=="vi" else "manually use the Invocation")
+            talla=panel.locator('[data-source-ref="'+T+'"]')
+            for s in ("154/155/159","Default","DPS"):
+                expect(talla).to_contain_text(s)
+            expect(talla).to_contain_text("cây 3, ngọc 2, đồ 2" if language=="vi" else "tree 3, skills 2 and equipment 2")
+            assert panel.locator("button,[data-share-copy]").count() == 0
 
-        search.fill("raegrok")
-        capture("authorSearch", True)
-        assert observations["authorSearch"]["count"].startswith("0 / ")
-        assert observations["authorSearch"]["coverage"] == observations["all"]["coverage"]
-        search.fill("Crimson Sovereign")
-        capture("titleSearch", True)
-        search.fill("Poisonburst")
-        capture("unrelatedSearch", False)
+        for key,query,refs in [
+            ("authorSearch","raegrok",[R]),("titleSearch","Crimson Sovereign",[R]),
+            ("noxxAuthor","Noxx",[N]),("noxxTitle","Frostbolt Chronomancer",[N]),
+            ("tallaAuthor","TALLA_RELLIK",[T]),("tallaTitle","Entangle Abyssal Lich",[T]),
+            ("unrelatedSearch","Poisonburst",[])]:
+            search.fill(query)
+            capture(key,refs)
+            assert observed[key]["coverage"]==observed["all"]["coverage"]
+        for key in ("authorSearch","noxxAuthor","tallaAuthor"):
+            assert observed[key]["count"].startswith("0 / ")
         search.fill("")
-        pick("class127", "Witch")
-        capture("witch", True)
-        pick("asc127", "Blood Mage")
-        capture("bloodMage", True)
-        pick("source127", "moba")
-        capture("strictProvider", False)
-        pick("source127", "")
-        pick("data127", "ready118")
-        capture("completeOnly", False)
-        pick("data127", "")
-        capture("bloodMageRestored", True)
-        pick("class127", "Duelist")
-        capture("duelist", False)
-        pick("class127", "")
-        pick("asc127", "")
-        capture("restored", True)
-        assert observations["restored"] == observations["all"]
+        pick("class127","Witch"); capture("witch",[R,T])
+        pick("asc127","Blood Mage"); capture("bloodMage",[R])
+        pick("asc127","Abyssal Lich"); capture("abyssalLich",[T])
+        pick("source127","moba"); capture("strictProvider",[])
+        pick("source127","")
+        pick("data127","ready118"); capture("completeOnly",[])
+        pick("data127",""); capture("abyssalRestored",[T])
+        pick("class127","Sorceress"); capture("sorceress",[N])
+        pick("asc127","Chronomancer"); capture("chronomancer",[N])
+        pick("class127","Duelist"); capture("duelist",[])
+        pick("class127",""); pick("asc127",""); capture("restored",[R,N,T])
+        assert observed["restored"]==observed["all"]
         assert not errors and not failures and not posts, (errors, failures, posts)
-        return observations
+        return observed
     finally:
         context.close()
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--live", action="store_true")
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--live",action="store_true")
     parser.add_argument("--baseline-ref")
-    args = parser.parse_args()
+    args=parser.parse_args()
     if args.live:
-        with urllib.request.urlopen(PUBLIC, timeout=35) as response:
-            assert response.geturl() == PUBLIC
-            raw = response.read(8_000_001)
-            assert len(raw) <= 8_000_000
+        with urllib.request.urlopen(PUBLIC,timeout=35) as response:
+            assert response.geturl()==PUBLIC
+            raw=response.read(8_000_001)
+            assert len(raw)<=8_000_000
     else:
-        raw = (ROOT / "guides28.bin").read_bytes()
-    snapshot = json.loads(gzip.decompress(raw))
-    print("CATALOGUE", len(snapshot["items"]), hashlib.sha256(raw).hexdigest(), flush=True)
-    original = subprocess.check_output(["git", "show", args.baseline_ref + ":guides28.js"], cwd=ROOT) if args.baseline_ref else None
-    handler = functools.partial(Quiet, directory=str(ROOT))
-    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        raw=(ROOT/"guides28.bin").read_bytes()
+    data=json.loads(gzip.decompress(raw))
+    print("CATALOGUE",len(data["items"]),hashlib.sha256(raw).hexdigest(),flush=True)
+    original=subprocess.check_output(["git","show",args.baseline_ref+":guides28.js"],cwd=ROOT) if args.baseline_ref else None
+    handler=functools.partial(Quiet,directory=str(ROOT))
+    with http.server.ThreadingHTTPServer(("127.0.0.1",0),handler) as server:
+        threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch(executable_path=os.environ.get("ATLAS_CHROME") or None)
+                browser=p.chromium.launch(executable_path=os.environ.get("ATLAS_CHROME") or None)
                 try:
-                    url = f"http://127.0.0.1:{server.server_port}/"
-                    for width in (390, 1440):
-                        for language in ("vi", "en"):
-                            print("START", width, language, flush=True)
-                            before = verify(browser, url, raw, width, language, original) if original else None
-                            after = verify(browser, url, raw, width, language)
+                    url=f"http://127.0.0.1:{server.server_port}/"
+                    for width in (390,1440):
+                        for language in ("vi","en"):
+                            print("START",width,language,flush=True)
+                            before=verify(browser,url,raw,width,language,original) if original else None
+                            after=verify(browser,url,raw,width,language)
                             if before is not None:
-                                assert before == after, (width, language, before, after)
-                            print("PASS", width, language, after["all"]["count"], after["all"]["coverage"],
-                                  "Blood Mage:", after["bloodMage"]["count"], "baseline_equal:", before == after if before else "not tested", flush=True)
+                                assert before==after,(width,language,before,after)
+                            print("PASS",width,language,after["all"]["count"],after["all"]["coverage"],
+                                  "Blood Mage:",after["bloodMage"]["count"],"baseline_equal:",before==after if before else "not tested",flush=True)
                 finally:
                     browser.close()
         finally:

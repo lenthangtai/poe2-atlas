@@ -164,7 +164,7 @@
     equipmentViews158.set(viewKey158(x,current),Number(v));paintDetails()
     root.querySelector('[data-tabs="equipment-weapon158"] [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
    },'equipment-weapon158'))
-   panel.append(el('small',t('Chỉ đổi hai ô tay của bộ vũ khí. Giáp, trang sức và bình dùng chung; không cộng chỉ số vũ khí của hai set.','Only the hands change. Armour, jewellery and flasks are shared; weapon statistics from different sets are not combined.')))
+   panel.append(el('small',t('Chỉ đổi hai ô tay của bộ vũ khí. Giáp, trang sức và bình dùng chung; không cộng chỉ số vũ khí của hai set. Bảng ngọc và cây vẫn là dữ liệu toàn mốc, không đổi theo tab vũ khí.','Only the hands change. Armour, jewellery and flasks are shared; weapon statistics from different sets are not combined. The gem list and tree still show the recorded stage, not a filtered weapon view.')))
    if(sets.includes(3))panel.append(el('small',t('Set 3 được ghi trong nguồn. Cần Manifold Master để mở khóa bộ vũ khí thứ ba; đây không phải xác nhận cấu hình hợp lệ.','Set 3 is recorded by the source. Manifold Master unlocks the third weapon set; this is not validation of an equip-legal setup.')))
    const absent=[1,2,3].filter(i=>!sets.includes(i))
    if(absent.length)panel.append(el('small',t('Nguồn không ghi món ở Set ','No source weapon item recorded for Set ')+absent.join(', ')))
@@ -2965,6 +2965,10 @@
   const panel=box('map44'),info=box('info44'),tools=box('tools44')
   const title=p&&!ids.size?t('Nguồn chưa phân điểm','No allocation in source'):p?t('Điểm từ tệp build','Exported nodes'):steps.length?t('Lộ trình mẫu Atlas · Không phải cây của Lenek','Atlas example · Not Lenek’s allocation'):t('Cây lớp nhân vật · Chưa có điểm từ tác giả','Class tree · No author allocation available')
   panel.append(el('b',title),tools)
+  if(p&&typeof AtlasPassive101==='object'){
+   const rule=el('small',t('Phiên bản nguồn: ','Source patch: ')+version65(x)+'. '+AtlasPassive101.summary(t)+' '+t('Hiển thị bản ghi ID nguồn theo dữ liệu cây hiện hành, không mô phỏng phiên bản lịch sử.','Displays source IDs using the effective tree data, not a historical simulation.'),'sub')
+   rule.dataset.guideTreeRules=AtlasPassive101.status();panel.append(rule)
+  }
   if(steps.length)panel.append(el('small',t('Vàng là điểm đã đi qua, xanh là điểm thêm ở hồi này.','Gold shows previous points, green shows additions this act.')))
   const canvas=el('canvas')
   canvas.width=1400;canvas.height=800
@@ -2983,7 +2987,9 @@
   }
   tabs.append(btn(t('Tổng','Summary'),()=>chooseTab75(false)),btn(t('Chi tiết','Details'),()=>chooseTab75(true)))
   const stat=(name,count)=>summary.append(box('stat75',el('span',name),el('strong',String(count))))
-  stat(t('Tổng nút đã chọn','Distinct nodes'),ids.size)
+  const scoped=Object.values(snapshot.weaponNodes).some(list=>list.length)
+  stat(scoped?t('Nút đã chọn (mọi bộ)','Distinct nodes (all sets)'):t('Tổng nút đã chọn','Distinct nodes'),ids.size)
+  if(scoped){const label=el('small',t('Hợp các phạm vi nguồn, không phải cây đang hoạt động của một bộ vũ khí.','Union of recorded scopes, not the active allocation of one weapon set.'),'sub');label.dataset.treeUnion='1';summary.append(label)}
   const common75=new Set(snapshot.nodes)
   const asc75=[...common75].filter(id=>nodeBy.get(id)?.[7]).length
   stat(t('Điểm chung','Shared'),common75.size-asc75)
@@ -3487,7 +3493,14 @@
    toggle.setAttribute('aria-expanded','false')
    body.append(toggle,el('p',t('Hiệu ứng tham khảo theo dữ liệu Path of Building. Bản cũ có thể khác.','Effects reference Path of Building data. Older patches may differ.'),'sub'))
   }
-  groups.forEach((g,i)=>body.append(gemLine(g,web?.levels[i]??p?.levels?.[i]?.[0],p?.levels?.[i],p?.quality?.[i],web?.weapons?.[i]??p?.weapons?.[i],p?.ranges?.[i])))
+  const assignment=groups.map((_,i)=>web?.weapons?.[i]??p?.weapons?.[i])
+  const assigned=assignment.filter(v=>[1,2,3].includes(v)).length
+  if((p||web)&&groups.length&&(assigned||weaponGroups158(p||web).length>1||Object.values(p?.weaponNodes||{}).filter(a=>a.length).length>1)){
+   const unknown=assigned<groups.length?t(' Nhóm không ghi bộ: chưa xác minh, không có nghĩa là dùng chung.',' Unspecified groups are unverified, not necessarily shared.'):''
+   const scope=el('small',t('Nguồn ghi bộ vũ khí cho '+assigned+'/'+groups.length+' nhóm ngọc.','Source records weapon assignments for '+assigned+'/'+groups.length+' gem groups.')+unknown+t(' Tab trang bị không lọc nhóm ngọc.',' Equipment tabs do not filter gems.'),'sub')
+   scope.dataset.weaponScopeCount=String(assigned);scope.dataset.weaponScopeTotal=String(groups.length);body.append(scope)
+  }
+  groups.forEach((g,i)=>body.append(gemLine(g,web?.levels[i]??p?.levels?.[i]?.[0],p?.levels?.[i],p?.quality?.[i],assignment[i],p?.ranges?.[i])))
   const gems75=[...body.children].slice(startGems75)
   const gear75=body.childElementCount
   body.append(el('h3',t('Trang bị','Equipment')+(x.planner?' · '+phaseName(p.set.name||('Set '+(p.setIndex158+1))):'')))
@@ -3495,6 +3508,7 @@
   if(p&&x.sourceImport133?.kind==='public-moba-planner-file')body.append(lang('Tên đồ/phôi và các dòng số thực sự có ghi trong tệp nguồn là mục tiêu của bản hướng dẫn; không phải roll được bảo đảm trên nhân vật của bạn. Ô và chỉ số thiếu vẫn không xác minh.','Item/base names and recorded numerical source stats are guide targets, not guaranteed rolls on your character. Missing slots and stats remain unverified.'))
   if(p)author120(body,x,p)
   const equipment158=equipmentPicker158(body,x,p,web&&!webRef133?web:null)
+  body.workflow133.weaponView=equipment158?.weaponView158||null;body.workflow133.weaponViews=weaponGroups158(p||(!webRef133?web:null))
    const bases43=p?equipment43(body,x,equipment158,groups):web&&!webRef133?gear46(body,equipment158):[]
   const generalGear138=el('details',null,'guideGearRef138')
   if(!p&&(!web||webRef133)){
@@ -3751,7 +3765,7 @@
   wrap.dataset.shareViewer=readerShared()?(phaseLocked()?'phase-v1':'guide'):'ordinary';
   if(readerShared()){
    wrap.append(el('strong',phaseLocked()?t('Xem công khai · mốc đã khóa','Public view · exact snapshot pinned'):t('Xem công khai · chỉ khóa bài hướng dẫn','Public view · guide only')),
-    el('p',t('Chỉ đọc trong phiên này. Không đổi build cá nhân hay checklist. Link không lưu bộ vũ khí đang xem.','Read-only in this session. Your personal builds and checklists are unchanged. The weapon view is not included.'),'sub'));
+    el('p',t('Chỉ đọc trong phiên này. Không đổi build cá nhân hay checklist.','Read-only in this session. Your personal builds and checklists are unchanged.'),'sub'));
   }
   const guideBtn=btn(t('Sao chép link bài','Copy guide link'),()=>copy(guideHash));guideBtn.dataset.shareCopy='guide';
   const stageBtn=btn(t('Sao chép link đúng mốc','Copy exact stage link'),()=>copy(stageHash));stageBtn.dataset.shareCopy='phase-v1';
@@ -3762,12 +3776,18 @@
   const status=el('p',null,'sub');status.setAttribute('role','status');
   const row=box('actions',guideBtn,stageBtn);
   const exactStatus=el('small',t('Link mốc chỉ dùng dữ liệu cây, ngọc và đồ đã xác minh; không xác nhận DPS hoặc mọi ô đồ.','Exact-stage links require recorded tree, gems and gear; they do not verify DPS or every equipment slot.'),'sub');
-  let guideHash=null,stageHash=null,browse=null;
+  let guideHash=null,stageHash=null,browse=null,viewNote=null;
   if(phaseLocked()){
    browse=btn(t('Xem các mốc khác (chỉ đọc)','Browse other stages (read-only)'),()=>{if(guideHash)location.hash=guideHash});browse.disabled=true;browse.dataset.shareBrowse='1';row.append(browse)
   }
   if(readerShared())row.append(btn(t('Kiểm tra lại dữ liệu','Recheck catalogue'),()=>load(true)));
-  wrap.append(row,exactStatus,output,status);
+  const limits=el('p',t('Link bài chỉ giữ bài hướng dẫn. Link đúng mốc giữ bản ghi nguồn, không khóa phiên bản game và không lưu bộ vũ khí đang xem. Không phải mô phỏng lịch sử.','The guide link identifies the guide only. The exact-stage link pins the source record, not the game version or selected weapon view. It is not a historical simulation.'),'sub')
+  limits.dataset.shareLimits='1';wrap.append(row,exactStatus,limits)
+  if(meta.weaponViews?.length>1&&meta.weaponView){
+   viewNote=el('p',t('Đang xem đồ Set '+meta.weaponView+'. Link không lưu lựa chọn bộ.','Viewing gear Set '+meta.weaponView+'. The link does not save this selection.'),'sub')
+   viewNote.dataset.shareWeaponView=String(meta.weaponView);wrap.append(viewNote)
+  }
+  wrap.append(output,status);
   function copy(fragment){
    if(!fragment)return;
    const url=new URL(location.href);url.search='';url.hash=fragment;output.value=url.href;output.hidden=false;output.focus();output.select();
@@ -3781,6 +3801,7 @@
   Promise.all([index.guide(x.url),phaseIndex!==null?index.phase(x.url,phaseIndex):null]).then(([g,s])=>{
    if(!wrap.isConnected||index!==shareIndex)return;
    guideHash=g;stageHash=s;guideBtn.disabled=!g;stageBtn.disabled=!s;if(browse)browse.disabled=!g;
+   if(s&&viewNote)viewNote.textContent=t('Đang xem đồ Set '+meta.weaponView+'. Người mở link mốc sẽ bắt đầu từ Set '+meta.weaponViews[0]+'; chọn lại bộ cần so sánh.','Viewing gear Set '+meta.weaponView+'. An exact-stage recipient starts with Set '+meta.weaponViews[0]+'; select the set to compare.');
    if(!s)exactStatus.textContent=t('Mốc này chưa đủ dữ liệu hoặc không có định danh độc nhất; chỉ chia sẻ link bài.','This stage lacks complete data or a unique identity; share the guide link only.');
   }).catch(()=>{});
   return wrap
@@ -4511,18 +4532,35 @@
   return rail
  }
  // External author references are deliberately separate from the imported catalogue.
+ const externalRefs28=[
+  {id:'raegrok-crimson',klass:'Witch',branch:'Blood Mage',url:'https://raegrok.com/guides/poe2-exsanguinate-blood-mage/',title:'RÆGROK · Crimson Sovereign · Exsanguinate Blood Mage',
+   search:'RAEGROK RÆGROK Crimson Sovereign Exsanguinate Witch Blood Mage 1.0 leveling endgame cấp độ phù thủy pháp sư máu',
+   vi:'XML có 5 mốc riêng. Tệp .build lại có điểm Ascendancy từ cấp 1, trước Trial. Ba bộ trang bị trong XML theo tiến độ, không phải ba bộ vũ khí.',
+   en:'The XML contains five separate stage snapshots. The .build file lists Ascendancy nodes at level 1, before the Trial. The three XML gear presets follow progression; they are not weapon sets.'},
+  {id:'noxx-frostbolt',klass:'Sorceress',branch:'Chronomancer',url:'https://pobb.in/IbegVAOaN4j2',aliases:['https://pobarchives.com/build/6X64xrjC'],title:'Noxx · Frostbolt Chronomancer · Lv 92',
+   search:'Noxx Frostbolt Chronomancer Sorceress Comet Spellslinger 1.0 endgame phù thủy băng thời gian cấp 92',
+   vi:'Một bản ghi cuối game, 165/165 ID passive khớp cây Atlas khi kiểm tra; không có mốc leveling. Set 1: phép thi triển tích Energy cho Spellslinger; chủ động dùng Invocation để kích hoạt Comet gắn trong nó. Comet riêng có nhóm hỗ trợ khác. Set 2: Sands of Time cấp Transience và Suspend in Time. Không gộp hiệu ứng hai bộ; chưa có so sánh DPS hoặc mana cùng điều kiện.',
+   en:'One endgame snapshot; 165/165 passive IDs matched the Atlas tree at review. No leveling stages. Set 1: spellcasts store Energy in Spellslinger; manually use the Invocation to trigger its socketed Comet. Standalone Comet has different supports. Set 2: Sands of Time grants Transience and Suspend in Time. Do not combine both sets; no controlled DPS or mana comparison.'},
+  {id:'talla-entangle',klass:'Witch',branch:'Abyssal Lich',url:'https://pobb.in/0tzlavLAfryi',aliases:['https://www.poebuilds.cc/poe2/build/5WUCzm9LdkQ'],title:'TALLA_RELLIK · Entangle Abyssal Lich · Lv 97',
+   search:'TALLA_RELLIK TALLA Entangle Abyssal Lich Witch 1.0 endgame cây dây leo phù thủy cấp 97',
+   vi:'Ba cây cuối game riêng (154/155/159 ID), hai cấu hình ngọc và hai bộ trang bị; Default trống. Bản nguồn đang chọn cây 3, ngọc 2, đồ 2. Đây là các lựa chọn riêng, không phải ba mốc tiến độ ghép sẵn hay ba bộ vũ khí. Không có mốc leveling hoặc DPS chuẩn hóa.',
+   en:'Three distinct endgame trees (154/155/159 IDs), two skill presets and two equipment presets; Default is empty. Saved selections are tree 3, skills 2 and equipment 2. These are separate choices, not three paired progression stages or weapon sets. No leveling stages or normalized DPS.'}
+ ];
  function externalReferences28(){
-  const panel=byId('externalSourceRefs28'),url='https://raegrok.com/guides/poe2-exsanguinate-blood-mage/'
-  const visible=!feed.items.some(x=>x.url===url)&&(!filter||filter==='Witch')&&(!branch||branch==='Blood Mage')&&!source127&&!mode&&
-   match(q,'RAEGROK RÆGROK Crimson Sovereign Exsanguinate Witch Blood Mage 1.0 leveling endgame cấp độ phù thủy pháp sư máu')
-  panel.hidden=!visible
+  const panel=byId('externalSourceRefs28')
+  const rows=source127||mode?[]:externalRefs28.filter(r=>
+   (!filter||filter===r.klass)&&(!branch||branch===r.branch)&&match(q,r.search)&&
+   !feed.items.some(x=>[r.url,...(r.aliases||[])].includes(x.url)))
+  panel.hidden=!rows.length
   panel.replaceChildren()
-  if(!visible)return
-  panel.append(el('h3',t('Nguồn tác giả để tham khảo','External author reference')),
-   el('strong','RÆGROK · Crimson Sovereign · Exsanguinate Blood Mage'),
-   el('p',t('Chưa nhập Atlas, không tính vào số build hoặc mốc đã nhập. Đã đối chiếu ngày 02/01/2027.','Not imported into Atlas or counted as an imported build or stage. Checked 2 Jan 2027.'),'sub'),
-   el('p',t('XML có 5 mốc riêng. Tệp .build lại có điểm Ascendancy từ cấp 1, trước Trial. Ba bộ trang bị trong XML theo tiến độ, không phải ba bộ vũ khí.','The XML contains five separate stage snapshots. The .build file lists Ascendancy nodes at level 1, before the Trial. The three XML gear presets follow progression; they are not weapon sets.')),
-   link(url,t('Đọc hướng dẫn của tác giả','Read the author’s guide')))
+  if(!rows.length)return
+  panel.append(el('h3',t('Nguồn tác giả để tham khảo','External author references')))
+  for(const r of rows){
+   const card=box('line sourceRefCard28',el('strong',r.title),
+    el('p',t('Chưa nhập Atlas, không tính vào số build hoặc mốc đã nhập. Đã đối chiếu ngày 02/01/2027.','Not imported into Atlas or counted as an imported build or stage. Checked 2 Jan 2027.'),'sub'),
+    el('p',t(r.vi,r.en)),link(r.url,r.id==='raegrok-crimson'?t('Đọc hướng dẫn của tác giả','Read the author’s guide'):t('Mở PoB nguồn của tác giả','Open the author’s PoB')))
+   card.dataset.sourceRef=r.id;panel.append(card)
+  }
  }
  function cards(){
   externalReferences28()
