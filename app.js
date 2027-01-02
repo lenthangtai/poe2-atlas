@@ -53,7 +53,8 @@ new MutationObserver(()=>{
  if(view&&!validView(view))go('home')
 }).observe(document.getElementById('main'),{childList:true});
 $$('[data-jump]').forEach(e=>e.onclick=()=>go(e.dataset.jump));
-window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v!==view)go(v,false)});
+const routedPage=()=>window.AtlasReaderLinks?.page(location.hash)??(location.hash.slice(1)||'home');
+window.addEventListener('hashchange',()=>{const v=routedPage();if(v!==view)go(v,false)});
 function mountFields(id,keys,prefix,list){
  const holder=$(id);
  for(const k of keys){
@@ -591,7 +592,7 @@ async function start(){
  $('metrics').replaceChildren(...[['Điểm passive',meta.nodes],['Skill & support',meta.counts.gem],['Bản ghi vật phẩm',meta.counts.item],['Dòng giá Divine',meta.prices]].map(a=>append(make('article',null,'panel metric'),make('b',fmt(a[1])),make('span',a[0]))));
  const primary=[{B:'GGG · API Currency Exchange',C:'https://www.pathofexile.com/developer/docs/reference#currencyexchange',D:'API lịch sử theo giờ'},{B:'Grinding Gear Games · tree export',C:'https://github.com/grindinggear/poe2-skilltree-export',D:'Dữ liệu cây gốc'}];
  $('sources').replaceChildren(...[...primary,...meta.sources].map(s=>append(make('div',null,'line'),link(s.B||'Mở nguồn',s.C),make('small',' · '+(s.D||'Chưa ghi thời điểm')))));
- set('state','● GitHub Pages · Dữ liệu tĩnh · POE2 1.0');switchBuild(blank());go(location.hash.slice(1)||'home',false);
+ set('state','● GitHub Pages · Dữ liệu tĩnh · POE2 1.0');switchBuild(blank());go(routedPage(),false);
 }
 start().catch(e=>{set('state','Không nạp được dữ liệu');say(e.message)});
 

@@ -9,6 +9,10 @@
  const names={'Vũ khí 1':'Main hand','Vũ khí 2 / khiên':'Off hand','Bộ vũ khí 2 · Tay phụ':'Set 2 off hand','Bộ vũ khí 2 · Tay chính':'Set 2 main hand','Giáp':'Body armour','Mũ':'Helmet','Thắt lưng':'Belt','Găng':'Gloves','Giày':'Boots','Dây chuyền':'Amulet','Nhẫn 1':'Ring 1','Nhẫn 2':'Ring 2','Nhẫn 3':'Ring 3','Ring3':'Ring 3','Ring 3':'Ring 3','Charm 4':'Charm 4','Charm 5':'Charm 5','Charm 6':'Charm 6','Bình máu':'Life flask','Bình mana':'Mana flask'}
  let feed,skillMap={},opened=null,backY=0,filter='',branch='',mode='',q='',limit=24,loading=false,prev=null,source127=''
  const selectedPhase=new Map()
+ const readerLinks=window.AtlasReaderLinks;
+ let shareIndex=null,sharedView=null,shareMemory=null,shareSerial=0;
+ const readerShared=()=>!!sharedView||!!readerLinks?.parse(location.hash);
+ const phaseLocked=()=>sharedView?.status==='ready'&&sharedView.route.kind==='phase-v1';
  const lang=(vi,en)=>{const div=box('languages28');if(AtlasI18n.language!=='en')div.append(el('div',vi,'vi28'));if(AtlasI18n.language!=='vi'&&(vi!==en||AtlasI18n.language==='en'))div.append(el('div',en,'en28'));return div}
  const phrases38={'Campaign Example':'Ví dụ trong cốt truyện','Alternative':'Phương án khác','New Supports':'Ngọc hỗ trợ mới','Later Campaign':'Cuối cốt truyện','Early Leveling':'Đầu giai đoạn lên cấp','RedMaps':'Bản đồ đỏ','Campaign respec':'Phân lại điểm trong cốt truyện','Level':'Cấp','Twink Poison Burst Arrow Character':'Nhân vật phụ dùng Poisonburst Arrow','Campaign End Character':'Kết thúc cốt truyện','Post-Campaign Start':'Vừa hoàn thành cốt truyện','BV Swap':'Chuyển sang Blade Vortex','Step':'Bước','New Supports':'Ngọc hỗ trợ mới','Late':'Giai đoạn cuối','Mid':'Giai đoạn giữa',
   'Legacy / Ignore for now':'Bản cũ, tạm bỏ qua','Work in Progress':'Đang hoàn thiện','Early/Mid Mapping':'Đầu và giữa giai đoạn bản đồ','End End-Game':'Cuối game nâng cao','Uber Endgame':'Cuối game cấp cao','Early Endgame':'Đầu giai đoạn bản đồ','Mid Endgame':'Giữa giai đoạn bản đồ','Late Endgame':'Cuối game nâng cao','Endgame':'Cuối game','Early Campaign':'Đầu cốt truyện','Campaign Variant':'Bản cốt truyện','Campaign':'Cốt truyện','Early Maps':'Bản đồ đầu tiên','Starting Maps':'Bắt đầu chạy bản đồ','Early Mapping':'Bắt đầu chạy bản đồ','Early Waystones':'Đá dẫn đường đầu tiên','Red Maps':'Bản đồ đỏ','Yellow Maps':'Bản đồ vàng','White Maps':'Bản đồ trắng','Maps':'Bản đồ','Mapping':'Chạy bản đồ','Atlas Progression':'Tiến trình Atlas','League Starter':'Khởi đầu mùa','Starter':'Khởi đầu','Levelling':'Lên cấp','Leveling':'Lên cấp','Low Budget':'Chi phí thấp','Medium Budget':'Chi phí vừa','Mid Budget':'Chi phí vừa','High Budget':'Chi phí cao','Budget':'Tiết kiệm','High Investment':'Đầu tư cao','Mid Investment':'Đầu tư vừa','Full screen':'Toàn màn hình','Default':'Mặc định','Interlude Acts':'Các hồi chuyển tiếp','Interludes':'Các hồi chuyển tiếp','Interlude':'Hồi chuyển tiếp','End of Act':'Cuối hồi','Later Acts':'Các hồi sau','Acts':'Các hồi','Act':'Hồi','Stage':'Giai đoạn','Midgame':'Giữa game','Early':'Giai đoạn đầu','Final Form':'Bản hoàn chỉnh','Archive':'Lưu trữ','Aspirational':'Mục tiêu dài hạn','Build Idea':'Ý tưởng build','Main Build':'Build chính','Swap to':'Chuyển sang','Swap':'Chuyển đổi','No Jewel':'Không dùng ngọc cây','High-end':'Cao cấp','Speed':'Tốc độ','Low Life':'Máu thấp','Tri-elemental':'Ba nguyên tố','Evasion':'Né tránh','Rage Stacker':'Tích Nộ','Shrine Buffs':'Hiệu ứng đền','3rd Asc':'Chuyển chức lần 3','Auto Aura Build':'Build hào quang tự động','Spear':'Giáo','Melee':'Cận chiến','December Version':'Tháng 12','Version':'Phiên bản'
@@ -75,7 +79,7 @@
   for(const [i,a] of phaseRefs128(x)){
    const tab=bar.querySelector('[data-stage="'+i+'"]')
    if(!tab)continue
-   const row=btn('',()=>tab.click(),'row105')
+   const row=btn('',()=>tab.click(),'row105');row.disabled=phaseLocked()
    row.setAttribute('aria-pressed',tab.getAttribute('aria-pressed'))
    row.append(el('span',tab.textContent))
    for(const stat of stageStats105(a))row.append(el('span',stat.label,stat.any?'present105':''))
@@ -1319,6 +1323,7 @@
   }))
  }
  function draft(x,preview=null){
+  if(readerShared())return;
   const overview=preview?.overview===true;const chosen=overview?null:stage(x)
   const sample=preview?.suggestion
   const web=preview?.web,webRef=!!web?.unassigned
@@ -1793,10 +1798,11 @@
    bar.setAttribute('aria-label',t('Mốc build','Build stages'))
    for(const [i,name,status] of options){
     const b=btn(name,()=>{
+     if(phaseLocked())return;
      if(x.phases){selectedPhase.set(x.url,i);view44.delete(x.url)}else view44.set(x.url,i)
      paintDetails();restoreStage127('stage',String(i))
     })
-    b.dataset.stage=String(i);b.dataset.stageCoverage=status
+    b.dataset.stage=String(i);b.dataset.stageCoverage=status;b.disabled=phaseLocked()
     b.setAttribute('aria-pressed',String(i===index))
     if(status==='missing'){b.title=t('Chỉ nhãn từ bài gốc; chưa có cấu hình mốc','Source label only; no saved variant setup');b.append(el('small',' · '+t('Chưa nhập','Not imported'),'stageMissing138'))}
     if(status==='overview')b.title=t('Chỉ nhóm ngọc tổng quan; không suy ra cấu hình mốc','Guide-level gem references only; no inferred variant')
@@ -1814,10 +1820,11 @@
    row.setAttribute('aria-label',t('Bảng ngọc gốc theo cấp','Source gem setups by level'))
    for(const [k,v] of more){
     const button=btn(phaseName(v.name),()=>{
+     if(phaseLocked())return;
      if(x.phases)selectedPhase.set(x.url,-1)
      view44.set(x.url,k);paintDetails();restoreStage127('webStage',k)
     })
-    button.dataset.webStage=k
+    button.dataset.webStage=k;button.disabled=phaseLocked()
     button.setAttribute('aria-pressed',String(k===webKey&&!p))
     row.append(button)
    }
@@ -3340,6 +3347,7 @@
   return row
  }
  function stageMenu75(bar,key){
+  if(phaseLocked())return el('small',t('Mốc đã khóa theo liên kết','Snapshot pinned by link'),'sub')
   const entries=[...bar.querySelectorAll('button[data-stage]')]
   return tabs78(t('Đổi mốc build','Change build variant'),entries.map(b=>[b.dataset.stage,b.textContent]),entries.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.stage,v=>{
    entries.find(b=>b.dataset.stage===v)?.click()
@@ -3367,7 +3375,7 @@
    body.append(n)
   }
   if(x.planner)body.querySelector('.languages28')?.remove()
-  if(sourceId133(x)==='moba'&&!x.indexOnly133){
+  if(!readerShared()&&sourceId133(x)==='moba'&&!x.indexOnly133){
    const input=el('input'),note=el('small'),upload=el('details')
    input.type='file';input.accept='.build,.zip'
    input.setAttribute('aria-label',t('Tệp build của bài này','Export for this guide'))
@@ -3438,7 +3446,7 @@
    if(web.capacity)body.append(el('p',t('Sức chứa ngọc hỗ trợ','Support gem capacity')+' · '+web.capacity))
   }
   const facts=summaryOnly133?x.facts:null
-  if(groups.length||p){
+  if(!readerShared()&&(groups.length||p)){
    const importBtn=btn(webRef133?t('Mở bản nháp ngọc tham khảo','Open gem reference draft'):web?t('Nhập các mốc ngọc đã xác minh','Import verified gem stages'):t('Mở các mốc trong Build của tôi','Open stages in My build'),()=>draft(x,web?{web}:null),'primary')
    body.append(importBtn,el('p',webRef133?t('Chỉ đưa bảng ngọc tham khảo này vào một bản nháp, không gán mốc hoặc sao chép đồ và cây khác.','Drafts this gem reference only, without assigning an author stage or copying gear or tree.'):web?t('Chỉ nhập các bảng đã khớp mốc; có trang bị nếu nguồn ghi, chưa có điểm cây.','Imports matched stage data, with equipment only where recorded; no passive allocation.'):t('Nhập các dữ kiện thật có trong từng mốc của tệp; phần thiếu vẫn trống.','Imports only data actually present in each exported stage; missing fields remain empty.'),'sub'))
    if(p&&!x.planner&&p.level===1&&!/^lvl\s*1\b/i.test(p.name))body.append(el('small',t('Tệp chưa ghi cấp nhân vật. Khi nhập, hãy đổi cấp 1 mặc định theo nhân vật của bạn.','Level not provided. After import, change the level 1 default to match your character.')))
@@ -3465,7 +3473,7 @@
    ref.append(el('summary',t('Ngọc tổng quan của build · Chưa xác minh theo mốc','Guide-level overview gems · Stage unverified')+' · '+overviewGroups133.length),
     lang('Các nhóm tham khảo này thuộc phần giới thiệu chung. Không phải nhóm ngọc, cấp, bộ vũ khí hay cấu hình của mốc đang chọn. Không tính vào dữ liệu/giá mốc.','These references belong to the guide overview. They do not establish the selected stage’s gems, levels, weapon sets or setup, and are excluded from stage counts and prices.'))
    for(const g of overviewGroups133)ref.append(gemLine(g))
-   ref.append(btn(t('Mở bản nháp ngọc tổng quan (không theo mốc)','Open overview gem draft (no stage)'),()=>draft(x,{overview:true}),'overviewDraft138'),el('small',t('Bản nháp độc lập chỉ chứa ngọc; trang bị, điểm passive và cấp thật chưa xác minh.','Independent gem-only draft; gear, passive points and actual character level are unverified.')))
+   if(!readerShared())ref.append(btn(t('Mở bản nháp ngọc tổng quan (không theo mốc)','Open overview gem draft (no stage)'),()=>draft(x,{overview:true}),'overviewDraft138'),el('small',t('Bản nháp độc lập chỉ chứa ngọc; trang bị, điểm passive và cấp thật chưa xác minh.','Independent gem-only draft; gear, passive points and actual character level are unverified.')))
    body.append(ref)
   }
   if(groups.some(g=>g.length>1)){
@@ -3568,14 +3576,14 @@
     sample.addEventListener('toggle',()=>{if(sample.open&&!sample.querySelector('canvas'))tree44(sample,x,null,v44)});body.append(sample)
    }
   }
-  if(p||v44.suggestion){
+  if(!readerShared()&&(p||v44.suggestion)){
    const open=btn(p?t('Mở bản nháp từ dữ liệu có trong tệp','Open draft from recorded export data'):t('Mở cây mẫu Atlas · Hồi '+v44.act,'Open Atlas example · Act '+v44.act),()=>draft(x,v44),'primary fill45')
    body.append(open,el('p',t('Mở bản nháp riêng. Chỉ ghi vào thư viện khi bạn lưu.','Opens a separate draft. Save to keep it in your library.'),'sub'))
    if(v44.suggestion)body.append(el('small',t('Đây là cây mẫu Atlas, không tự gắn ngọc hoặc đồ của tác giả vào bất kỳ hồi nào.','This is an Atlas sample, with no author gems or gear assigned to any act.')))
   }
   if(p)extra43(body,x,p,bases43)
-  if(feed.archives?.[x.url])body.append(archived37(x))
-  if((!p||v44.act)&&(!v44.options.length||v44.act||x.phases)&&x.quests36?.length&&feed.questData36){
+  if(!readerShared()&&feed.archives?.[x.url])body.append(archived37(x))
+  if(!readerShared()&&(!p||v44.act)&&(!v44.options.length||v44.act||x.phases)&&x.quests36?.length&&feed.questData36){
    const quests=v44.act?x.quests36.filter(id=>feed.questData36.rows[id][0]==='Act '+v44.act):x.quests36
    if(quests.length)body.append(questPanel36({...x,quests36:quests}))
   }
@@ -3600,6 +3608,7 @@
   return JSON.stringify([meta.kind,meta.rawLabel||String(meta.index??''),meta.webKey||'',meta.step||'',meta.set||'',meta.tree||''])
  }
  function applyTrackedChoice133(x,c){
+  if(readerShared())return;
   if(!c||typeof c!=='object')return;
   if(c.webKey&&Object.hasOwn(x.webStages||{},c.webKey)){
    if(x.phases){selectedPhase.set(x.url,-1);view44.set(x.url,c.webKey)}
@@ -3646,6 +3655,7 @@
   const stageKey=trackingStage133(x,meta),wrap=box('trackWrap133'),button=btn('',toggle,'trackToggle133');
   const tasks=box('trackTasks133'),s=el('small','','trackMsg133');s.setAttribute('role','status');
   function rememberCurrent(){
+   if(readerShared())return;
    const all=trackRead133(),r=all[x.url];
    if(r){all[x.url]={...r,choice:trackChoice133(x,meta),updated:Date.now()};trackWrite133(all)}
   }
@@ -3683,6 +3693,97 @@
    tasks.append(el('small',t('Đánh dấu đã xem hoặc chuẩn bị trong game. Không kiểm tra tài khoản game, không tự sửa Build của tôi.','Mark what you have reviewed or prepared in-game. Not synced to the game and does not edit My build.')));
   }
   rememberCurrent();render();wrap.append(button,tasks,s);return wrap
+ }
+ // The link is an exact public record, not a saved MyBuild or a source import.
+ function phaseShareEligible(x,p){
+  if(x.planner||x.indexOnly133||x.sourceImport133?.kind==='public-author-template'||!p||p.trees||p.steps||p.sets||!stageReady118(p))return false;
+  const ids=[...(p.nodes||[]),...Object.values(p.weaponNodes||{}).flat()];
+  return ids.length>0&&typeof nodeBy!=='undefined'&&ids.every(i=>nodeBy.has(+i));
+ }
+ function shareMaps(){return [selectedPhase,view44,selections46,equipmentViews158]}
+ function resetShareMaps(){for(const map of shareMaps())map.clear()}
+ function shareStatus(){
+  root.watch75?.disconnect();
+  const pending=sharedView?.status==='pending';
+  const section=el('section',null,'panel');section.id='atlasSharedStatus';
+  section.dataset.shareState=pending?'pending':'unavailable';
+  const msg=el('p',pending?t('Đang kiểm tra liên kết với dữ liệu công khai…','Checking the link against the public catalogue…'):
+   t('Liên kết không hợp lệ hoặc mốc không còn khả dụng. Atlas không tự chọn build hay mốc khác.','The link is invalid or the snapshot is no longer available. Atlas will not choose a different guide or stage.'));
+  msg.setAttribute('role','status');
+  section.append(el('h2',t('Liên kết build công khai','Public build link')),msg,box('actions',
+   btn(t('← Về thư viện','← Back to library'),()=>{location.hash='guides'}),
+   btn(t('Kiểm tra lại dữ liệu','Recheck catalogue'),()=>load(true))));
+  root.replaceChildren(section)
+ }
+ function syncReaderShare(){
+  const route=readerLinks?.parse(location.hash),serial=++shareSerial;
+  if(!route){
+   if(!sharedView&&!shareMemory)return;
+   if(shareMemory)shareMaps().forEach((map,i)=>{map.clear();for(const [k,v] of shareMemory[i])map.set(k,v)});
+   shareMemory=null;sharedView=null;opened=null;libraryView=null;trail32.length=0;
+   root.watch75?.disconnect();
+   if(feed&&!root.hidden)paint();
+   return;
+  }
+  if(!shareMemory)shareMemory=shareMaps().map(map=>[...map.entries()]);
+  resetShareMaps();opened=null;libraryView=null;trail32.length=0;backY=0;
+  sharedView={route,status:'pending'};
+  if(!route.valid||feed&&!shareIndex){sharedView.status='unavailable';shareStatus();return}
+  shareStatus();
+  if(!feed||!shareIndex)return; // load() will revalidate after the catalogue arrives.
+  const index=shareIndex,hash=location.hash;
+  index.resolve(route).then(match=>{
+   if(serial!==shareSerial||hash!==location.hash||index!==shareIndex)return;
+   const guide=match&&feed.items.find(x=>x.url===match.url);
+   if(!guide||route.kind==='phase-v1'&&!phaseShareEligible(guide,guide.phases?.[match.index])){
+    sharedView.status='unavailable';shareStatus();return
+   }
+   sharedView.status='ready';sharedView.url=match.url;sharedView.index=match.index;opened=match.url;
+   if(match.index!==null)selectedPhase.set(match.url,match.index);
+   paintDetails();
+  }).catch(()=>{
+   if(serial===shareSerial&&hash===location.hash){sharedView.status='unavailable';opened=null;shareStatus()}
+  })
+ }
+ function shareControls(x,meta){
+  if(!readerLinks?.enabled||!shareIndex)return null;
+  const index=shareIndex,wrap=box('readerShareLink133 panel');
+  wrap.dataset.shareViewer=readerShared()?(phaseLocked()?'phase-v1':'guide'):'ordinary';
+  if(readerShared()){
+   wrap.append(el('strong',phaseLocked()?t('Xem công khai · mốc đã khóa','Public view · exact snapshot pinned'):t('Xem công khai · chỉ khóa bài hướng dẫn','Public view · guide only')),
+    el('p',t('Chỉ đọc trong phiên này. Không đổi build cá nhân hay checklist. Link không lưu bộ vũ khí đang xem.','Read-only in this session. Your personal builds and checklists are unchanged. The weapon view is not included.'),'sub'));
+  }
+  const guideBtn=btn(t('Sao chép link bài','Copy guide link'),()=>copy(guideHash));guideBtn.dataset.shareCopy='guide';
+  const stageBtn=btn(t('Sao chép link đúng mốc','Copy exact stage link'),()=>copy(stageHash));stageBtn.dataset.shareCopy='phase-v1';
+  guideBtn.disabled=stageBtn.disabled=true;
+  const output=el('input');output.type='text';output.readOnly=true;output.hidden=true;output.id='atlasShareURL';
+  output.setAttribute('aria-label',t('Liên kết công khai để sao chép','Public link to copy'));
+  output.style.width='100%';output.style.minWidth='0';output.style.maxWidth='100%';
+  const status=el('p',null,'sub');status.setAttribute('role','status');
+  const row=box('actions',guideBtn,stageBtn);
+  const exactStatus=el('small',t('Link mốc chỉ dùng dữ liệu cây, ngọc và đồ đã xác minh; không xác nhận DPS hoặc mọi ô đồ.','Exact-stage links require recorded tree, gems and gear; they do not verify DPS or every equipment slot.'),'sub');
+  let guideHash=null,stageHash=null,browse=null;
+  if(phaseLocked()){
+   browse=btn(t('Xem các mốc khác (chỉ đọc)','Browse other stages (read-only)'),()=>{if(guideHash)location.hash=guideHash});browse.disabled=true;browse.dataset.shareBrowse='1';row.append(browse)
+  }
+  if(readerShared())row.append(btn(t('Kiểm tra lại dữ liệu','Recheck catalogue'),()=>load(true)));
+  wrap.append(row,exactStatus,output,status);
+  function copy(fragment){
+   if(!fragment)return;
+   const url=new URL(location.href);url.search='';url.hash=fragment;output.value=url.href;output.hidden=false;output.focus();output.select();
+   const manual=t('Nếu không tự sao chép, chọn và sao chép link bên trên.','If automatic copy is unavailable, copy the selected link above.');
+   status.textContent=manual;
+   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(output.value).then(()=>{
+    if(wrap.isConnected)status.textContent=t('Đã sao chép link.','Link copied.')
+   }).catch(()=>{});
+  }
+  const phaseIndex=meta.kind==='export'&&Number.isInteger(meta.index)&&meta.index>=0&&phaseShareEligible(x,x.phases?.[meta.index])?meta.index:null;
+  Promise.all([index.guide(x.url),phaseIndex!==null?index.phase(x.url,phaseIndex):null]).then(([g,s])=>{
+   if(!wrap.isConnected||index!==shareIndex)return;
+   guideHash=g;stageHash=s;guideBtn.disabled=!g;stageBtn.disabled=!s;if(browse)browse.disabled=!g;
+   if(!s)exactStatus.textContent=t('Mốc này chưa đủ dữ liệu hoặc không có định danh độc nhất; chỉ chia sẻ link bài.','This stage lacks complete data or a unique identity; share the guide link only.');
+  }).catch(()=>{});
+  return wrap
  }
  function buildReader133(article,x,layout,reader,jumps){
   const meta=article.workflow133||{},top=box('readerQuick133'),rail=box('readerNav133'),stageLine=box('readerStage133'),stageSelect=el('select');
@@ -3729,6 +3830,7 @@
   }else if(selected)stageSelect.value=selected.value;
   const label=el('label',null,'readerStageLabel133');label.append(el('small',t('Giai đoạn / biến thể','Stage / variant')));
   function switchStage(value){
+   if(phaseLocked())return;
    const oldKey=currentSection(),v=options.find(o=>o.value===value);
    if(!v)return;
    v.button.click();
@@ -3739,35 +3841,36 @@
   }
   if(options.length){
    stageSelect.setAttribute('aria-label',t('Chọn mốc dùng chung','Select shared build stage'));
-   stageSelect.onchange=()=>switchStage(stageSelect.value);
+   stageSelect.onchange=()=>switchStage(stageSelect.value);stageSelect.disabled=phaseLocked();
    label.append(stageSelect);
    const siblings=selected?options.filter(v=>v.group===selected.group):[];
    const j=siblings.indexOf(selected);
    const prev=btn('‹',()=>switchStage(siblings[j-1]?.value)),next=btn('›',()=>switchStage(siblings[j+1]?.value));
    prev.title=prev.getAttribute('aria-label')||t('Mốc trước','Previous stage');prev.setAttribute('aria-label',prev.title);
    next.title=t('Mốc tiếp','Next stage');next.setAttribute('aria-label',next.title);
-   prev.disabled=j<=0;next.disabled=j<0||j>=siblings.length-1;
+   prev.disabled=phaseLocked()||j<=0;next.disabled=phaseLocked()||j<0||j>=siblings.length-1;
    stageLine.append(prev,label,next)
   }else{label.append(el('b',sourceActive));stageLine.append(label)}
   const focus=btn('',()=>{
    layout.classList.toggle('readerFocus133');if(layout.classList.contains('readerFocus133')){layout.classList.remove('readerTocOpen133');top.querySelector('.readerTocBtn133')?.setAttribute('aria-expanded','false')}syncFocus();
-   try{localStorage.setItem('atlas-reader-focus133',String(layout.classList.contains('readerFocus133')))}catch{}
+   if(!readerShared())try{localStorage.setItem('atlas-reader-focus133',String(layout.classList.contains('readerFocus133')))}catch{}
   },'readerFocusBtn133');
   function syncFocus(){
    const on=layout.classList.contains('readerFocus133');focus.textContent=on?t('Thoát tập trung','Exit focus'):t('Tập trung','Focus mode');focus.setAttribute('aria-pressed',String(on))
   }
-  try{layout.classList.toggle('readerFocus133',localStorage.getItem('atlas-reader-focus133')==='true')}catch{}
+  if(!readerShared())try{layout.classList.toggle('readerFocus133',localStorage.getItem('atlas-reader-focus133')==='true')}catch{}
   syncFocus();
   const back=btn(t('← Thư viện','← Library'),()=>jumps.querySelector('[data-back88]')?.click(),'readerBack133');
   const menu=btn('☰',()=>{
    const show=layout.classList.toggle('readerTocOpen133');menu.setAttribute('aria-expanded',String(show));
-   if(show){layout.classList.remove('readerFocus133');syncFocus();try{localStorage.setItem('atlas-reader-focus133','false')}catch{};requestAnimationFrame(()=>jumps.scrollIntoView({block:'start'}))}
+   if(show){layout.classList.remove('readerFocus133');syncFocus();if(!readerShared())try{localStorage.setItem('atlas-reader-focus133','false')}catch{};requestAnimationFrame(()=>jumps.scrollIntoView({block:'start'}))}
    else requestAnimationFrame(()=>top.scrollIntoView({block:'start'}))
   },'readerTocBtn133');
   menu.title=t('Mở hoặc đóng mục lục đầy đủ','Show or hide full table of contents');menu.setAttribute('aria-label',menu.title);menu.setAttribute('aria-expanded','false');
   const closeToc=btn(t('Ẩn mục lục ×','Hide contents ×'),()=>menu.click(),'readerTocClose133');jumps.prepend(closeToc);
   const modeRow=box('readerMode133',back,menu,el('span',x.class+' · '+(meta.branch||x.branch||'—'),'readerClass133'),focus);
   top.append(modeRow,stageLine,rail);top.workflowJump133=jump;reader.prepend(top);
+  const sharing=shareControls(x,meta);if(sharing)top.after(sharing);
   const quick=[
    {key:'gear',name:t('Trang bị','Equipment'),count:meta.gearCount||0,unit:t('ô có dữ liệu','known slots')},
    {key:'gems',name:t('Kỹ năng','Skills'),count:meta.gemCount||0,unit:t('nhóm ngọc','gem groups')},
@@ -3806,7 +3909,8 @@
   else if(meta.publicNative)data.append(el('small',t('Bản xuất nhân vật cuối game của nguồn: giữ dữ kiện được ghi, không tự suy ra mốc leveling, roll hay lựa chọn không được xuất.','Native endgame snapshot: recorded facts only; no invented leveling stages, rolls or unexported choices.'),'readerSourceLimits135'));
   if(meta.missing)data.append(el('small',t('Điểm không khớp trong bản xuất: ','Unmatched exported nodes: ')+meta.missing,'readerMissing133'));
   const sourceHeader=[...article.children].slice(0,[...article.children].indexOf(hero)).filter(n=>['P','DETAILS'].includes(n.tagName));
-  hero.after(data,...sourceHeader,readerTracking133(x,meta,quick));
+  hero.after(data,...sourceHeader,...(readerShared()?[]:[readerTracking133(x,meta,quick)]));
+  // Shared readers never register a personal tracking widget.
   return {refresh,jump}
  }
 
@@ -3816,6 +3920,7 @@
   if(!x)return
   const article=detail(x)
   const back=btn(t('← Thư viện build','← Build library'),()=>{
+   if(readerShared()){location.hash='guides';return}
    opened=null
    root.watch75?.disconnect()
    if(libraryView&&libraryView.revision===feed.revision&&libraryView.locale===AtlasI18n.language)
@@ -3832,7 +3937,7 @@
    opened=old.url;paintDetails();window.scrollTo(0,old.y)
   }))
   const related=(x.facts?.links||[]).map(url=>feed.items.find(row=>row.url===url)).filter(Boolean)
-  if(related.length){
+  if(!readerShared()&&related.length){
    const section=box('related32',el('h3',t('Bài được tác giả liên kết','Guides linked by the author')))
    for(const row of related){
     const open=btn('',()=>{
@@ -3844,7 +3949,7 @@
    }
    article.append(section)
   }
-  article.append(atlas115(x))
+  if(!readerShared())article.append(atlas115(x))
   jumps.className='toc75'
   jumps.append(el('strong',t('Mục lục','Table of contents')))
   const heads=[...article.querySelectorAll('h3')]
@@ -4451,6 +4556,7 @@
   byId('next28').hidden=limit>=rows.length
  }
  function paint(){
+  if(sharedView){if(sharedView.status==='ready'&&opened)paintDetails();else shareStatus();return}
   if(opened&&feed.items.some(x=>x.url===opened)){paintDetails();return}
   root.replaceChildren()
   const all=feed.items
@@ -4475,14 +4581,21 @@
  async function load(force=false){
   if(loading||root.hidden)return
   loading=true
+  if(force&&readerShared()&&sharedView){
+   ++shareSerial;sharedView.status='pending';opened=null;shareStatus()
+  }
   try{
    const result=await get('guides28',force?{reload:1}:{})
    if(!feed){const [res,art]=await Promise.all([fetch('/skills26.json'),fetch('/buildArt43.json').then(r=>r.json()).catch(()=>null)]);if(art)art43=art;skillMap=Object.fromEntries((await res.json()).map(x=>[x.name,x]))}
-   if(force||feed?.revision!==result.revision){feed=cleanGroups113(result);paint()}
-  }catch(e){say(e.message);if(!feed)root.replaceChildren(btn(t('Tải lại','Retry'),()=>load(true)))}
+   if(force||feed?.revision!==result.revision||readerShared()&&result!==feed){
+    shareIndex=readerLinks?.buildIndex(result.items,phaseShareEligible)||null;
+    feed=cleanGroups113(result);if(readerShared())syncReaderShare();else paint();
+   }
+  }catch(e){say(e.message);if(sharedView){++shareSerial;sharedView.status='unavailable';opened=null;shareStatus()}else if(!feed){root.replaceChildren(btn(t('Tải lại','Retry'),()=>load(true)))}}
   finally{loading=false}
  }
  function renderEndgame124(){
+  if(readerShared())return;
   const page=document.getElementById('endgame')
   if(!page)return
   const selected=page.querySelector('.routeNav124 [aria-pressed=true]')?.dataset.step
@@ -4494,12 +4607,14 @@
   guide.querySelectorAll('details').forEach((d,i)=>{if(i<open.length)d.open=!!open[i]})
   page.replaceChildren(guide)
  }
+ syncReaderShare();
  renderEndgame124()
  document.addEventListener('atlas-build-language',renderEndgame124)
  document.getElementById('nav').addEventListener('click',event=>{
-  if(opened&&event.target.closest('[data-view="guides"]'))root.querySelector('[data-back88]')?.click()
+  if(!readerShared()&&opened&&event.target.closest('[data-view="guides"]'))root.querySelector('[data-back88]')?.click()
  })
- document.addEventListener('atlas-build-language',()=>{if(feed)paint()})
+ window.addEventListener('hashchange',()=>{syncReaderShare();if(location.hash==='#endgame')renderEndgame124()});
+ document.addEventListener('atlas-build-language',()=>{if(feed)paint();else if(sharedView)shareStatus()})
  new MutationObserver(()=>load()).observe(root,{attributes:true,attributeFilter:['hidden']})
  $('restore28').onclick=()=>{if(prev){switchBuild(prev);prev=null;$('restore28').hidden=true}}
  setInterval(()=>{if(!document.hidden)load()},60000)
