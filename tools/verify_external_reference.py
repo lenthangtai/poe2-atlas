@@ -111,9 +111,13 @@ def verify(browser, url, raw, width, language, original=None):
                       ("five separate stage snapshots","Ascendancy nodes at level 1","not weapon sets")):
                 expect(rae).to_contain_text(s)
             noxx=panel.locator('[data-source-ref="'+N+'"]')
-            for s in ("165/165","Spellslinger","Comet","Invocation","Sands of Time","Transience","Suspend in Time","DPS"):
+            for s in ("165/165","Beast Chant","Set 1","Spellslinger","Comet","Invocation","Sands of Time","Transience","Suspend in Time","DPS","Set 2/3"):
                 expect(noxx).to_contain_text(s)
             expect(noxx).to_contain_text("chủ động dùng" if language=="vi" else "manually use the Invocation")
+            expect(noxx).to_contain_text("tay chính" if language=="vi" else "main-hand")
+            expect(noxx).to_contain_text("Tay phụ" if language=="vi" else "Off-hand")
+            expect(noxx).to_contain_text("Set 2/3 trống" if language=="vi" else "Set 2/3 weapon slots are empty")
+            assert "Set 2: Sands of Time" not in noxx.inner_text()
             talla=panel.locator('[data-source-ref="'+T+'"]')
             for s in ("154/155/159","Default","DPS"):
                 expect(talla).to_contain_text(s)
